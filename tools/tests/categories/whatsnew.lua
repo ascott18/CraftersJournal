@@ -47,6 +47,28 @@ test("las notas: de la más nueva a la más antigua, sin las de versiones por pu
   expect(#since <= 3, "más de 3 versiones de golpe")
 end, { boot = false })
 
+test("cada novedad está traducida a todos los idiomas", function()
+  local missing = {}
+  for _, v in ipairs(ES.WHATS_NEW) do
+    for _, it in ipairs(v.items) do
+      for _, key in ipairs({ it.title, not it.choice and it.text or nil }) do
+        for _, l in ipairs(ES.LANGS) do
+          if l.key ~= "es" and not (ES.Locales[l.key] or {})[key] then
+            missing[#missing + 1] = v.version .. " " .. l.key .. ": " .. key:sub(1, 50)
+          end
+        end
+      end
+    end
+  end
+  expect(#missing == 0, "%d sin traducir:\n    %s", #missing, table.concat(missing, "\n    "):sub(1, 1500))
+end, { boot = false })
+
+test("0.73.1: viniendo de la 0.73.0 sale lo de fabricar en Inversiones", function()
+  local items = ES.WhatsNewItems(ES:WhatsNewSince("0.73.0", "0.73.1"))
+  expect_eq(#items, 1, "novedades en la ventana")
+  expect_eq(items[1].title, "Inversiones: lo que fabricas con tu cartera", "la que sale")
+end, { boot = false })
+
 -- Ancho y alto de un TGA (cabecera de 18 bytes)
 local function TgaSize(path)
   local f = io.open(ADDON_DIR .. "/" .. path, "rb")
@@ -212,7 +234,7 @@ test("novedad con elección: de la versión más nueva y su opción es de varias
   expect(version, "no hay novedad con la elección noAuctionator")
   expect(it.top, "la novedad de Auctionator no es destacada")
   expect_eq(it.title, "Ahora puedes escoger el modo de escaneo para Crafter's Journal", "título")
-  expect_eq(ES.CompareVersions(version, ES.WHATS_NEW[1].version), 0, "no es de la versión más nueva")
+  expect_eq(version, "0.73.0", "no es de la versión que trajo el modo de escaneo")
   for _, v in ipairs(ES.WHATS_NEW) do
     for _, item in ipairs(v.items) do
       if item.choice then

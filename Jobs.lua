@@ -146,7 +146,12 @@ end
 -- Aquí se dan pasos pequeños del recolector durante unos segundos, con un tope de
 -- tiempo por fotograma, hasta que acaban dos ciclos (el primero puede haber empezado
 -- antes de la basura del escaneo). Nunca collectgarbage("collect"): un ciclo entero de
--- golpe congela el juego. En combate espera. Si el juego no deja, no hace nada
+-- golpe congela el juego. En combate espera. Si el juego no deja, no hace nada.
+-- Un paso no empieza si no cabe en lo que queda del fotograma: lo que va a tardar se
+-- calcula con lo que tardaron los últimos (casi siempre centésimas de ms, pero hay
+-- tramos de 0.5 ms por paso, y antes el último se pasaba del tope). Uno por fotograma
+-- se da siempre, para avanzar. Lo que no se puede prever es el paso suelto que recorre
+-- de golpe una tabla enorme (1-2 ms tras otros de centésimas)
 ---------------------------------------------------------------------------
 Jobs.GC_BUDGET = 2          -- ms por fotograma
 Jobs.GC_MAX_SECONDS = 10    -- como mucho, sin contar el combate
@@ -154,12 +159,13 @@ Jobs.GC_MAX_FRAMES = 600    -- (y como mucho tantos fotogramas: fuera del juego 
 local GC_STEP_KB = 16
 local GC_STEPS_PER_FRAME = 200 -- (tope de pasos por fotograma, por si no hay reloj)
 local GC_CYCLES = 2
+local GC_GUESS_DECAY = 0.8 -- (lo previsto para el paso siguiente baja poco a poco tras uno caro)
 local gcRun = 0
 
 function Jobs.CollectGarbage()
   if not C_Timer then return end
   gcRun = gcRun + 1
-  local run, frames, cycles = gcRun, 0, 0
+  local run, frames, cycles, guess = gcRun, 0, 0, 0
   local deadline = (GetTime and GetTime() or 0) + Jobs.GC_MAX_SECONDS
   local function Frame()
     if run ~= gcRun then return end -- (otro escaneo empezó otra)
@@ -172,15 +178,24 @@ function Jobs.CollectGarbage()
     if frames > Jobs.GC_MAX_FRAMES or (GetTime and GetTime() > deadline) then return end
     local collect = collectgarbage
     if type(collect) ~= "function" then return end
-    local start = debugprofilestop and debugprofilestop()
-    for _ = 1, GC_STEPS_PER_FRAME do
+    local clock = debugprofilestop
+    local start = clock and clock()
+    local now = start
+    for i = 1, GC_STEPS_PER_FRAME do
+      if start and i > 1 and now - start + guess > Jobs.GC_BUDGET then break end
       local ok, done = pcall(collect, "step", GC_STEP_KB)
       if not ok then return end
       if done == true then
         cycles = cycles + 1
         if cycles >= GC_CYCLES then return end
       end
-      if start and debugprofilestop() - start > Jobs.GC_BUDGET then break end
+      if start then
+        local t = clock()
+        local cost = t - now
+        now = t
+        guess = guess * GC_GUESS_DECAY
+        if cost > guess then guess = cost end
+      end
     end
     C_Timer.After(0, Frame)
   end

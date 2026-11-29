@@ -12,6 +12,8 @@ ES.Data = ES.Data or {}
 -- bop = lo fabricado se liga al recogerlo: no se puede vender en la AH (sí al vendedor)
 -- favor / favorRep = se compra con Merchant's Favor en el campamento de tu bando, y la reputación que pide
 -- train ajustado a Forever: nivel de Classic menos lo que Forever bajó la amarilla de esa receta
+-- unlock = { A = { q = misión, name = su nombre, npc = quién la da }, H = {...} }: el instructor solo la
+--   enseña tras esa misión (sin q ni name: aún no se sabe qué misión es)
 -- basic = se aprende sola al coger la profesión; trainer = de instructor sin precio conocido
 --   (receta nueva de Forever que no está en CMaNGOS: se aprende al ponerse amarilla)
 ES.Data.Engineering = {
@@ -131,6 +133,7 @@ ES.Data.Engineering = {
     [12908] = { name = "Goblin Dragon Gun", t = { 1, 260, 270, 280 }, fee = 2800, train = 240, spec = "Goblin", tr = { 8126, 8738, 260562 }, r = { { 10559, 2 }, { 9061, 4 }, { 3860, 6 }, { 6037, 6 }, { 10560, 1 } }, tool = 162, tool2 = 14, out = { 10727, 1 }, oq = 1, bop = true },
     [15255] = { name = "Mechanical Repair Kit", t = { 1, 200, 220, 240 }, fee = 1500, train = 200, r = { { 3860, 1 }, { 4338, 1 }, { 10505, 1 } }, tool = 162, tool2 = 14, out = { 11590, 1 }, oq = 1 },
     [15628] = { name = "Pet Bombling", t = { 1, 205, 207, 210 }, scroll = 11828, train = 205, sq = 2, r = { { 4394, 1 }, { 7077, 1 }, { 7191, 1 }, { 3860, 6 } }, tool = 162, tool2 = 14, out = { 11825, 1 }, oq = 1 },
+    [15633] = { name = "Lil' Smoky", t = { 1, 205, 205, 205 }, scroll = 11827, train = 205, sq = 2, r = { { 7075, 1 }, { 4389, 2 }, { 7191, 1 }, { 3860, 2 }, { 6037, 1 } }, tool = 162, tool2 = 14, out = { 11826, 1 }, oq = 1 },
     [19567] = { name = "Salt Shaker", t = { 1, 270, 280, 290 }, fee = 4000, train = 250, r = { { 10561, 1 }, { 12359, 6 }, { 10558, 1 }, { 10560, 4 } }, tool = 162, out = { 15846, 1 }, oq = 1 },
     [19788] = { name = "Dense Blasting Powder", t = { 1, 250, 255, 260 }, fee = 4000, train = 250, r = { { 12365, 2 } }, out = { 15992, 1 }, oq = 1 },
     [19790] = { name = "Thorium Grenade", t = { 1, 280, 290, 300 }, scroll = 16041, train = 260, scrollPrice = 12000, sq = 1, r = { { 15994, 1 }, { 12359, 3 }, { 15992, 3 }, { 14047, 3 } }, tool = 162, out = { 15993, 3 }, oq = 1 },
@@ -201,10 +204,12 @@ ES.Data.Engineering = {
     [1213646] = { name = "Obsidian Blasting Powder", t = { 1, 315, 322, 330 }, scroll = 234280, train = 305, sq = 1, r = { { 22202, 2 } }, out = { 234005, 1 }, oq = 1 },
     [1221012] = { name = "Creepy Censor Sensors", t = { 1, 275, 277, 280 }, scroll = 236872, train = 250, sq = 2, r = { { 8170, 8 }, { 12800, 2 } }, tool = 14, out = { 236871, 1 }, oq = 1 },
     [1226206] = { name = "Tinkerbox", t = { 1, 260, 270, 280 }, scroll = 250400, train = 250, sq = 1, r = { { 10561, 1 }, { 10558, 2 } }, tool = 14, tool2 = 15, out = { 238737, 1 }, oq = 1 },
+    [1226213] = { name = "Semisafe Transporter: New Avalon", t = { 1, 305, 305, 305 }, scroll = 238789, train = 300, sq = 3, r = { { 16006, 1 }, { 18631, 2 }, { 10560, 1 }, { 10561, 2 }, { 10588, 2 }, { 12811, 1 } }, tool = 14, tool2 = 15, out = { 238781, 1 }, oq = 1 },
     [1228088] = { name = "Pop-Up Shrub", t = { 1, 255, 257, 260 }, scroll = 239222, train = 250, sq = 3, r = { { 15994, 1 }, { 10560, 1 }, { 4382, 1 } }, tool = 14, tool2 = 15, out = { 237023, 1 }, oq = 1 },
     [1230656] = { name = "Reagent Bot", t = { 1, 20, 20, 20 }, fee = 0, train = 20, r = { { 4359, 1 }, { 4361, 1 } }, out = { 279950, 1 }, oq = 1 },
     [1249634] = { name = "Sandpaper", t = { 1, 130, 142, 155 }, fee = 500, train = 120, tr = { 5174, 8736, 11017, 249235 }, r = { { 249425, 2 }, { 2996, 1 } }, out = { 249432, 1 }, oq = 2 },
     [1263034] = { name = "Repair Bot", t = { 1, 140, 140, 140 }, scroll = 273092, train = 140, sq = 2, r = { { 4375, 2 }, { 4371, 1 }, { 4234, 1 } }, tool2 = 14, out = { 279949, 1 }, oq = 1 },
+    [1263083] = { name = "Anarchist's Workbench", t = { 1, 300, 300, 300 }, scroll = 273117, train = 300, sq = 2, r = { { 273129, 1 }, { 15994, 2 } }, tool2 = 14, out = { 279989, 1 }, oq = 1 },
     [1266893] = { name = "SAF-T Tabs", t = { 1, 25, 27, 30 }, scroll = 264201, train = 25, sq = 1, favor = 45, r = { { 2570, 1 }, { 249409, 1 } }, out = { 260784, 1 }, oq = 1 },
     [1266905] = { name = "SAF-T Dynamite", t = { 1, 25, 30, 35 }, scroll = 264202, train = 25, sq = 1, favor = 45, r = { { 4357, 2 }, { 2589, 1 } }, out = { 260792, 1 }, oq = 1 },
     [1266906] = { name = "SAF-T Copper Bomb", t = { 1, 55, 60, 65 }, scroll = 264203, train = 55, sq = 1, favor = 45, r = { { 2840, 1 }, { 4359, 1 }, { 4357, 2 }, { 2570, 1 }, { 260784, 2 } }, tool = 162, out = { 260793, 1 }, oq = 1 },
@@ -475,6 +480,7 @@ ES.Data.SellPrices[11175] = 1
 ES.Data.SellPrices[11371] = 600
 ES.Data.SellPrices[11590] = 250
 ES.Data.SellPrices[11825] = 2500
+ES.Data.SellPrices[11826] = 2500
 ES.Data.SellPrices[12359] = 600
 ES.Data.SellPrices[12360] = 5000
 ES.Data.SellPrices[12361] = 7000
@@ -487,6 +493,7 @@ ES.Data.SellPrices[12803] = 500
 ES.Data.SellPrices[12804] = 2000
 ES.Data.SellPrices[12808] = 1000
 ES.Data.SellPrices[12810] = 500
+ES.Data.SellPrices[12811] = 20000
 ES.Data.SellPrices[13467] = 250
 ES.Data.SellPrices[14047] = 400
 ES.Data.SellPrices[14227] = 2500
@@ -625,6 +632,7 @@ ES.Data.SellPrices[260826] = 5000
 ES.Data.SellPrices[260827] = 5000
 ES.Data.SellPrices[269900] = 500
 ES.Data.SellPrices[269902] = 100
+ES.Data.SellPrices[273129] = 25000
 ES.Data.SellPrices[277132] = 200
 ES.Data.SellPrices[279272] = 25000
 ES.Data.SellPrices[279273] = 66347
@@ -821,6 +829,7 @@ ES.Data.ItemNames[11175] = "Greater Nether Essence"
 ES.Data.ItemNames[11371] = "Dark Iron Bar"
 ES.Data.ItemNames[11590] = "Mechanical Repair Kit"
 ES.Data.ItemNames[11825] = "Pet Bombling"
+ES.Data.ItemNames[11826] = "Lil' Smoky"
 ES.Data.ItemNames[12359] = "Thorium Bar"
 ES.Data.ItemNames[12360] = "Arcanite Bar"
 ES.Data.ItemNames[12361] = "Blue Sapphire"
@@ -833,6 +842,7 @@ ES.Data.ItemNames[12803] = "Living Essence"
 ES.Data.ItemNames[12804] = "Powerful Mojo"
 ES.Data.ItemNames[12808] = "Essence of Undeath"
 ES.Data.ItemNames[12810] = "Enchanted Leather"
+ES.Data.ItemNames[12811] = "Righteous Orb"
 ES.Data.ItemNames[13467] = "Icecap"
 ES.Data.ItemNames[14047] = "Runecloth"
 ES.Data.ItemNames[14227] = "Ironweb Spider Silk"
@@ -981,6 +991,7 @@ ES.Data.ItemNames[260826] = "Gnomish Weather Machine NYI"
 ES.Data.ItemNames[260827] = "Stealthman 52"
 ES.Data.ItemNames[269900] = "Centaur Banner Deployment Device"
 ES.Data.ItemNames[269902] = "Hoof-Shaped Foot Pedal"
+ES.Data.ItemNames[273129] = "Essence of Anarchy"
 ES.Data.ItemNames[274030] = "Malleable Essence of Nature"
 ES.Data.ItemNames[274387] = "Swiftfeather Arrow"
 ES.Data.ItemNames[274388] = "Swiftstrike Shot"
@@ -989,6 +1000,7 @@ ES.Data.ItemNames[279272] = "SAF-T Ultra Precision Scope"
 ES.Data.ItemNames[279273] = "Hyper Deluxe Sniper Rifle Mk XVII"
 ES.Data.ItemNames[279949] = "Repair Bot"
 ES.Data.ItemNames[279950] = "Reagent Bot"
+ES.Data.ItemNames[279989] = "Anarchist's Workbench"
 ES.Data.ItemNames[280306] = "Whimsical Waistwrap"
 ES.Data.ItemNames[280307] = "Gizmo Girdle"
 ES.Data.ItemNames[280308] = "Clanking Cord"
@@ -1026,6 +1038,7 @@ ES.Data.ItemNames[10606] = "Schematic: Parachute Cloak"
 ES.Data.ItemNames[10607] = "Schematic: Deepdive Helmet"
 ES.Data.ItemNames[10608] = "Schematic: Sniper Scope"
 ES.Data.ItemNames[10609] = "Schematic: Mithril Mechanical Dragonling"
+ES.Data.ItemNames[11827] = "Schematic: Lil' Smoky"
 ES.Data.ItemNames[11828] = "Schematic: Pet Bombling"
 ES.Data.ItemNames[13308] = "Schematic: Ice Deflector"
 ES.Data.ItemNames[13309] = "Schematic: Lovingly Crafted Boomstick"
@@ -1092,6 +1105,7 @@ ES.Data.ItemNames[215429] = "Schematic: Polished Truesilver Gears"
 ES.Data.ItemNames[215431] = "Schematic: High-Yield Radiation Bomb"
 ES.Data.ItemNames[215432] = "Schematic: Ez-Thro Radiation Bomb"
 ES.Data.ItemNames[236872] = "Schematic: Creepy Censor Sensors"
+ES.Data.ItemNames[238789] = "Schematic: Semisafe Transporter: New Avalon"
 ES.Data.ItemNames[239222] = "Schematic: Pop-Up Shrub"
 ES.Data.ItemNames[264201] = "Schematic: SAF-T Tabs"
 ES.Data.ItemNames[264202] = "Schematic: SAF-T Dynamite"
@@ -1133,6 +1147,7 @@ ES.Data.ItemNames[264237] = "Schematic: Stealthman 52"
 ES.Data.ItemNames[269901] = "Schematic: Centaur Banner Deployment Device"
 ES.Data.ItemNames[269903] = "Schematic: Hoof-Shaped Foot Pedal"
 ES.Data.ItemNames[273092] = "Blueprint: Repair Bot"
+ES.Data.ItemNames[273117] = "Blueprint: Anarchist's Workbench"
 ES.Data.ItemNames[274389] = "Schematic: Swiftfeather Arrow"
 ES.Data.ItemNames[274390] = "Schematic: Swiftstrike Shot"
 ES.Data.ItemNames[277470] = "Schematic: Harvester Override Signalcaster"

@@ -1,5 +1,9 @@
 # Crafter's Journal
 
+## 0.73.1
+
+- **Smoother frames while the addon frees memory after a scan.** For a few seconds after a scan, the addon helps the game free the memory the scan used, taking at most 2 ms of each frame. Its last bit of work in a frame often went over, up to about 3 ms. Now it only starts that work if it fits in what's left of the frame. A few rare steps that can't be split can still go a bit over.
+
 ## 0.73.0
 
 - **Auctionator is optional again.** Since 0.66.0 the addon only scanned the Auction House through Auctionator, so without it the Scan button stayed greyed out and you only had vendor prices. Now, without Auctionator, the Scan button asks the server for the full scan itself, as it did before, and every tab uses it. With Auctionator nothing changes: the button starts Auctionator's full scan, one scan for both addons, and the Investments tab uses its price history. Without Auctionator, the Scan buttons always show, even if you hid them in the options, because they're the only way to scan. While the scan arrives, other addons and the game's AH window don't get told, so the game doesn't freeze drawing tens of thousands of auctions; they get it back when it ends. On CurseForge, Auctionator is now an optional dependency.

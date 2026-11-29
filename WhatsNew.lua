@@ -36,6 +36,13 @@ local SHOTS = "Interface\\AddOns\\CraftersJournal\\Media\\WhatsNew\\"
 ES.WHATS_NEW_SHOTS = SHOTS -- (las pruebas montan una versión con imágenes)
 ES.WHATS_NEW = {
   {
+    version = "0.73.1",
+    items = {
+      { icon = "Interface\\Icons\\INV_Potion_62", title = "Inversiones: lo que fabricas con tu cartera",
+        text = "Si con materiales de tu cartera fabricas algo para venderlo (flasks, por ejemplo), apúntalo con \"+ Fabricado\" en su detalle: se lleva lo que te costaron los materiales, y ganas o pierdes al venderlo, no al fabricar." },
+    },
+  },
+  {
     version = "0.73.0",
     items = {
       { top = true, title = "Ahora puedes escoger el modo de escaneo para Crafter's Journal",

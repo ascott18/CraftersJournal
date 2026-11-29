@@ -140,6 +140,30 @@ test("buscar en Recetas no depende de que el juego tenga el objeto cargado", fun
   expect(SearchTailoring("talega"), "sin caché, «talega» no encuentra la receta 6695")
 end)
 
+-- Discord 2026-11-29: «black gloves» no encontraba nada en Recetas de Sastrería. Black
+-- Gloves, Black Cord y Black Slippers (y sus otros colores) tienen amarilla == gris en el
+-- cliente y gen_profession.py las dejaba fuera de los datos. Son naranjas hasta ahí
+test("Recetas encuentra las de amarilla == gris (Black Gloves, Black Cord, Black Slippers)", function()
+  ES:SetLanguage("en")
+  OpenPage("patterns")
+  ES:SelectPage("pattern:Tailoring")
+  RunTimers()
+  local frame = ES:GetMainFrame().pages["pattern:Tailoring"].collectionFrame
+  expect(frame, "la colección de Sastrería no se ha pintado")
+  for _, want in ipairs({ { 1257476, "black gloves", 240 }, { 1257447, "black cord", 195 }, { 1257429, "black slippers", 145 } }) do
+    local id, text, grey = want[1], want[2], want[3]
+    local r = expect(ES.Data.Tailoring.recipes[id], "la receta %d (%s) no está en los datos", id, text)
+    expect(r.t[2] == grey and r.t[4] == grey, "%s: umbrales %d/%d (amarilla == gris = %d)", text, r.t[2], r.t[4], grey)
+    expect_eq(ES.Planner.Chance(r.t, grey - 1), 1, text .. ": naranja un punto antes de gris")
+    expect_eq(ES.Planner.Chance(r.t, grey), 0, text .. ": gris en " .. grey)
+    frame.search:SetText(text)
+    ES:RenderCollection(frame)
+    local found = false
+    for _, e in ipairs(frame.list or {}) do if e.id == id then found = true end end
+    expect(found, "«%s» no la encuentra en Recetas (%d en la lista)", text, #(frame.list or {}))
+  end
+end)
+
 -- Mooncloth Bag pide 1 Mooncloth, que se fabrica con 2 Felcloth pero tiene enfriamiento
 -- (una cada pocos días). Salía a 93s (2 Felcloth) en vez de los 60g de la AH
 local function SetPrice(itemID, price)

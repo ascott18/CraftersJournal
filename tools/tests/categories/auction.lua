@@ -2269,33 +2269,76 @@ test("tras un escaneo grande, la basura se recoge en segundos", function()
   expect(raw <= live * 1.25, "quedan %.1f MB sin recoger sobre %.1f MB (tope 25 %%)", (raw - live) / 1024, live / 1024)
 end, { state = "empty" })
 
-test("ayudar al recolector: como mucho 2 ms por fotograma", function()
+-- Ayuda al recolector con un reloj de mentira: cost(n) es lo que tarda el paso n y
+-- done(n) si con él acaba un ciclo. Devuelve los fotogramas: { ms, pasos, el más caro }
+local function GCFrames(cost, done, maxFrames)
   local real, savedClock = collectgarbage, debugprofilestop
-  local clock, steps, frames, worst = 0, 0, {}, 0
+  local clock, steps, frames, frame = 0, 0, {}, nil
   debugprofilestop = function() return clock end
   collectgarbage = function(opt, ...)
     if opt ~= "step" then return real(opt, ...) end
-    clock = clock + 0.3 -- (lo que tarda un paso)
     steps = steps + 1
-    return false
+    local c = cost(steps)
+    clock = clock + c
+    if frame then
+      frame.steps = frame.steps + 1
+      if c > frame.top then frame.top = c end
+    end
+    return done and done(steps) or false
   end
   local ok, err = pcall(function()
     ES.Jobs.CollectGarbage()
-    for _ = 1, 20 do
-      local before = clock
+    for _ = 1, maxFrames or 20 do
       local t = table.remove(TIMERS, 1)
       if not t then break end
+      local before = clock
+      frame = { steps = 0, top = 0 }
       t.f()
-      if clock - before > worst then worst = clock - before end
-      frames[#frames + 1] = clock - before
+      frame.ms = clock - before
+      frames[#frames + 1] = frame
+      frame = nil
     end
   end)
   collectgarbage, debugprofilestop = real, savedClock
+  local left = #TIMERS
   for i = #TIMERS, 1, -1 do TIMERS[i] = nil end
   if not ok then error(err, 0) end
+  return frames, steps, left
+end
+
+test("ayudar al recolector: como mucho 2 ms por fotograma", function()
+  local frames, steps = GCFrames(function() return 0.3 end)
+  local worst = 0
+  for _, f in ipairs(frames) do worst = math.max(worst, f.ms) end
   note("%d pasos en %d fotogramas; el más largo %.1f ms", steps, #frames, worst)
   expect(#frames > 1 and steps > 0, "no ayudó al recolector")
-  expect(worst <= ES.Jobs.GC_BUDGET + 0.3 + 1e-9, "un fotograma de %.1f ms (tope %.1f + un paso)", worst, ES.Jobs.GC_BUDGET)
+  -- (antes daba pasos hasta pasarse: 7 de 0.3 ms, 2.1 ms)
+  expect(worst <= ES.Jobs.GC_BUDGET + 1e-9, "un fotograma de %.1f ms (tope %.1f)", worst, ES.Jobs.GC_BUDGET)
+end, { state = "empty" })
+
+-- Como en el juego tras un escaneo grande (medido): casi todos los pasos tardan
+-- centésimas, hay tramos de 0.5 ms por paso, y alguno suelto recorre de golpe una tabla
+-- enorme y tarda más que todo el tope
+test("ayudar al recolector: con pasos de coste variable no se pasa del tope, y el paso que no cabe en ninguno no lo atasca", function()
+  local HUGE = 150
+  local function Cost(n)
+    if n == HUGE then return 2.5 end
+    if n > 60 and n <= 120 then return 0.45 end
+    return 0.01
+  end
+  local frames, steps, left = GCFrames(Cost, function(n) return n == 200 or n == 400 end, 100)
+  local worst, over = 0, {}
+  for i, f in ipairs(frames) do
+    -- Solo se puede pasar el fotograma del paso enorme, y con él solo (no se empieza otro detrás)
+    if f.top < 2.5 then
+      worst = math.max(worst, f.ms)
+      if f.ms > ES.Jobs.GC_BUDGET + 1e-9 then over[#over + 1] = string.format("#%d %.2f ms (%d pasos)", i, f.ms, f.steps) end
+    end
+  end
+  note("%d pasos en %d fotogramas; sin contar el del paso enorme, el más largo %.2f ms", steps, #frames, worst)
+  expect(#over == 0, "fotogramas por encima del tope de %.1f ms: %s", ES.Jobs.GC_BUDGET, table.concat(over, ", "))
+  expect_eq(steps, 400, "pasos del recolector (acaba al segundo ciclo, en el paso 400)")
+  expect_eq(left, 0, "acabados los dos ciclos, sigue programado")
 end, { state = "empty" })
 
 test("ayudar al recolector: si el juego no deja, el escaneo se guarda igual y sin errores", function()

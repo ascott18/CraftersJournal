@@ -24,7 +24,7 @@ ES.Data.Alchemy = {
     { 300, 45000, 200, 35 },
   },
   -- { PNJ instructor, rangos que enseña: 1 aprendiz (75), 2 oficial (150), 4 experto (225), 8 artesano (300) }
-  trainers = { { 1215, 1 }, { 1246, 1 }, { 1386, 8 }, { 1470, 1 }, { 2132, 1 }, { 2391, 2 }, { 2837, 2 }, { 3009, 2 }, { 3184, 1 }, { 3347, 2 }, { 3603, 1 }, { 3964, 2 }, { 4160, 4 }, { 4609, 2 }, { 4611, 4 }, { 4900, 2 }, { 5177, 2 }, { 5499, 2 }, { 5500, 1 }, { 7948, 8 }, { 11041, 1 }, { 11042, 2 }, { 11044, 1 }, { 11046, 1 }, { 11047, 1 }, { 246793, 4 }, { 246795, 4 }, { 253004, 1 }, { 257004, 3 }, { 257005, 1 }, { 257019, 1 }, { 259585, 8 }, { 275322, 4 } },
+  trainers = { { 1215, 1 }, { 1246, 1 }, { 1386, 8 }, { 1470, 1 }, { 2132, 1 }, { 2391, 2 }, { 2837, 2 }, { 3009, 2 }, { 3184, 1 }, { 3347, 2 }, { 3603, 1 }, { 3964, 2 }, { 4160, 4 }, { 4609, 2 }, { 4611, 4 }, { 4900, 2 }, { 5177, 2 }, { 5499, 2 }, { 5500, 1 }, { 7948, 8 }, { 11041, 1 }, { 11042, 2 }, { 11044, 1 }, { 11046, 1 }, { 11047, 1 }, { 246793, 4 }, { 246795, 4 }, { 253004, 1 }, { 257005, 1 }, { 257019, 1 }, { 259585, 8 }, { 275322, 4 } },
   recipes = {
     [2329] = { name = "Elixir of Minor Strength", t = { 1, 55, 75, 95 }, fee = 50, train = 15, r = { { 2449, 1 }, { 765, 1 }, { 3371, 1 } }, out = { 2454, 1 }, oq = 1 },
     [2331] = { name = "Minor Mana Potion", t = { 1, 65, 85, 105 }, fee = 90, train = 25, r = { { 785, 1 }, { 2447, 1 }, { 3371, 1 } }, out = { 2455, 1 }, oq = 1 },
@@ -202,6 +202,7 @@ ES.Data.Alchemy = {
     [1251752] = { name = "Potion of Elemental Purging", t = { 1, 285, 287, 290 }, scroll = 250998, train = 280, sq = 1, favor = 180, favorRep = 6, r = { { 4625, 2 }, { 3819, 2 }, { 8925, 1 } }, out = { 250954, 1 }, oq = 1 },
     [1251753] = { name = "Potion of Beast Slaying", t = { 1, 285, 287, 290 }, scroll = 250999, train = 280, sq = 1, r = { { 8846, 2 }, { 13466, 2 }, { 18256, 1 } }, out = { 250955, 1 }, oq = 1 },
     [1263005] = { name = "Fermenter", t = { 1, 140, 140, 140 }, scroll = 273085, train = 140, sq = 2, r = { { 3372, 1 }, { 3356, 1 }, { 2452, 1 } }, out = { 279970, 1 }, oq = 1 },
+    [1263078] = { name = "Alchemy Laboratory", t = { 1, 300, 300, 300 }, scroll = 273112, train = 300, sq = 2, r = { { 273125, 1 }, { 8925, 1 }, { 13463, 2 } }, out = { 279990, 1 }, oq = 1 },
     [1293559] = { name = "Flask of Natural Accuracy", t = { 1, 320, 325, 330 }, scroll = 274277, train = 300, sq = 3, r = { { 248822, 1 }, { 248821, 12 }, { 13464, 9 }, { 18256, 1 } }, out = { 274273, 1 }, oq = 2 },
     [1293560] = { name = "Flask of Natural Aggression", t = { 1, 320, 325, 330 }, scroll = 274278, train = 300, sq = 3, r = { { 248822, 1 }, { 248821, 18 }, { 13465, 6 }, { 18256, 1 } }, out = { 274274, 1 }, oq = 2 },
     [1293561] = { name = "Flask of Natural Precision", t = { 1, 320, 325, 330 }, scroll = 274279, train = 300, sq = 3, r = { { 248822, 1 }, { 248823, 12 }, { 13463, 9 }, { 18256, 1 } }, out = { 274275, 1 }, oq = 2 },
@@ -477,6 +478,7 @@ ES.Data.SellPrices[250954] = 1
 ES.Data.SellPrices[250955] = 1
 ES.Data.SellPrices[251290] = 5000
 ES.Data.SellPrices[251291] = 1500
+ES.Data.SellPrices[273125] = 25000
 ES.Data.SellPrices[274273] = 5000
 ES.Data.SellPrices[274274] = 5000
 ES.Data.SellPrices[274275] = 5000
@@ -732,12 +734,14 @@ ES.Data.ItemNames[250954] = "Potion of Elemental Purging"
 ES.Data.ItemNames[250955] = "Potion of Beast Slaying"
 ES.Data.ItemNames[251290] = "Legionite Bar"
 ES.Data.ItemNames[251291] = "Heavy Thorium Bar"
+ES.Data.ItemNames[273125] = "Lich's Index Finger"
 ES.Data.ItemNames[274273] = "Flask of Natural Accuracy"
 ES.Data.ItemNames[274274] = "Flask of Natural Aggression"
 ES.Data.ItemNames[274275] = "Flask of Natural Precision"
 ES.Data.ItemNames[274276] = "Flask of Natural Swiftness"
 ES.Data.ItemNames[279956] = "Mana Well"
 ES.Data.ItemNames[279970] = "Fermenter"
+ES.Data.ItemNames[279990] = "Alchemy Laboratory"
 -- Nombre de cada pergamino de receta (inglés, del cliente): no siempre es "Recipe: " + el de la receta
 ES.Data.ItemNames[2553] = "Recipe: Elixir of Minor Agility"
 ES.Data.ItemNames[2555] = "Recipe: Swiftness Potion"
@@ -865,6 +869,7 @@ ES.Data.ItemNames[250997] = "Recipe: Dragonfire Potion"
 ES.Data.ItemNames[250998] = "Recipe: Potion of Elemental Purging"
 ES.Data.ItemNames[250999] = "Recipe: Potion of Beast Slaying"
 ES.Data.ItemNames[273085] = "Blueprint: Fermenter"
+ES.Data.ItemNames[273112] = "Blueprint: Alchemy Laboratory"
 ES.Data.ItemNames[274277] = "Recipe: Flask of Natural Accuracy"
 ES.Data.ItemNames[274278] = "Recipe: Flask of Natural Aggression"
 ES.Data.ItemNames[274279] = "Recipe: Flask of Natural Precision"

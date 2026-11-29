@@ -230,6 +230,22 @@ test("cada rango de cada profesión tiene instructor para la Alianza y para la H
   expect(drakk[11097], "Drakk Stonehand (11097) no enseña Artesano de Peletería")
 end)
 
+-- QuestieDB de noviembre perdió el bando de Dala Fairmaw (256629), la única que vende
+-- Pattern: Mooncloth Reagent Bag: salía hostil a los dos ("X") y la ruta 1-300 de
+-- Sastrería se paraba en 295. Quien vende algo es de algún bando
+test("ningún vendedor es hostil a los dos bandos", function()
+  local bad = {}
+  for item, src in pairs(ES.Data.ItemSources) do
+    for _, npc in ipairs(src.v or {}) do
+      local row = ES.Data.NPCs[npc]
+      if row and row[2] == "X" then bad[#bad + 1] = string.format("%s (%d) vende %d", row[1], npc, item) end
+    end
+  end
+  Report(bad, "vendedores hostiles a los dos bandos")
+  local dala = expect(ES.Data.NPCs[256629], "Dala Fairmaw (256629) no está en los datos")
+  expect_eq(dala[2], "", "bando de Dala Fairmaw")
+end, { boot = false })
+
 -- Quién enseña cada receta en Classic (tools/cmangos/trainer_spells.csv, filas sin rank_step)
 local function ClassicTeachers()
   local f = assert(io.open(ADDON_DIR .. "/tools/cmangos/trainer_spells.csv", "rb"))

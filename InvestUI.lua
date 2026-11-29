@@ -202,6 +202,7 @@ ES.InvestDepthLine = DepthLine -- (pruebas)
 ---------------------------------------------------------------------------
 local entry
 local OpenEntry
+local craftWin -- (la ventana de Fabricado, más abajo: una cierra la otra)
 
 local function EntryValues(f)
   local n = Invest.ParseQty(f.qty:GetText())
@@ -355,6 +356,25 @@ local function EntryFrame()
   line:SetHeight(1)
   line:SetColorTexture(1, 0.82, 0, 0.25)
 
+  -- Lo fabricaste con materiales de la cartera: la ventana de Fabricado (solo en una
+  -- compra nueva de algo que una receta produce)
+  f.craftLink = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  f.craftLink:SetSize(110, 20)
+  f.craftLink:SetPoint("TOPRIGHT", -22, -26)
+  f.craftLink:SetText(L["Fabricado"])
+  f.craftLink:SetScript("OnClick", function()
+    local id = f.itemID
+    f:Hide()
+    ES.OpenInvestCraft(id)
+  end)
+  f.craftLink:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine(L["Fabricado"])
+    GameTooltip:AddLine(L["Lo fabricaste con materiales de tu cartera: se lleva lo que te costaron."], 0.8, 0.8, 0.8, true)
+    GameTooltip:Show()
+  end)
+  f.craftLink:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
   local function Box(label, y, width)
     local l = ES.UI.Label(f, label, "GameFontNormal")
     l:SetPoint("TOPLEFT", 24, y)
@@ -436,6 +456,8 @@ function OpenEntry(itemID, kind, editIndex)
   f.editIndex = edit and editIndex or nil
   f.icon:SetTexture(ItemIcon(itemID))
   f.title:SetText(ItemLabel(itemID))
+  f.craftLink:SetShown(not edit and f.kind == "buy" and Invest.CanCraft(itemID))
+  if craftWin and craftWin:IsShown() then craftWin:Hide() end
   if edit then
     f.kindLabel:SetText(f.kind == "sell" and L["Editar venta"] or L["Editar compra"])
     f.ok:SetText(L["Guardar"])
@@ -464,6 +486,280 @@ function OpenEntry(itemID, kind, editIndex)
   f.qty:SetFocus()
 end
 ES.OpenInvestEntry = OpenEntry
+
+---------------------------------------------------------------------------
+-- Ventana de Fabricado (Invest:Craft): con materiales de la cartera se fabricó un
+-- objeto. Veces y obtenidos; una fila por material de la receta, con lo que sale de la
+-- cartera (a tu media) y lo de fuera, con un precio propuesto que se puede cambiar; y
+-- el coste total y por unidad, que se lleva el producto. Solo si una receta lo produce
+---------------------------------------------------------------------------
+local OpenCraft
+local CRAFT_TOP, CRAFT_ROW_H = 150, 30
+
+-- De dónde sale el precio de un material de fuera
+local function SrcText(src)
+  if src == "vendor" then return L["Precio del vendedor"] end
+  if src == "ah" then return L["Precio de la AH"] end
+  if src == "zero" then return L["Sin precio: 0"] end
+  if src == "book" then return L["de tu cartera"] end
+  return L["Tu precio"]
+end
+
+-- El precio de cada material de fuera que se cambió: { [item] = cobre, o false si no se
+-- entiende }. Uno que sigue con el propuesto no cuenta (si cambian las veces, se propone
+-- otra vez)
+local function CraftPrices(f)
+  local prices = {}
+  for _, row in ipairs(f.rows) do
+    -- (sin propuesto aún: la fila acaba de cambiar de material)
+    if row.item and row.price:IsShown() and f.proposed[row.item] then
+      local text = strtrim(row.price:GetText() or "")
+      if text ~= f.proposed[row.item] then prices[row.item] = ES.Calc.ParseMoney(text) or false end
+    end
+  end
+  return prices
+end
+
+local function CraftRefresh(f)
+  if f.refreshing then return end
+  f.refreshing = true
+  f.err:SetText("")
+  f.values = {} -- (pruebas)
+  local plan, why = Invest.CraftPlan(f.itemID, f.spell, f.times:GetText(), f.obtained:GetText(), CraftPrices(f))
+  -- (sin plan, las filas con una vez: se ven los materiales igual)
+  local shown = plan or Invest.CraftPlan(f.itemID, f.spell, 1, nil, {})
+  f.plan = plan
+  local parts = shown and shown.parts or {}
+  for i, row in ipairs(f.rows) do
+    local p = parts[i]
+    row.item = p and p.item
+    row:SetShown(p ~= nil)
+    if p then
+      row.icon:SetTexture(ItemIcon(p.item))
+      row.name:SetText(string.format("%d x %s", p.need, ItemLabel(p.item)))
+      local origin
+      if p.out == 0 then
+        origin = string.format(L["De tu cartera, media %s"], Money(p.bookUnit))
+      elseif p.book > 0 then
+        origin = string.format(L["%d de tu cartera (media %s), %d de fuera"], p.book, Money(p.bookUnit), p.out)
+          .. " " .. ES.SEP .. " " .. SrcText(p.src)
+      else
+        origin = SrcText(p.src)
+      end
+      row.origin:SetText(origin)
+      row.price:SetShown(p.out > 0)
+      -- (lo propuesto, salvo que lo hayas cambiado: también si ahora los datos no valen)
+      local was = f.proposed[p.item]
+      if p.out > 0 and p.src ~= "manual" and (was == nil or strtrim(row.price:GetText() or "") == was) then
+        local text = ES.Calc.FormatMoney(p.outUnit)
+        f.proposed[p.item] = text
+        row.price:SetText(text)
+      end
+    end
+  end
+  if plan then
+    f.values.total, f.values.unit = Money(plan.cost), Money(plan.unit)
+    f.lines[1].value:SetText(GOLD .. Money(plan.cost) .. "|r")
+    f.lines[2].value:SetText(Money(plan.unit))
+  else
+    f.lines[1].value:SetText(DASH)
+    f.lines[2].value:SetText(DASH)
+    local text = why == "times" and L["Escribe cuántas veces lo fabricaste: un número entero mayor que 0."]
+      or why == "obtained" and L["Escribe cuántas unidades obtuviste: un número entero mayor que 0."]
+      or why == "price" and L["Escribe el precio de los materiales de fuera: por ejemplo 2.5 (2s 50c) o 1g 20s."]
+      or nil
+    if text then f.err:SetText(ORANGE .. text .. "|r") end
+  end
+  f.refreshing = false
+end
+
+local function SaveCraft(f)
+  local ok, plan = Invest:Craft(f.itemID, f.spell, f.times:GetText(), f.obtained:GetText(), CraftPrices(f))
+  if not ok then
+    CraftRefresh(f)
+    return false
+  end
+  ES:Print(string.format(L["Fabricado apuntado: %d x %s por %s."], plan.obtained, ItemLabel(f.itemID), Money(plan.cost)))
+  f:Hide()
+  ES:RenderInvest()
+  ES:RenderInvestItem()
+  return true
+end
+
+local function CraftFrame()
+  if craftWin then return craftWin end
+  local f = CreateFrame("Frame", "CraftersJournalInvestCraft", UIParent, "BackdropTemplate")
+  craftWin = f
+  f:SetSize(460, 360)
+  f:SetPoint("CENTER", 0, 60)
+  f:SetFrameStrata("FULLSCREEN_DIALOG")
+  f:EnableMouse(true)
+  f:SetMovable(true)
+  f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving)
+  f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetBackdrop({
+    bgFile = "Interface\\Buttons\\WHITE8X8",
+    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+    tile = true, tileSize = 16, edgeSize = 26,
+    insets = { left = 7, right = 7, top = 7, bottom = 7 },
+  })
+  f:SetBackdropColor(0.13, 0.10, 0.07, 1)
+  tinsert(UISpecialFrames, "CraftersJournalInvestCraft")
+  f.proposed, f.rows = {}, {}
+
+  f.icon = f:CreateTexture(nil, "ARTWORK")
+  f.icon:SetSize(38, 38)
+  f.icon:SetPoint("TOPLEFT", 22, -22)
+  f.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  f.kindLabel = ES.UI.Label(f, "", "GameFontNormal")
+  f.kindLabel:SetPoint("TOPLEFT", f.icon, "TOPRIGHT", 10, -1)
+  f.title = ES.UI.Label(f, "", "GameFontHighlightLarge")
+  f.title:SetPoint("BOTTOMLEFT", f.icon, "BOTTOMRIGHT", 10, 1)
+  f.title:SetPoint("RIGHT", -22, 0)
+  f.title:SetJustifyH("LEFT")
+  f.title:SetWordWrap(false)
+  local line = f:CreateTexture(nil, "ARTWORK")
+  line:SetPoint("TOPLEFT", 20, -70)
+  line:SetPoint("TOPRIGHT", -20, -70)
+  line:SetHeight(1)
+  line:SetColorTexture(1, 0.82, 0, 0.25)
+
+  -- Otra receta (pocas veces hay más de una que dé el mismo objeto)
+  f.recipe = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  f.recipe:SetSize(130, 20)
+  f.recipe:SetPoint("TOPRIGHT", -22, -26)
+  f.recipe:SetText(L["Otra receta"])
+  f.recipe:SetScript("OnClick", function()
+    local list, at = Invest.Recipes(f.itemID), 1
+    for i, p in ipairs(list) do if p.spell == f.spell then at = i end end
+    f.spell = list[at % #list + 1].spell
+    f.proposed = {}
+    f.refreshing = true
+    for _, row in ipairs(f.rows) do row.price:SetText("") end
+    f.refreshing = false
+    CraftRefresh(f)
+  end)
+
+  local function Box(label, x, y, width)
+    local l = ES.UI.Label(f, label, "GameFontNormal")
+    l:SetPoint("TOPLEFT", x, y)
+    local b = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+    b:SetSize(width, 24)
+    b:SetPoint("LEFT", l, "RIGHT", 12, 0)
+    b:SetAutoFocus(false)
+    b:SetMaxLetters(7)
+    b:SetScript("OnTextChanged", function() CraftRefresh(f) end)
+    b:SetScript("OnEscapePressed", function() f:Hide() end)
+    b:SetScript("OnEnterPressed", function() SaveCraft(f) end)
+    return b
+  end
+  f.times = Box(L["Veces"], 24, -90, 60)
+  f.obtained = Box(L["Obtenidos"], 220, -90, 60)
+  f.times:SetScript("OnTabPressed", function() f.obtained:SetFocus() end)
+  f.obtained:SetScript("OnTabPressed", function() f.times:SetFocus() end)
+  local mats = ES.UI.Label(f, L["Materiales"], "GameFontNormal")
+  mats:SetPoint("TOPLEFT", 24, -124)
+
+  -- Una fila por material: icono, "30 x Gromsblood", de dónde sale y, si es de fuera, su
+  -- precio por unidad
+  for i = 1, 8 do
+    local row = CreateFrame("Frame", nil, f)
+    row:SetHeight(CRAFT_ROW_H)
+    row:SetPoint("TOPLEFT", 20, -CRAFT_TOP - (i - 1) * CRAFT_ROW_H)
+    row:SetPoint("TOPRIGHT", -20, -CRAFT_TOP - (i - 1) * CRAFT_ROW_H)
+    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon:SetSize(22, 22)
+    row.icon:SetPoint("LEFT", 4, 0)
+    row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    row.name = ES.UI.Label(row, "", "GameFontHighlightSmall")
+    row.name:SetPoint("TOPLEFT", 32, -2)
+    row.name:SetPoint("RIGHT", -112, 0)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
+    row.origin = ES.UI.Label(row, "", "GameFontDisableSmall")
+    row.origin:SetPoint("BOTTOMLEFT", 32, 2)
+    row.origin:SetPoint("RIGHT", -112, 0)
+    row.origin:SetJustifyH("LEFT")
+    row.origin:SetWordWrap(false)
+    row.price = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
+    row.price:SetSize(96, 22)
+    row.price:SetPoint("RIGHT", -4, 0)
+    row.price:SetAutoFocus(false)
+    row.price:SetScript("OnTextChanged", function() CraftRefresh(f) end)
+    row.price:SetScript("OnEscapePressed", function() f:Hide() end)
+    row.price:SetScript("OnEnterPressed", function() SaveCraft(f) end)
+    row:Hide()
+    f.rows[i] = row
+  end
+
+  local B = ES.UI.BROWN.row
+  local box = ES.UI.Panel(f, B[1], B[2], B[3], 1)
+  f.box = box
+  box:SetPoint("LEFT", 18, 0)
+  box:SetPoint("RIGHT", -18, 0)
+  box:SetHeight(54)
+  f.lines = {}
+  for i, label in ipairs({ L["Coste total"], L["Coste por unidad"] }) do
+    local l = ES.UI.Label(box, label, "GameFontHighlightSmall")
+    l:SetPoint("TOPLEFT", 14, -10 - (i - 1) * 20)
+    l:SetTextColor(0.78, 0.74, 0.66)
+    local v = ES.UI.Label(box, "", "GameFontHighlight")
+    v:SetPoint("TOPRIGHT", -14, -8 - (i - 1) * 20)
+    v:SetJustifyH("RIGHT")
+    f.lines[i] = { label = l, value = v }
+  end
+  f.err = ES.UI.Label(f, "", "GameFontHighlightSmall")
+  f.err:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 4, -8)
+  f.err:SetPoint("RIGHT", -22, 0)
+  f.err:SetJustifyH("LEFT")
+
+  f.ok = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  f.ok:SetSize(130, 26)
+  f.ok:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -5, 20)
+  f.ok:SetText(L["Añadir"])
+  f.ok:SetScript("OnClick", function() SaveCraft(f) end)
+  f.cancel = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  f.cancel:SetSize(130, 26)
+  f.cancel:SetPoint("BOTTOMLEFT", f, "BOTTOM", 5, 20)
+  f.cancel:SetText(L["Cancelar"])
+  f.cancel:SetScript("OnClick", function() f:Hide() end)
+  f:Hide()
+  return f
+end
+ES.InvestCraft = function() return craftWin end -- (pruebas)
+
+-- Abre la ventana de Fabricado de itemID (nada si ninguna receta lo produce)
+function OpenCraft(itemID)
+  if type(itemID) ~= "number" then return end
+  local list = Invest.Recipes(itemID)
+  if #list == 0 then return end
+  local f = CraftFrame()
+  if entry and entry:IsShown() then entry:Hide() end
+  f.itemID, f.spell = itemID, list[1].spell
+  f.proposed = {}
+  f.icon:SetTexture(ItemIcon(itemID))
+  f.title:SetText(ItemLabel(itemID))
+  f.kindLabel:SetText(L["Fabricado"])
+  f.recipe:SetShown(#list > 1)
+  f.refreshing = true
+  for _, row in ipairs(f.rows) do row.price:SetText("") end
+  f.times:SetText("1")
+  f.obtained:SetText("")
+  f.refreshing = false
+  CraftRefresh(f)
+  -- Alto: lo que piden los materiales de la receta
+  local n = #list[1].recipe.r
+  for _, p in ipairs(list) do n = math.max(n, #p.recipe.r) end
+  n = math.min(n, #f.rows)
+  f.box:ClearAllPoints()
+  f.box:SetPoint("TOPLEFT", 18, -CRAFT_TOP - n * CRAFT_ROW_H - 8)
+  f.box:SetPoint("TOPRIGHT", -18, -CRAFT_TOP - n * CRAFT_ROW_H - 8)
+  f:SetHeight(CRAFT_TOP + n * CRAFT_ROW_H + 8 + 54 + 92)
+  f:Show()
+  f.times:SetFocus()
+end
+ES.OpenInvestCraft = OpenCraft
 
 
 ---------------------------------------------------------------------------
@@ -675,12 +971,25 @@ local function InvestItemClick(itemID)
   ES:ShowInvestItem(itemID)
 end
 
+-- Cerrada porque todo se gastó al fabricar (sin ventas): sale como convertida en el
+-- producto, en lugar de con su realizado (0)
+local function Converted(e) return e.used and e.used > 0 and e.sold == 0 and e.into ~= nil end
+-- "Convertido en Flask of the Titans" (si fue en varios, el último y "…"); short: solo
+-- el producto, para la columna de la lista
+local function ConvertedText(e, short)
+  local name = ItemLabel(e.into) .. (e.intoMany and "…" or "")
+  if short then return name end
+  return string.format(L["Convertido en %s"], name)
+end
+
 local function CardTooltip(e)
   return function(card)
     GameTooltip:SetOwner(card, "ANCHOR_RIGHT")
     GameTooltip:AddLine(ItemLabel(e.itemID))
     if e.broken then
       GameTooltip:AddLine(L["Hay una venta de más unidades de las que tenías: revisa los movimientos en el detalle."], 1, 0.6, 0.2, true)
+    elseif e.closed and Converted(e) then
+      GameTooltip:AddLine(string.format(L["Convertido en %s (%d u)."], ItemLabel(e.into), e.used), 1, 1, 1, true)
     elseif e.closed then
       GameTooltip:AddLine(string.format(L["Vendido todo (%d u)."], e.sold), 1, 1, 1)
       GameTooltip:AddDoubleLine(L["Realizado"], SignedMoney(e.realized), 1, 0.82, 0, 1, 1, 1)
@@ -782,6 +1091,11 @@ local function FillCard(card, e)
   if e.broken then
     card.price:SetText(ORANGE .. L["Revisa los movimientos"] .. "|r")
     card.sub:SetText(string.format(L["%d movimientos"], #e.moves))
+    SetChange(card.arrow, card.change, nil)
+    card.change:SetText("")
+  elseif e.closed and Converted(e) then
+    card.price:SetText(ConvertedText(e))
+    card.sub:SetText(string.format(L["Gastado al fabricar · %d u"], e.used))
     SetChange(card.arrow, card.change, nil)
     card.change:SetText("")
   elseif e.closed then
@@ -1079,9 +1393,11 @@ local function FillListRow(row, e)
     row.units:SetText("0")
     row.avg:SetText("")
     row.cost:SetText("")
-    row.price:SetText(GREY .. L["Realizado"] .. "|r")
+    local converted = Converted(e)
+    row.price:SetText(GREY .. (converted and L["Convertido"] or L["Realizado"]) .. "|r")
     row.change:SetText("")
-    row.latent:SetText(SignedMoney(e.realized))
+    -- (convertido: en qué, en lugar de su resultado, que es 0)
+    row.latent:SetText(converted and ConvertedText(e, true) or SignedMoney(e.realized))
   else
     row.units:SetText(ES.Num(e.units))
     row.avg:SetText(Money(e.avg))
@@ -1764,6 +2080,7 @@ function ES:CreateInvestItemPage(page)
   moves:SetPoint("BOTTOMRIGHT", -ES.UI.PAD, ES.UI.PAD)
   local title = Label(moves, L["Movimientos"], "GameFontNormal")
   title:SetPoint("TOPLEFT", 12, -11)
+  page.positionTitle = title
   page.sell = CreateFrame("Button", nil, moves, "UIPanelButtonTemplate")
   page.sell:SetSize(104, 22)
   page.sell:SetPoint("TOPRIGHT", -10, -7)
@@ -1774,6 +2091,12 @@ function ES:CreateInvestItemPage(page)
   page.buy:SetPoint("RIGHT", page.sell, "LEFT", -6, 0)
   page.buy:SetText(L["+ Compra"])
   page.buy:SetScript("OnClick", function() OpenEntry(ES.investItemID, "buy") end)
+  -- + Fabricado: solo si una receta produce el objeto (RenderInvestItem)
+  page.craft = CreateFrame("Button", nil, moves, "UIPanelButtonTemplate")
+  page.craft:SetSize(110, 22)
+  page.craft:SetPoint("RIGHT", page.buy, "LEFT", -6, 0)
+  page.craft:SetText(L["+ Fabricado"])
+  page.craft:SetScript("OnClick", function() OpenCraft(ES.investItemID) end)
   page.position = Label(moves, "", "GameFontHighlightSmall")
   page.position:SetPoint("LEFT", title, "RIGHT", 16, 0)
   page.position:SetPoint("RIGHT", page.buy, "LEFT", -12, 0)
@@ -1829,6 +2152,74 @@ local function ItemInfo(itemID)
   return table.concat(parts, GREY .. " " .. ES.SEP .. " |r")
 end
 
+-- El producto de una fabricación y su entrada: productID, move (o nil)
+local function CraftProduct(craft)
+  for id, e in pairs(Invest.Book()) do
+    if type(e) == "table" and type(e.moves) == "table" then
+      for _, m in ipairs(e.moves) do
+        if m.craft == craft and m.kind == "craft" then return id, m end
+      end
+    end
+  end
+end
+
+-- Fila de un movimiento de una fabricación: en el producto, «Fabricado» con sus
+-- materiales en el tooltip; en un material, «Fabricado: <producto>». No se editan; la X
+-- borra la fabricación entera y antes dice qué otros objetos cambian
+local function CraftMoveLine(itemID, icon, m, amount)
+  local isProduct = m.kind == "craft"
+  local productID, product = CraftProduct(m.craft)
+  local title = isProduct and (GREEN .. L["Fabricado"] .. "|r")
+    or (ORANGE .. string.format(L["Fabricado: %s"], ItemLabel(m.into or productID or 0)) .. "|r")
+  return {
+    icon = icon, item = itemID,
+    title = title .. "  " .. GREY .. DateText(m.t) .. "|r",
+    sub = string.format(L["%d u a %s"], m.n, Money(amount / m.n)),
+    value = isProduct and ES.UI.Signed(amount) or (GREY .. Money(amount) .. "|r"),
+    tooltip = function(row)
+      GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(isProduct and L["Fabricado"] or string.format(L["Fabricado: %s"], ItemLabel(m.into or productID or 0)))
+      GameTooltip:AddDoubleLine(L["Cantidad"], tostring(m.n), 0.8, 0.8, 0.8, 1, 1, 1)
+      GameTooltip:AddDoubleLine(L["Por unidad"], Money(amount / m.n), 0.8, 0.8, 0.8, 1, 1, 1)
+      GameTooltip:AddDoubleLine(L["Total"], Money(amount), 0.8, 0.8, 0.8, 1, 1, 1)
+      local from = product and product.from
+      if type(from) == "table" and #from > 0 then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L["Fabricado con:"], 1, 0.82, 0)
+        for _, f in ipairs(from) do
+          GameTooltip:AddDoubleLine(string.format("%d x %s", f.n, ItemLabel(f.item)),
+            Money(f.unit) .. " " .. GREY .. "(" .. SrcText(f.src) .. ")|r",
+            0.8, 0.8, 0.8, 1, 1, 1)
+        end
+      end
+      GameTooltip:AddLine(" ")
+      GameTooltip:AddLine(L["Las fabricaciones no se editan: bórrala y apúntala otra vez."], 0.5, 0.8, 1, true)
+      GameTooltip:Show()
+    end,
+    onSkip = function()
+      GameTooltip:Hide()
+      local others = {}
+      for _, id in ipairs(Invest.CraftItems(m.craft, itemID)) do others[#others + 1] = ItemLabel(id) end
+      -- (siempre pregunta: cambian otros objetos)
+      ES:Confirm({ noCheck = true, title = L["Borrar esta fabricación"],
+        text = string.format(L["¿Borrar la fabricación de %d x %s?"], product and product.n or m.n, ItemLabel(productID or itemID)),
+        warn = #others > 0 and string.format(L["También cambian: %s."], table.concat(others, ", ")) or nil,
+        onYes = function()
+          local at
+          for k, x in ipairs(Invest:Item(itemID).moves) do if x == m then at = k end end
+          if not at then return end
+          if entry and entry:IsShown() and entry.editIndex then entry:Hide() end
+          Invest:Remove(itemID, at)
+          ES:Print(string.format(L["Fabricación borrada: %d x %s."], product and product.n or m.n, ItemLabel(productID or itemID)))
+          ES:RenderInvest()
+          ES:RenderInvestItem()
+        end })
+    end,
+    skipTitle = L["Borrar esta fabricación"],
+    skipTip = L["Se borra entera: el producto y los materiales vuelven a como estaban."],
+  }
+end
+
 function ES:RenderInvestItem()
   local page = self.investItemPage
   local itemID = self.investItemID
@@ -1841,6 +2232,11 @@ function ES:RenderInvestItem()
   page.name:SetText(ItemLabel(itemID))
   page.info:SetText(ItemInfo(itemID))
   page.sell:SetEnabled(e.units > 0 and not e.broken)
+  local canCraft = Invest.CanCraft(itemID)
+  page.craft:SetShown(canCraft)
+  page.position:ClearAllPoints()
+  page.position:SetPoint("LEFT", page.positionTitle, "RIGHT", 16, 0)
+  page.position:SetPoint("RIGHT", canCraft and page.craft or page.buy, "LEFT", -12, 0)
 
   -- Cuatro cifras (el precio de ahora es el último punto válido de la gráfica)
   local b = page.boxes
@@ -1869,6 +2265,7 @@ function ES:RenderInvestItem()
   -- Lo que tienes, junto al título de los movimientos. Si no cabe (entre el título y los
   -- botones hay poco sitio: se cortaba "Si vendes"), se quita primero el neto tras la AH
   -- y luego lo invertido (drop: orden en que se quitan); al pasar el ratón, todo
+  page.materialsValue = nil
   if e.broken then
     page.positionParts = nil
     page.position:SetText(ORANGE .. L["Hay una venta de más unidades de las que tenías: borra o corrige el movimiento que no cuadra."] .. "|r")
@@ -1882,6 +2279,11 @@ function ES:RenderInvestItem()
       parts[#parts + 1] = { label = L["Si vendes"], value = SignedMoney(e.latent) .. (e.latentPct and (" (" .. Pct(e.latentPct) .. ")") or "") }
     end
     if e.realized ~= 0 or e.sold > 0 then parts[#parts + 1] = { label = L["Realizado"], value = SignedMoney(e.realized) } end
+    -- Fabricado con materiales de la cartera: lo que darían hoy esos materiales (netos de
+    -- la AH), para compararlo con el neto del producto. No cambia ningún total
+    local mats = Invest.MaterialsValue(itemID, e.moves, e.units)
+    page.materialsValue = mats -- (pruebas)
+    if mats then parts[#parts + 1] = { label = L["vender los materiales hoy"], value = Money(mats), drop = 3 } end
     page.positionParts = parts
     local function Text(maxDrop)
       local out = {}
@@ -1892,7 +2294,7 @@ function ES:RenderInvestItem()
     end
     page.position:SetText(Text(0))
     local width = tonumber(page.position:GetWidth()) or 0
-    for maxDrop = 1, 2 do
+    for maxDrop = 1, 3 do
       if width <= 0 or (tonumber(page.position:GetStringWidth()) or 0) <= width then break end
       page.position:SetText(Text(maxDrop))
     end
@@ -1905,6 +2307,9 @@ function ES:RenderInvestItem()
     local m = e.moves[i]
     local amount = m.total or m.n * m.unit
     local sell = m.kind == "sell"
+    if m.craft then
+      lines[#lines + 1] = CraftMoveLine(itemID, icon, m, amount)
+    else
     lines[#lines + 1] = {
       icon = icon, item = itemID,
       title = (sell and (RED .. L["Vendido"] .. "|r") or (GREEN .. L["Comprado"] .. "|r")) .. "  " .. GREY .. DateText(m.t) .. "|r",
@@ -1938,6 +2343,7 @@ function ES:RenderInvestItem()
       skipTitle = L["Borrar este movimiento"],
       skipTip = L["Los números del objeto y de la cartera se recalculan sin él."],
     }
+    end
   end
   ES.UI.RenderLines(page.movesList, lines)
   if page.movesList.indicator then page.movesList.indicator:Update() end

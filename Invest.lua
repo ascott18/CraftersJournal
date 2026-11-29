@@ -17,6 +17,16 @@ local _, ES = ...
 -- leen)
 -- cartera = { [itemID] = { moves = { { t, kind = "buy"|"sell", n, unit, total? }, ... } } }
 --   unit: cobre por unidad; total: el total escrito (si se escribió así), que manda
+-- Fabricar con materiales de la cartera (Invest:Craft) apunta dos tipos más, enlazados
+-- por el mismo id `craft` (se borran juntos y no se editan):
+--   en cada material que se gasta: { t, kind = "use", n, unit, craft, into }: sale a la
+--     media del momento, como una venta pero sin cobrar nada ni comisión (unit: esa
+--     media, para enseñarla; into: el producto)
+--   en el producto: { t, kind = "craft", n, unit, total, craft, from = { { item, n, unit,
+--     src } } }: una compra con lo que costaron los materiales, fijado al fabricar.
+--     src: "book" (de la cartera, a su media), "vendor", "ah", "zero" o "manual"
+-- (Una versión anterior del addon lee "use" como una compra: sin errores, con unidades
+-- de más en el material hasta que se actualice)
 ---------------------------------------------------------------------------
 local Invest = {}
 ES.Invest = Invest
@@ -56,21 +66,31 @@ local function Amount(m) return m.total or m.n * m.unit end
 --   units, cost (de lo que tienes), avg, realized (neto de la comisión), sold, bought,
 --   closed (vendido todo), broken (una venta de más unidades de las que había),
 --   farmed (lo que tienes costó 0: apuntado a precio 0),
+--   used (lo gastado al fabricar), into (el último producto en que se convirtió) y
+--   intoMany (en más de uno),
 --   y con precio: price, value, cut, net, latent, latentPct, changePct
 function Invest.Compute(moves, price)
-  local units, cost, realized, sold, bought = 0, 0, 0, 0, 0
+  local units, cost, realized, sold, bought, used = 0, 0, 0, 0, 0, 0
   local broken = false
+  local into, intoMany
   for _, m in ipairs(moves or {}) do
     local amount = Amount(m)
-    if m.kind == "sell" then
+    if m.kind == "sell" or m.kind == "use" then
       if m.n > units then
         broken = true
       else
         local avg = cost / units
-        realized = realized + amount * (1 - Invest.AH_CUT) - m.n * avg
+        if m.kind == "sell" then
+          realized = realized + amount * (1 - Invest.AH_CUT) - m.n * avg
+          sold = sold + m.n
+        else
+          -- (gastado al fabricar: su coste pasa al producto, no se gana ni se pierde)
+          used = used + m.n
+          if into and m.into ~= into then intoMany = true end
+          into = m.into
+        end
         cost = cost - m.n * avg
         units = units - m.n
-        sold = sold + m.n
         if units == 0 then cost = 0 end -- (sin restos de redondeo)
       end
     else
@@ -81,7 +101,8 @@ function Invest.Compute(moves, price)
   end
   local r = { units = units, cost = cost, realized = realized, sold = sold, bought = bought,
     avg = units > 0 and cost / units or nil, broken = broken,
-    closed = not broken and units == 0 and bought > 0 }
+    closed = not broken and units == 0 and bought > 0,
+    used = used, into = into, intoMany = intoMany or nil }
   -- Lo que tienes no te costó nada (apuntado a precio 0: farmeado): sin % desde tu media
   r.farmed = not broken and units > 0 and cost < 0.5 or nil
   if price and units > 0 and not broken then
@@ -140,6 +161,8 @@ function Invest:Update(itemID, i, n, price, isTotal)
   local entry = Invest.Book()[itemID]
   local old = entry and type(entry.moves) == "table" and entry.moves[i]
   if not old then return false, "item" end
+  -- (lo de una fabricación no se edita: se borra entera y se apunta otra)
+  if old.craft then return false, "craft" end
   local move, why = MakeMove(old.kind, n, price, isTotal, old.t)
   if not move then return false, why end
   local moves = {}
@@ -158,15 +181,198 @@ function Invest:Update(itemID, i, n, price, isTotal)
   return true
 end
 
--- Borra el movimiento i de un objeto (sin movimientos, el objeto sale de la cartera)
+-- Borra el movimiento i de un objeto (sin movimientos, el objeto sale de la cartera).
+-- Si es de una fabricación, la borra entera: su entrada en el producto y sus salidas en
+-- los materiales
 function Invest:Remove(itemID, i)
   local book = Invest.Book()
   local entry = book[itemID]
   if not entry or type(entry.moves) ~= "table" or not entry.moves[i] then return false end
-  table.remove(entry.moves, i)
-  if #entry.moves == 0 then book[itemID] = nil end
+  local craft = entry.moves[i].craft
+  if craft then
+    for id, e in pairs(book) do
+      if type(e) == "table" and type(e.moves) == "table" then
+        for k = #e.moves, 1, -1 do
+          if e.moves[k].craft == craft then table.remove(e.moves, k) end
+        end
+        if #e.moves == 0 then book[id] = nil end
+      end
+    end
+  else
+    table.remove(entry.moves, i)
+    if #entry.moves == 0 then book[itemID] = nil end
+  end
   Invest.Dirty()
   return true
+end
+
+-- Los objetos que cambian al borrar una fabricación (los demás que no son itemID), o {}
+function Invest.CraftItems(craft, itemID)
+  local out = {}
+  if not craft then return out end
+  for id, e in pairs(Invest.Book()) do
+    if id ~= itemID and type(e) == "table" and type(e.moves) == "table" then
+      for _, m in ipairs(e.moves) do
+        if m.craft == craft then out[#out + 1] = id break end
+      end
+    end
+  end
+  table.sort(out)
+  return out
+end
+
+---------------------------------------------------------------------------
+-- Fabricar con materiales de la cartera
+---------------------------------------------------------------------------
+-- Recetas que producen un objeto: { { spell, recipe, key } } (por id de receta), o {}.
+-- El índice se arma la primera vez que se pide
+local producers
+function Invest.Recipes(itemID)
+  if not producers then
+    producers = {}
+    for _, key in ipairs(ES:RecipeDataKeys()) do
+      local data = ES.Data[key]
+      for spell, r in pairs(data and data.recipes or {}) do
+        local out = type(r) == "table" and r.out
+        if type(out) == "table" and out[1] and type(r.r) == "table" and #r.r > 0 then
+          local list = producers[out[1]] or {}
+          producers[out[1]] = list
+          list[#list + 1] = { spell = spell, recipe = r, key = key }
+        end
+      end
+    end
+    for _, list in pairs(producers) do table.sort(list, function(a, b) return a.spell < b.spell end) end
+  end
+  return producers[itemID] or {}
+end
+function Invest.CanCraft(itemID) return #Invest.Recipes(itemID) > 0 end
+
+-- El precio propuesto por unidad de un material de fuera: el del vendedor; si no, el de
+-- ahora en la AH; si no, 0. Devuelve precio, src ("vendor", "ah", "zero")
+function Invest.ProposedPrice(itemID)
+  local vendor = ES.Data.VendorPrices and ES.Data.VendorPrices[itemID]
+  if vendor and vendor > 0 then return vendor, "vendor" end
+  local h = ES.PriceHistory and ES.PriceHistory:Get(itemID)
+  local p = h and h.now and h.now.price
+  if p and p > 0 then return p, "ah" end
+  return 0, "zero"
+end
+
+-- Lo que sale de fabricar `times` veces la receta `spell` de itemID, sin guardar nada:
+--   { spell, recipe, times, obtained, cost, unit, parts = { { item, need, book, bookUnit,
+--     out, outUnit, src } } }
+-- De cada material se gasta lo que haya en la cartera (a su media) y el resto es de
+-- fuera, al precio de `prices[item]` (cobre por unidad) o al propuesto. obtained: el que
+-- se escriba, o lo que da la receta por las veces. nil y por qué: "recipe", "times",
+-- "obtained", "price"
+function Invest.CraftPlan(itemID, spell, times, obtained, prices)
+  local pick
+  for _, p in ipairs(Invest.Recipes(itemID)) do
+    if spell == nil or p.spell == spell then pick = p break end
+  end
+  if not pick then return nil, "recipe" end
+  times = Invest.ParseQty(times)
+  if not times then return nil, "times" end
+  local r = pick.recipe
+  if obtained ~= nil and obtained ~= "" then
+    obtained = Invest.ParseQty(obtained)
+    if not obtained then return nil, "obtained" end
+  else
+    obtained = (r.out[2] or 1) * times
+  end
+  local book = Invest.Book()
+  local plan = { spell = pick.spell, recipe = r, times = times, obtained = obtained, parts = {}, cost = 0 }
+  for _, rq in ipairs(r.r) do
+    local item, need = rq[1], rq[2] * times
+    local have = book[item] and Invest.Compute(book[item].moves)
+    local fromBook = (have and not have.broken and have.units > 0) and math.min(need, have.units) or 0
+    local part = { item = item, need = need, book = fromBook, bookUnit = fromBook > 0 and have.avg or nil,
+      out = need - fromBook }
+    if part.out > 0 then
+      local given = prices and prices[item]
+      if given ~= nil then
+        given = tonumber(given)
+        if not given or given < 0 or given ~= given or given == math.huge then return nil, "price" end
+        part.outUnit, part.src = given, "manual"
+      else
+        part.outUnit, part.src = Invest.ProposedPrice(item)
+      end
+    end
+    plan.cost = plan.cost + fromBook * (part.bookUnit or 0) + part.out * (part.outUnit or 0)
+    plan.parts[#plan.parts + 1] = part
+  end
+  plan.cost = math.floor(plan.cost + 0.5)
+  plan.unit = plan.cost / obtained
+  return plan
+end
+
+-- Un id de fabricación que no esté ya en la cartera
+local function NewCraftId(t)
+  local seen = {}
+  for _, e in pairs(Invest.Book()) do
+    if type(e) == "table" and type(e.moves) == "table" then
+      for _, m in ipairs(e.moves) do if m.craft then seen[m.craft] = true end end
+    end
+  end
+  local n = 1
+  while seen[t .. "." .. n] do n = n + 1 end
+  return t .. "." .. n
+end
+
+-- Apunta una fabricación (Invest.CraftPlan con los mismos datos): la entrada en el
+-- producto y una salida en cada material de la cartera que se gasta. true y el plan, o
+-- false y por qué (los de CraftPlan, o "item")
+function Invest:Craft(itemID, spell, times, obtained, prices)
+  if type(itemID) ~= "number" then return false, "item" end
+  local plan, why = Invest.CraftPlan(itemID, spell, times, obtained, prices)
+  if not plan then return false, why end
+  local book = Invest.Book()
+  local t = time()
+  local id = NewCraftId(t)
+  local from = {}
+  for _, p in ipairs(plan.parts) do
+    if p.book > 0 then
+      local e = book[p.item]
+      if type(e.moves) ~= "table" then e.moves = {} end
+      local unit = math.floor(p.bookUnit + 0.5)
+      e.moves[#e.moves + 1] = { t = t, kind = "use", n = p.book, unit = unit, craft = id, into = itemID }
+      from[#from + 1] = { item = p.item, n = p.book, unit = unit, src = "book" }
+    end
+    if p.out > 0 then
+      from[#from + 1] = { item = p.item, n = p.out, unit = p.outUnit, src = p.src }
+    end
+  end
+  local entry = book[itemID] or { moves = {} }
+  book[itemID] = entry
+  if type(entry.moves) ~= "table" then entry.moves = {} end
+  entry.moves[#entry.moves + 1] = { t = t, kind = "craft", n = plan.obtained, total = plan.cost,
+    unit = math.floor(plan.unit + 0.5), craft = id, from = from }
+  Invest.Dirty()
+  return true, plan
+end
+
+-- Lo que darían hoy en la AH (neto de la comisión) los materiales de la cartera que
+-- gastaron las fabricaciones de lo que tienes de un objeto, para compararlo con su valor
+-- neto. Si ya vendiste parte, la parte que te queda. nil si no tiene fabricaciones con
+-- materiales de la cartera o falta el precio de alguno
+function Invest.MaterialsValue(itemID, moves, units)
+  local value, made, any = 0, 0, false
+  for _, m in ipairs(moves or {}) do
+    if m.kind == "craft" and type(m.from) == "table" then
+      made = made + m.n
+      for _, f in ipairs(m.from) do
+        if f.src == "book" then
+          local h = ES.PriceHistory:Get(f.item)
+          local p = h and h.now and h.now.price
+          if not p then return nil end
+          value = value + f.n * p
+          any = true
+        end
+      end
+    end
+  end
+  if not any or not units or units <= 0 or made <= 0 then return nil end
+  return value * (1 - Invest.AH_CUT) * math.min(1, units / made)
 end
 
 ---------------------------------------------------------------------------

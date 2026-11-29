@@ -12,6 +12,8 @@ ES.Data = ES.Data or {}
 -- bop = lo fabricado se liga al recogerlo: no se puede vender en la AH (sí al vendedor)
 -- favor / favorRep = se compra con Merchant's Favor en el campamento de tu bando, y la reputación que pide
 -- train ajustado a Forever: nivel de Classic menos lo que Forever bajó la amarilla de esa receta
+-- unlock = { A = { q = misión, name = su nombre, npc = quién la da }, H = {...} }: el instructor solo la
+--   enseña tras esa misión (sin q ni name: aún no se sabe qué misión es)
 -- basic = se aprende sola al coger la profesión; trainer = de instructor sin precio conocido
 --   (receta nueva de Forever que no está en CMaNGOS: se aprende al ponerse amarilla)
 ES.Data.Enchanting = {
@@ -22,7 +24,7 @@ ES.Data.Enchanting = {
     { 300, 50000, 200, 35 },
   },
   -- { PNJ instructor, rangos que enseña: 1 aprendiz (75), 2 oficial (150), 4 experto (225), 8 artesano (300) }
-  trainers = { { 1317, 2 }, { 3011, 2 }, { 3345, 2 }, { 3606, 1 }, { 4213, 2 }, { 4616, 2 }, { 5157, 2 }, { 5695, 1 }, { 7949, 2 }, { 11065, 1 }, { 11066, 1 }, { 11067, 1 }, { 11068, 1 }, { 11070, 1 }, { 11071, 1 }, { 11072, 4 }, { 11073, 8 }, { 11074, 4 }, { 251978, 3 }, { 266881, 1 } },
+  trainers = { { 1317, 2 }, { 3011, 2 }, { 3345, 2 }, { 3606, 1 }, { 4213, 2 }, { 4616, 2 }, { 5157, 2 }, { 5695, 1 }, { 7949, 2 }, { 11065, 1 }, { 11066, 1 }, { 11067, 1 }, { 11068, 1 }, { 11070, 1 }, { 11071, 1 }, { 11072, 4 }, { 11073, 8 }, { 11074, 4 }, { 251978, 3 }, { 257004, 3 }, { 257020, 3 }, { 266881, 1 } },
   recipes = {
     [7418] = { name = "Enchant Bracer - Inferior Stamina", t = { 1, 20, 22, 25 }, basic = true, r = { { 247786, 1 } }, tool = 373 },
     [7420] = { name = "Enchant Chest - Inferior Stamina", t = { 1, 70, 90, 110 }, fee = 50, train = 15, r = { { 10940, 1 } }, tool = 373 },
@@ -256,6 +258,7 @@ ES.Data.Enchanting = {
     [1249152] = { name = "Libram of Holy Alacrity", t = { 1, 320, 340, 360 }, scroll = 249530, train = 300, sq = 3, favor = 240, favorRep = 6, r = { { 14344, 4 }, { 16203, 3 }, { 16204, 4 }, { 249431, 8 }, { 249430, 4 }, { 249409, 2 }, { 10308, 4 } }, tool = 377, out = { 228175, 1 }, oq = 3, bop = true },
     [1249154] = { name = "Totem of Thunder", t = { 1, 320, 340, 360 }, scroll = 249532, train = 300, sq = 3, favor = 240, favorRep = 6, r = { { 14344, 1 }, { 16203, 8 }, { 16204, 10 }, { 249431, 8 }, { 249430, 4 }, { 249409, 2 }, { 11291, 4 } }, tool = 377, out = { 228176, 1 }, oq = 3, bop = true },
     [1263056] = { name = "Arcane Salvager", t = { 1, 140, 140, 140 }, scroll = 273103, train = 140, sq = 2, r = { { 11137, 2 }, { 11174, 1 } }, tool = 375, out = { 279985, 1 }, oq = 1 },
+    [1263082] = { name = "Arcane Forge", t = { 1, 300, 300, 300 }, scroll = 273116, train = 300, sq = 2, r = { { 273128, 1 }, { 14344, 2 }, { 16203, 4 } }, out = { 279987, 1 }, oq = 1 },
     [1294054] = { name = "Enchant Gloves - Lotus Claw", t = { 1, 295, 297, 300 }, scroll = 274424, train = 295, scrollPrice = 5000, sq = 2, r = { { 248822, 1 }, { 14343, 2 }, { 16204, 12 }, { 16202, 4 } }, tool = 377 },
     [1306520] = { name = "Torch of Light", t = { 1, 310, 317, 325 }, scroll = 279295, train = 300, sq = 4, r = { { 274030, 2 }, { 20725, 1 }, { 14344, 6 }, { 16202, 5 } }, out = { 279246, 1 }, oq = 4 },
     [1306521] = { name = "Steadfast Libram", t = { 1, 310, 317, 325 }, scroll = 279296, train = 300, sq = 4, r = { { 274030, 1 }, { 20725, 1 }, { 16203, 2 }, { 16204, 12 } }, out = { 279247, 1 }, oq = 4 },
@@ -454,6 +457,7 @@ ES.Data.SellPrices[249469] = 1500
 ES.Data.SellPrices[249470] = 1500
 ES.Data.SellPrices[249473] = 1500
 ES.Data.SellPrices[249726] = 3000
+ES.Data.SellPrices[273128] = 25000
 ES.Data.SellPrices[279246] = 13687
 ES.Data.SellPrices[279247] = 18929
 ES.Data.SellPrices[279248] = 18929
@@ -621,6 +625,7 @@ ES.Data.ItemNames[249469] = "Frozen Heart of the Mountain"
 ES.Data.ItemNames[249470] = "Molten Heart of the Mountain"
 ES.Data.ItemNames[249473] = "Dormant Heart of the Mountain"
 ES.Data.ItemNames[249726] = "Azerothium Bar"
+ES.Data.ItemNames[273128] = "Maker's Spark"
 ES.Data.ItemNames[274030] = "Malleable Essence of Nature"
 ES.Data.ItemNames[279246] = "Torch of Light"
 ES.Data.ItemNames[279247] = "Steadfast Libram"
@@ -630,6 +635,7 @@ ES.Data.ItemNames[279250] = "Idol of Swiftness"
 ES.Data.ItemNames[279251] = "Idol of the Ursine Twins"
 ES.Data.ItemNames[279976] = "Enchanted Lute"
 ES.Data.ItemNames[279985] = "Arcane Salvager"
+ES.Data.ItemNames[279987] = "Arcane Forge"
 -- Nombre de cada pergamino de receta (inglés, del cliente): no siempre es "Recipe: " + el de la receta
 ES.Data.ItemNames[6342] = "Formula: Enchant Chest - Minor Intellect"
 ES.Data.ItemNames[6344] = "Formula: Enchant Bracer - Minor Spirit"
@@ -783,6 +789,7 @@ ES.Data.ItemNames[249537] = "Formula: Brilliant Wand"
 ES.Data.ItemNames[249538] = "Formula: Enchant Bracer - Superior Intellect"
 ES.Data.ItemNames[249539] = "Formula: Enchant Bracer - Superior Deflection"
 ES.Data.ItemNames[273103] = "Blueprint: Arcane Salvager"
+ES.Data.ItemNames[273116] = "Blueprint: Arcane Forge"
 ES.Data.ItemNames[274391] = "Formula: Enchant Off Hand - Superior Intellect"
 ES.Data.ItemNames[274392] = "Formula: Enchant Off Hand - Excellent Spirit"
 ES.Data.ItemNames[274393] = "Formula: Enchant Off Hand - Wisdom"

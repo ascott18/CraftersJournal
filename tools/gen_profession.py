@@ -629,7 +629,13 @@ def main():
         if any(i not in c["item_info"] for i, _ in c["reagents"].get(spell, [])):
             impossible.append(spell)
             continue
-        if spell in c["reagents"] and c["reagents"][spell] and (yellow < grey or camp):
+        # Las de pergamino con amarilla == gris (Black Gloves, Black Cord, Black Slippers y
+        # sus otros colores; Gemmed Copper Boots...: recetas nuevas de Forever) también: son
+        # naranjas desde que se aprenden hasta ahí, como las de campamento. Se quedaban
+        # fuera y no salían en la colección (Discord, 2026-11-29: no encontraba Black Gloves).
+        # Las de 0/0 son restos sin umbrales (sin nombre, Cleansing Stew...): fuera
+        scroll_flat = yellow == grey > 0 and spell in c["scrolls"]
+        if spell in c["reagents"] and c["reagents"][spell] and (yellow < grey or camp or scroll_flat):
             recipes[spell] = (c["reagents"][spell], c["creates"].get(spell))
             thresholds[spell] = (orange, yellow, (yellow + grey) // 2, grey)
 

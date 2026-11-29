@@ -268,6 +268,11 @@ def main():
     npcs_needed.update(auctioneers)
     npcs_needed.update(sell_vendors)
 
+    # Quien vende algo no es hostil a los dos bandos: si QuestieDB no dice su bando, los
+    # dos (no "X", que es para las criaturas que sueltan botín). QuestieDB de noviembre
+    # perdió el de Dala Fairmaw (256629, intendente de Mount Hyjal, la única que vende
+    # Pattern: Mooncloth Reagent Bag) y la ruta 1-300 de Sastrería se paraba en 295
+    sellers = {v for vendors, _ in items.values() for v in vendors} | sell_vendors
     npcs = {}
     for npc_id in sorted(npcs_needed):
         r = row("Npc", npc_id)
@@ -280,7 +285,10 @@ def main():
         zone = home if home in spawns else (min(spawns) if spawns else None)
         spots = [(float(seq(p)[0]), float(seq(p)[1])) for p in spawns.get(zone, [])
                  if len(seq(p)) >= 2 and 0 <= float(seq(p)[0]) <= 100 and 0 <= float(seq(p)[1]) <= 100]
-        side = {"A": "A", "H": "H", "AH": ""}.get(field("Npc", npc_id, NPC["friendlyToFaction"], r), "X")
+        friendly = field("Npc", npc_id, NPC["friendlyToFaction"], r)
+        if friendly is None and npc_id in sellers:
+            friendly = "AH"
+        side = {"A": "A", "H": "H", "AH": ""}.get(friendly, "X")
         if side == "" and zone is not None:
             side = CAPITALS.get(zone) or CAPITALS.get(parent_o.get(zone) or parent.get(zone)) or ""
         entry = [name, side]

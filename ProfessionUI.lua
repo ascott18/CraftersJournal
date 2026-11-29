@@ -3275,9 +3275,20 @@ local function AddBuyLines(lines, plan, page, level)
   if visits and visits.key ~= key then visits = nil ES.routeBuyVisits[page.profKey] = nil end
   -- ¿Puedes fabricar el paso actual al menos una vez?
   local canCraft = false
+  -- (y si no: lo que te falta para una, para que el paso sea la fila que lo compra)
+  local missing
   if crafting and ES:IsRecipeKnown(cur.stepRecipe) then
     local n = ES.CraftableFromBags(cur.stepRecipe)
     canCraft = n == nil or n >= 1
+    local r = not canCraft and ES:RecipeByID(cur.stepRecipe)
+    if r and r.r then
+      missing = {}
+      for _, rq in ipairs(r.r) do
+        if (ES:ItemCount(rq[1]) or 0) < rq[2] then missing[rq[1]] = true end
+      end
+      local tool = ES.Planner.MissingTool(r)
+      if tool then missing[tool.item] = true end
+    end
   end
   -- Al principio del tramo: su primer nivel, o aún sin haber tenido sus materiales. Un
   -- nivel por encima de su principio puede venir del paso anterior (Elixir of Wisdom
@@ -3287,7 +3298,22 @@ local function AddBuyLines(lines, plan, page, level)
     and (level <= buy.phase.steps[1].from or not (visits and visits.stocked)))
   local new, blocking = {}, false
   local profKey = page.profKey
-  for _, g in ipairs(BuyGroups(buy)) do
+  local groups = BuyGroups(buy)
+  -- Sin poder fabricar, el paso es la fila de lo que te falta, no la primera. Discord
+  -- (0.73.0): en Fire Oil, con 100 Firefin Snapper y sin Empty Vial, el paso era «Compra
+  -- 2× Firefin Snapper» (la AH va antes que el vendedor). Si ninguna fila lo compra (un
+  -- intermedio que se fabrica), la primera, como antes
+  -- A mitad de tramo (reponer), las filas sin nada de lo que falta no hacen falta para
+  -- seguir: siguen en la lista, pero no son el paso (ArrangeTrip, notNow)
+  local blockFrom, hasMissing = 1, {}
+  if missing then
+    for gi, g in ipairs(groups) do
+      for _, it in ipairs(g[2]) do if missing[it.itemID] then hasMissing[gi] = true end end
+    end
+    for gi = 1, #groups do if hasMissing[gi] then blockFrom = gi break end end
+  end
+  local refillOnly = missing and not atStart and next(hasMissing) ~= nil
+  for gi, g in ipairs(groups) do
     local source, items = g[1], g[2]
     -- "Saltar" (la pestaña del asistente): lo diste por comprado en este tramo (compras
     -- por el chat, el banco de hermandad, un alter...). La fila queda como hecha
@@ -3327,13 +3353,14 @@ local function AddBuyLines(lines, plan, page, level)
       end
       local line = BuyLine(source, items, buy, level, visited, profKey)
       if source ~= "bank" then line.markHave = function() SetHad(true) end end
+      if refillOnly and not hasMissing[gi] then line.notNow = true end
       -- Con la lista de la ruta entera, la compra es la de toda la ruta: se dice
       if not buy.phase and source ~= "bank" then
         line.wholeRoute = true
         line.bannerSub = GREY .. L["ruta entera"] .. "|r" .. (line.bannerSub ~= "" and (ES.SEP .. line.bannerSub) or "")
       end
       -- Para: toca fabricar y no puedes, o empieza el tramo y aún no has ido a comprar
-      if crafting and not blocking and (not canCraft or (atStart and not visited)) then
+      if crafting and not blocking and gi >= blockFrom and (not canCraft or (atStart and not visited)) then
         line.current, blocking = true, true
         -- A mitad de tramo y sin materiales: gastaste lo comprado (la tanda) y toca la
         -- siguiente. Se dice, para que no parezca un fallo de la ruta; tras comprar, el
@@ -3656,7 +3683,8 @@ local function ArrangeTrip(lines, from)
   if cur and Errand(cur) then
     for i, l in ipairs(lines) do
       if l.stepRecipe and not l.done then break end -- (solo los recados de antes de fabricar)
-      if Errand(l) and not l.done then
+      -- (notNow: a mitad de tramo, una compra que no hace falta para seguir fabricando)
+      if Errand(l) and not l.done and not l.notNow then
         -- Buzón y vendedor (no el de al lado del instructor), los dos pendientes: al más
         -- cercano primero (Discord: con el buzón delante, te mandaba al vendedor)
         local pick = l
@@ -3664,7 +3692,7 @@ local function ArrangeTrip(lines, from)
           for j = i + 1, #lines do
             local o = lines[j]
             if o.stepRecipe and not o.done then break end
-            if not o.done and o ~= l and (o.mailRow or (o.buyRow == "vendor" and not o.nearTrainer)) then
+            if not o.done and not o.notNow and o ~= l and (o.mailRow or (o.buyRow == "vendor" and not o.nearTrainer)) then
               local dl, d2 = ErrandDistance(l), ErrandDistance(o)
               if d2 < dl then pick = o end
               break

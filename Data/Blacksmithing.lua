@@ -12,6 +12,8 @@ ES.Data = ES.Data or {}
 -- bop = lo fabricado se liga al recogerlo: no se puede vender en la AH (sí al vendedor)
 -- favor / favorRep = se compra con Merchant's Favor en el campamento de tu bando, y la reputación que pide
 -- train ajustado a Forever: nivel de Classic menos lo que Forever bajó la amarilla de esa receta
+-- unlock = { A = { q = misión, name = su nombre, npc = quién la da }, H = {...} }: el instructor solo la
+--   enseña tras esa misión (sin q ni name: aún no se sabe qué misión es)
 -- basic = se aprende sola al coger la profesión; trainer = de instructor sin precio conocido
 --   (receta nueva de Forever que no está en CMaNGOS: se aprende al ponerse amarilla)
 ES.Data.Blacksmithing = {
@@ -22,7 +24,7 @@ ES.Data.Blacksmithing = {
     { 300, 50000, 200, 35 },
   },
   -- { PNJ instructor, rangos que enseña: 1 aprendiz (75), 2 oficial (150), 4 experto (225), 8 artesano (300) }
-  trainers = { { 514, 1 }, { 957, 1 }, { 1241, 1 }, { 1383, 2 }, { 2836, 8 }, { 2998, 2 }, { 3136, 2 }, { 3174, 1 }, { 3355, 4 }, { 3478, 2 }, { 3557, 1 }, { 4258, 4 }, { 4596, 2 }, { 4605, 1 }, { 5511, 2 }, { 6299, 1 }, { 10266, 1 }, { 10276, 2 }, { 10277, 1 }, { 10278, 1 }, { 252479, 3 }, { 256658, 1 }, { 259250, 1 }, { 276067, 3 } },
+  trainers = { { 514, 1 }, { 957, 1 }, { 1241, 1 }, { 1383, 2 }, { 2836, 8 }, { 2998, 2 }, { 3136, 2 }, { 3174, 1 }, { 3355, 4 }, { 3478, 2 }, { 3557, 1 }, { 4258, 4 }, { 4596, 2 }, { 4605, 1 }, { 5511, 2 }, { 6299, 1 }, { 10266, 1 }, { 10276, 2 }, { 10277, 1 }, { 10278, 1 }, { 251913, 3 }, { 252479, 3 }, { 256658, 1 }, { 259250, 1 }, { 276067, 3 } },
   recipes = {
     [2660] = { name = "Rough Sharpening Stone", t = { 1, 15, 35, 55 }, basic = true, r = { { 2835, 1 } }, out = { 2862, 1 }, oq = 1 },
     [2661] = { name = "Copper Chain Belt", t = { 1, 70, 90, 110 }, fee = 100, train = 30, r = { { 2840, 6 } }, tool = 162, out = { 2851, 1 }, oq = 2 },
@@ -288,11 +290,29 @@ ES.Data.Blacksmithing = {
     [1224639] = { name = "Scarlet Soldier's Stompers", t = { 1, 270, 287, 305 }, scroll = 238329, train = 260, sq = 3, r = { { 12811, 1 }, { 12359, 20 } }, tool = 162, out = { 238295, 1 }, oq = 1 },
     [1230171] = { name = "Sharpening Wheel", t = { 1, 20, 20, 20 }, fee = 0, train = 20, r = { { 2835, 1 }, { 2840, 1 } }, out = { 279944, 1 }, oq = 1 },
     [1245287] = { name = "Copper Rod", t = { 1, 10, 12, 15 }, basic = true, r = { { 2840, 1 } }, tool = 162, out = { 6217, 1 }, oq = 1 },
+    [1252229] = { name = "Gemmed Copper Boots", t = { 1, 40, 40, 40 }, fee = 100, train = 35, r = { { 2840, 2 }, { 818, 2 }, { 774, 2 }, { 2318, 4 } }, tool = 162, out = { 250620, 1 }, oq = 3, bop = true },
+    [1252230] = { name = "Strange Copper Boots", t = { 1, 40, 40, 40 }, fee = 100, train = 35, r = { { 2840, 2 }, { 10940, 4 }, { 2318, 2 } }, tool = 162, out = { 250621, 1 }, oq = 3, bop = true },
+    [1252231] = { name = "Glowing Copper Boots", t = { 1, 40, 40, 40 }, fee = 100, train = 35, r = { { 2840, 2 }, { 10938, 4 }, { 2318, 2 } }, tool = 162, out = { 250482, 1 }, oq = 3, bop = true },
     [1252232] = { name = "Sterling Silver Boots", t = { 1, 130, 145, 160 }, scroll = 251335, train = 100, sq = 2, r = { { 2842, 6 }, { 2840, 2 }, { 3478, 2 }, { 2319, 2 } }, tool = 162, out = { 250483, 1 }, oq = 2 },
     [1252233] = { name = "Sterling Silver Leggings", t = { 1, 135, 150, 165 }, scroll = 251336, train = 105, sq = 2, r = { { 2842, 10 }, { 2840, 3 }, { 3478, 3 } }, tool = 162, out = { 250484, 1 }, oq = 2 },
     [1252234] = { name = "Sterling Silver Gauntlet", t = { 1, 135, 150, 165 }, scroll = 251337, train = 105, sq = 2, r = { { 2842, 6 }, { 2840, 2 }, { 3478, 2 } }, tool = 162, out = { 250485, 1 }, oq = 2 },
     [1252235] = { name = "Sterling Silver Shoulders", t = { 1, 140, 155, 170 }, scroll = 251338, train = 110, sq = 2, r = { { 2842, 6 }, { 2840, 2 }, { 3478, 2 } }, tool = 162, out = { 250486, 1 }, oq = 2 },
     [1252236] = { name = "Sterling Silver Breastplate", t = { 1, 155, 170, 185 }, scroll = 251339, train = 125, sq = 2, r = { { 2842, 12 }, { 2840, 4 }, { 3478, 3 } }, tool = 162, out = { 250487, 1 }, oq = 2 },
+    [1252237] = { name = "Veteran's Chain Shirt", t = { 1, 85, 85, 85 }, scroll = 251340, train = 80, sq = 3, r = { { 2841, 4 }, { 3470, 2 }, { 5498, 2 } }, tool = 162, out = { 250488, 1 }, oq = 3, bop = true },
+    [1252238] = { name = "Guard's Chain Shirt", t = { 1, 85, 85, 85 }, scroll = 251341, train = 80, sq = 3, r = { { 2841, 4 }, { 3470, 2 }, { 1210, 2 } }, tool = 162, out = { 250489, 1 }, oq = 3, bop = true },
+    [1252239] = { name = "Protector's Chain Shirt", t = { 1, 85, 85, 85 }, scroll = 251342, train = 80, sq = 3, r = { { 2841, 4 }, { 3470, 2 }, { 818, 2 } }, tool = 162, out = { 250490, 1 }, oq = 3, bop = true },
+    [1252240] = { name = "Acolyte's Chain Shirt", t = { 1, 85, 85, 85 }, scroll = 251343, train = 80, sq = 3, r = { { 2841, 4 }, { 3470, 2 }, { 10940, 2 } }, tool = 162, out = { 250491, 1 }, oq = 3, bop = true },
+    [1252241] = { name = "Crusader's Chain Shirt", t = { 1, 85, 85, 85 }, scroll = 251344, train = 80, sq = 3, r = { { 2841, 4 }, { 3470, 2 }, { 10938, 2 } }, tool = 162, out = { 250492, 1 }, oq = 3, bop = true },
+    [1252242] = { name = "Veteran's Chain Leggings", t = { 1, 100, 100, 100 }, scroll = 251345, train = 95, sq = 3, r = { { 2841, 6 }, { 3478, 2 }, { 5498, 4 } }, tool = 162, out = { 250493, 1 }, oq = 3, bop = true },
+    [1252243] = { name = "Guard's Chain Leggings", t = { 1, 100, 100, 100 }, scroll = 251346, train = 95, sq = 3, r = { { 2841, 6 }, { 3478, 2 }, { 1210, 4 } }, tool = 162, out = { 250494, 1 }, oq = 3, bop = true },
+    [1252244] = { name = "Protector's Chain Leggings", t = { 1, 100, 100, 100 }, scroll = 251347, train = 95, sq = 3, r = { { 2841, 6 }, { 3478, 2 }, { 818, 4 } }, tool = 162, out = { 250495, 1 }, oq = 3, bop = true },
+    [1252245] = { name = "Acolyte's Chain Leggings", t = { 1, 100, 100, 100 }, scroll = 251348, train = 95, sq = 3, r = { { 2841, 6 }, { 3478, 2 }, { 10940, 4 } }, tool = 162, out = { 250496, 1 }, oq = 3, bop = true },
+    [1252246] = { name = "Crusader's Chain Leggings", t = { 1, 100, 100, 100 }, scroll = 251349, train = 95, sq = 3, r = { { 2841, 6 }, { 3478, 2 }, { 10938, 4 } }, tool = 162, out = { 250497, 1 }, oq = 3, bop = true },
+    [1252247] = { name = "Veteran's Chain Helm", t = { 1, 130, 130, 130 }, scroll = 251350, train = 125, sq = 3, r = { { 2841, 8 }, { 3478, 2 }, { 5498, 6 } }, tool = 162, out = { 250498, 1 }, oq = 3, bop = true },
+    [1252248] = { name = "Guard's Chain Helm", t = { 1, 130, 130, 130 }, scroll = 251351, train = 125, sq = 3, r = { { 2841, 8 }, { 3478, 2 }, { 1210, 6 } }, tool = 162, out = { 250499, 1 }, oq = 3, bop = true },
+    [1252249] = { name = "Protector's Chain Helm", t = { 1, 130, 130, 130 }, scroll = 251352, train = 125, sq = 3, r = { { 2841, 8 }, { 3478, 2 }, { 818, 6 } }, tool = 162, out = { 250500, 1 }, oq = 3, bop = true },
+    [1252250] = { name = "Acolyte's Chain Helm", t = { 1, 130, 130, 130 }, scroll = 251353, train = 125, sq = 3, r = { { 2841, 8 }, { 3478, 2 }, { 10940, 6 } }, tool = 162, out = { 250501, 1 }, oq = 3, bop = true },
+    [1252251] = { name = "Crusader's Chain Helm", t = { 1, 130, 130, 130 }, scroll = 251354, train = 125, sq = 3, r = { { 2841, 8 }, { 3478, 2 }, { 10938, 6 } }, tool = 162, out = { 250502, 1 }, oq = 3, bop = true },
     [1252252] = { name = "Veteran's Boots", t = { 1, 115, 130, 145 }, scroll = 251355, train = 85, sq = 3, favor = 30, r = { { 2841, 12 }, { 3478, 2 }, { 249427, 4 }, { 5498, 5 } }, tool = 162, out = { 250503, 1 }, oq = 3, bop = true },
     [1252253] = { name = "Guard's Boots", t = { 1, 115, 130, 145 }, scroll = 251356, train = 85, sq = 3, favor = 30, r = { { 2841, 12 }, { 3478, 2 }, { 249427, 4 }, { 1210, 5 } }, tool = 162, out = { 250504, 1 }, oq = 3, bop = true },
     [1252254] = { name = "Protector's Boots", t = { 1, 115, 130, 145 }, scroll = 251357, train = 85, sq = 3, favor = 30, r = { { 2841, 12 }, { 3478, 2 }, { 249427, 4 }, { 818, 5 } }, tool = 162, out = { 250505, 1 }, oq = 3, bop = true },
@@ -336,6 +356,21 @@ ES.Data.Blacksmithing = {
     [1252292] = { name = "Shining Mithril Helm", t = { 1, 235, 245, 255 }, scroll = 251395, train = 215, sq = 3, r = { { 3860, 8 }, { 6037, 9 }, { 3486, 2 }, { 7075, 1 } }, tool = 162, out = { 250543, 1 }, oq = 2 },
     [1252293] = { name = "Shining Mithril Pants", t = { 1, 240, 250, 260 }, scroll = 251396, train = 220, sq = 2, r = { { 3860, 6 }, { 6037, 9 }, { 3486, 2 }, { 7075, 1 } }, tool = 162, out = { 250544, 1 }, oq = 2 },
     [1252294] = { name = "Shining Mithril Gauntlet", t = { 1, 240, 250, 260 }, scroll = 251397, train = 220, sq = 2, r = { { 3860, 5 }, { 6037, 6 }, { 3486, 2 }, { 7909, 2 } }, tool = 162, out = { 250545, 1 }, oq = 2 },
+    [1252295] = { name = "Officer's Boots", t = { 1, 205, 205, 205 }, scroll = 251398, train = 200, sq = 3, r = { { 3859, 4 }, { 3486, 4 }, { 1529, 4 } }, tool = 162, out = { 250546, 1 }, oq = 3, bop = true },
+    [1252296] = { name = "Sentinel's Boots", t = { 1, 205, 205, 205 }, scroll = 251399, train = 200, sq = 3, r = { { 3859, 4 }, { 3486, 4 }, { 8831, 4 } }, tool = 162, out = { 250547, 1 }, oq = 3, bop = true },
+    [1252297] = { name = "Warder's Boots", t = { 1, 205, 205, 205 }, scroll = 251400, train = 200, sq = 3, r = { { 3859, 4 }, { 3486, 4 }, { 7971, 4 } }, tool = 162, out = { 250548, 1 }, oq = 3, bop = true },
+    [1252298] = { name = "Prefect's Boots", t = { 1, 205, 205, 205 }, scroll = 251401, train = 200, sq = 3, r = { { 3859, 4 }, { 3486, 4 }, { 13926, 4 } }, tool = 162, out = { 250549, 1 }, oq = 3, bop = true },
+    [1252299] = { name = "Justicar's Boots", t = { 1, 205, 205, 205 }, scroll = 251402, train = 200, sq = 3, r = { { 3859, 4 }, { 3486, 4 }, { 7079, 4 } }, tool = 162, out = { 250550, 1 }, oq = 3, bop = true },
+    [1252300] = { name = "Officer's Gloves", t = { 1, 255, 255, 255 }, scroll = 251403, train = 250, sq = 3, r = { { 12359, 8 }, { 7966, 4 }, { 1529, 4 } }, tool = 162, out = { 250551, 1 }, oq = 3, bop = true },
+    [1252301] = { name = "Sentinel's Gloves", t = { 1, 255, 255, 255 }, scroll = 251404, train = 250, sq = 3, r = { { 12359, 8 }, { 7966, 4 }, { 8831, 4 } }, tool = 162, out = { 250552, 1 }, oq = 3, bop = true },
+    [1252302] = { name = "Warder's Gloves", t = { 1, 255, 255, 255 }, scroll = 251405, train = 250, sq = 3, r = { { 12359, 8 }, { 7966, 4 }, { 7971, 4 } }, tool = 162, out = { 250553, 1 }, oq = 3, bop = true },
+    [1252303] = { name = "Prefect's Gloves", t = { 1, 255, 255, 255 }, scroll = 251406, train = 250, sq = 3, r = { { 12359, 8 }, { 7966, 4 }, { 13926, 4 } }, tool = 162, out = { 250554, 1 }, oq = 3, bop = true },
+    [1252304] = { name = "Justicar's Gloves", t = { 1, 255, 255, 255 }, scroll = 251407, train = 250, sq = 3, r = { { 12359, 8 }, { 7966, 4 }, { 7079, 4 } }, tool = 162, out = { 250555, 1 }, oq = 3, bop = true },
+    [1252305] = { name = "Officer's Belt", t = { 1, 155, 155, 155 }, fee = 4250, train = 150, r = { { 3575, 6 }, { 3486, 2 }, { 1529, 2 } }, tool = 162, out = { 250556, 1 }, oq = 3, bop = true },
+    [1252306] = { name = "Sentinel's Belt", t = { 1, 155, 155, 155 }, fee = 4250, train = 150, r = { { 3575, 6 }, { 3486, 2 }, { 8831, 2 } }, tool = 162, out = { 250557, 1 }, oq = 3, bop = true },
+    [1252307] = { name = "Warder's Belt", t = { 1, 155, 155, 155 }, fee = 4250, train = 150, r = { { 3575, 6 }, { 3486, 2 }, { 7971, 2 } }, tool = 162, out = { 250558, 1 }, oq = 3, bop = true },
+    [1252308] = { name = "Prefect's Belt", t = { 1, 155, 155, 155 }, fee = 4250, train = 150, r = { { 3575, 6 }, { 3486, 2 }, { 13926, 2 } }, tool = 162, out = { 250559, 1 }, oq = 3, bop = true },
+    [1252309] = { name = "Justicar's Belt", t = { 1, 155, 155, 155 }, fee = 4250, train = 150, r = { { 3575, 6 }, { 3486, 2 }, { 7079, 2 } }, tool = 162, out = { 250560, 1 }, oq = 3, bop = true },
     [1252310] = { name = "Officer's Sabatons", t = { 1, 260, 270, 280 }, scroll = 251413, train = 240, sq = 3, favor = 90, favorRep = 6, r = { { 12359, 20 }, { 7966, 3 }, { 249432, 4 }, { 249410, 4 }, { 1529, 6 }, { 249427, 4 } }, tool = 162, out = { 250561, 1 }, oq = 3, bop = true },
     [1252311] = { name = "Sentinel's Sabatons", t = { 1, 260, 270, 280 }, scroll = 251414, train = 240, sq = 3, favor = 90, favorRep = 6, r = { { 12359, 20 }, { 7966, 3 }, { 249432, 4 }, { 249410, 4 }, { 8831, 6 }, { 249427, 4 } }, tool = 162, out = { 250562, 1 }, oq = 3, bop = true },
     [1252312] = { name = "Warder's Sabatons", t = { 1, 260, 270, 280 }, scroll = 251415, train = 240, sq = 3, favor = 90, favorRep = 6, r = { { 12359, 20 }, { 7966, 3 }, { 249432, 4 }, { 249410, 4 }, { 7971, 6 }, { 249427, 4 } }, tool = 162, out = { 250563, 1 }, oq = 3, bop = true },
@@ -396,6 +431,7 @@ ES.Data.Blacksmithing = {
     [1252367] = { name = "Bagh Nakh", t = { 1, 320, 330, 340 }, scroll = 251470, train = 300, rep = { 576, 6 }, sq = 3, r = { { 251290, 10 }, { 251291, 10 }, { 249726, 10 }, { 7910, 4 }, { 12361, 4 } }, tool = 162, out = { 250618, 1 }, oq = 3 },
     [1252368] = { name = "Legionite Glaive", t = { 1, 320, 330, 340 }, scroll = 251471, train = 300, sq = 3, favor = 120, favorRep = 6, r = { { 251290, 15 }, { 251291, 8 }, { 249726, 10 }, { 248820, 4 }, { 248822, 1 } }, tool = 162, out = { 250619, 1 }, oq = 3, bop = true },
     [1263041] = { name = "Anvil", t = { 1, 140, 140, 140 }, scroll = 273086, train = 140, sq = 2, r = { { 2841, 5 }, { 3478, 2 }, { 2319, 2 } }, out = { 279988, 1 }, oq = 1 },
+    [1263073] = { name = "Master Forge", t = { 1, 300, 300, 300 }, scroll = 273113, train = 300, sq = 2, r = { { 273127, 1 }, { 12359, 5 }, { 8170, 2 } }, out = { 279955, 1 }, oq = 1 },
     [1292945] = { name = "Justice Leggings", t = { 1, 320, 325, 330 }, scroll = 273976, train = 300, sq = 4, r = { { 274030, 5 }, { 12360, 4 }, { 251291, 18 }, { 18567, 1 } }, tool = 162, out = { 273908, 1 }, oq = 1 },
     [1292946] = { name = "Justice Gauntlets", t = { 1, 320, 325, 330 }, scroll = 273977, train = 300, sq = 4, r = { { 274030, 3 }, { 12360, 2 }, { 251291, 12 }, { 18567, 1 } }, tool = 162, out = { 273909, 1 }, oq = 1 },
     [1292947] = { name = "Justice Spaulders", t = { 1, 320, 325, 330 }, scroll = 273978, train = 300, sq = 4, r = { { 274030, 3 }, { 12360, 2 }, { 251291, 12 }, { 18567, 1 } }, tool = 162, out = { 273910, 1 }, oq = 1 },
@@ -837,11 +873,26 @@ ES.Data.SellPrices[249410] = 125
 ES.Data.SellPrices[249427] = 125
 ES.Data.SellPrices[249432] = 250
 ES.Data.SellPrices[249726] = 3000
+ES.Data.SellPrices[250482] = 256
 ES.Data.SellPrices[250483] = 1267
 ES.Data.SellPrices[250484] = 1908
 ES.Data.SellPrices[250485] = 957
 ES.Data.SellPrices[250486] = 490
 ES.Data.SellPrices[250487] = 485
+ES.Data.SellPrices[250488] = 974
+ES.Data.SellPrices[250489] = 978
+ES.Data.SellPrices[250490] = 488
+ES.Data.SellPrices[250491] = 313
+ES.Data.SellPrices[250492] = 456
+ES.Data.SellPrices[250493] = 1895
+ES.Data.SellPrices[250494] = 1954
+ES.Data.SellPrices[250495] = 788
+ES.Data.SellPrices[250496] = 781
+ES.Data.SellPrices[250497] = 801
+ES.Data.SellPrices[250499] = 2480
+ES.Data.SellPrices[250500] = 1101
+ES.Data.SellPrices[250501] = 1088
+ES.Data.SellPrices[250502] = 1024
 ES.Data.SellPrices[250503] = 1054
 ES.Data.SellPrices[250504] = 1057
 ES.Data.SellPrices[250505] = 1061
@@ -885,6 +936,21 @@ ES.Data.SellPrices[250542] = 8110
 ES.Data.SellPrices[250543] = 10255
 ES.Data.SellPrices[250544] = 14716
 ES.Data.SellPrices[250545] = 7428
+ES.Data.SellPrices[250546] = 3321
+ES.Data.SellPrices[250547] = 3351
+ES.Data.SellPrices[250548] = 3357
+ES.Data.SellPrices[250549] = 9994
+ES.Data.SellPrices[250550] = 3388
+ES.Data.SellPrices[250551] = 13178
+ES.Data.SellPrices[250552] = 13227
+ES.Data.SellPrices[250553] = 13275
+ES.Data.SellPrices[250554] = 13325
+ES.Data.SellPrices[250555] = 13374
+ES.Data.SellPrices[250556] = 2622
+ES.Data.SellPrices[250557] = 2631
+ES.Data.SellPrices[250558] = 2710
+ES.Data.SellPrices[250559] = 2719
+ES.Data.SellPrices[250560] = 2729
 ES.Data.SellPrices[250561] = 15856
 ES.Data.SellPrices[250562] = 15918
 ES.Data.SellPrices[250563] = 15979
@@ -944,8 +1010,11 @@ ES.Data.SellPrices[250616] = 40772
 ES.Data.SellPrices[250617] = 74598
 ES.Data.SellPrices[250618] = 59891
 ES.Data.SellPrices[250619] = 75130
+ES.Data.SellPrices[250620] = 401
+ES.Data.SellPrices[250621] = 243
 ES.Data.SellPrices[251290] = 5000
 ES.Data.SellPrices[251291] = 1500
+ES.Data.SellPrices[273127] = 25000
 ES.Data.SellPrices[275622] = 15752
 ES.Data.SellPrices[275623] = 15809
 ES.Data.SellPrices[275624] = 23622
@@ -1325,11 +1394,27 @@ ES.Data.ItemNames[249410] = "Sulfuric Acid"
 ES.Data.ItemNames[249427] = "Pristine Leather"
 ES.Data.ItemNames[249432] = "Sandpaper"
 ES.Data.ItemNames[249726] = "Azerothium Bar"
+ES.Data.ItemNames[250482] = "Glowing Copper Boots"
 ES.Data.ItemNames[250483] = "Sterling Silver Boots"
 ES.Data.ItemNames[250484] = "Sterling Silver Leggings"
 ES.Data.ItemNames[250485] = "Sterling Silver Gauntlet"
 ES.Data.ItemNames[250486] = "Sterling Silver Shoulders"
 ES.Data.ItemNames[250487] = "Sterling Silver Breastplate"
+ES.Data.ItemNames[250488] = "Veteran's Chain Shirt"
+ES.Data.ItemNames[250489] = "Guard's Chain Shirt"
+ES.Data.ItemNames[250490] = "Protector's Chain Shirt"
+ES.Data.ItemNames[250491] = "Acolyte's Chain Shirt"
+ES.Data.ItemNames[250492] = "Crusader's Chain Shirt"
+ES.Data.ItemNames[250493] = "Veteran's Chain Leggings"
+ES.Data.ItemNames[250494] = "Guard's Chain Leggings"
+ES.Data.ItemNames[250495] = "Protector's Chain Leggings"
+ES.Data.ItemNames[250496] = "Acolyte's Chain Leggings"
+ES.Data.ItemNames[250497] = "Crusader's Chain Leggings"
+ES.Data.ItemNames[250498] = "Veteran's Chain Helm"
+ES.Data.ItemNames[250499] = "Guard's Chain Helm"
+ES.Data.ItemNames[250500] = "Protector's Chain Helm"
+ES.Data.ItemNames[250501] = "Acolyte's Chain Helm"
+ES.Data.ItemNames[250502] = "Crusader's Chain Helm"
 ES.Data.ItemNames[250503] = "Veteran's Boots"
 ES.Data.ItemNames[250504] = "Guard's Boots"
 ES.Data.ItemNames[250505] = "Protector's Boots"
@@ -1373,6 +1458,21 @@ ES.Data.ItemNames[250542] = "Shining Mithril Boots"
 ES.Data.ItemNames[250543] = "Shining Mithril Helm"
 ES.Data.ItemNames[250544] = "Shining Mithril Pants"
 ES.Data.ItemNames[250545] = "Shining Mithril Gauntlet"
+ES.Data.ItemNames[250546] = "Officer's Boots"
+ES.Data.ItemNames[250547] = "Sentinel's Boots"
+ES.Data.ItemNames[250548] = "Warder's Boots"
+ES.Data.ItemNames[250549] = "Prefect's Boots"
+ES.Data.ItemNames[250550] = "Justicar's Boots"
+ES.Data.ItemNames[250551] = "Officer's Gloves"
+ES.Data.ItemNames[250552] = "Sentinel's Gloves"
+ES.Data.ItemNames[250553] = "Warder's Gloves"
+ES.Data.ItemNames[250554] = "Prefect's Gloves"
+ES.Data.ItemNames[250555] = "Justicar's Gloves"
+ES.Data.ItemNames[250556] = "Officer's Belt"
+ES.Data.ItemNames[250557] = "Sentinel's Belt"
+ES.Data.ItemNames[250558] = "Warder's Belt"
+ES.Data.ItemNames[250559] = "Prefect's Belt"
+ES.Data.ItemNames[250560] = "Justicar's Belt"
 ES.Data.ItemNames[250561] = "Officer's Sabatons"
 ES.Data.ItemNames[250562] = "Sentinel's Sabatons"
 ES.Data.ItemNames[250563] = "Warder's Sabatons"
@@ -1432,8 +1532,11 @@ ES.Data.ItemNames[250616] = "Bold Dirk"
 ES.Data.ItemNames[250617] = "Stormcarver"
 ES.Data.ItemNames[250618] = "Bagh Nakh"
 ES.Data.ItemNames[250619] = "Legionite Glaive"
+ES.Data.ItemNames[250620] = "Gemmed Copper Boots"
+ES.Data.ItemNames[250621] = "Strange Copper Boots"
 ES.Data.ItemNames[251290] = "Legionite Bar"
 ES.Data.ItemNames[251291] = "Heavy Thorium Bar"
+ES.Data.ItemNames[273127] = "Golem Heart"
 ES.Data.ItemNames[274030] = "Malleable Essence of Nature"
 ES.Data.ItemNames[275622] = "Goregasher Grips"
 ES.Data.ItemNames[275623] = "Goregasher Support"
@@ -1466,6 +1569,7 @@ ES.Data.ItemNames[279263] = "Depleted Thorium Sabatons"
 ES.Data.ItemNames[279264] = "Heavy Thorium Gauntlets"
 ES.Data.ItemNames[279265] = "Azerothium Legplates"
 ES.Data.ItemNames[279944] = "Sharpening Wheel"
+ES.Data.ItemNames[279955] = "Master Forge"
 ES.Data.ItemNames[279988] = "Anvil"
 ES.Data.ItemNames[285279] = "Cracked Blacksmith Hammer"
 ES.Data.ItemNames[285280] = "Mithril Blacksmith Hammer"
@@ -1644,6 +1748,21 @@ ES.Data.ItemNames[251336] = "Plans: Sterling Silver Leggings"
 ES.Data.ItemNames[251337] = "Plans: Sterling Silver Gauntlet"
 ES.Data.ItemNames[251338] = "Plans: Sterling Silver Shoulders"
 ES.Data.ItemNames[251339] = "Plans: Sterling Silver Breastplate"
+ES.Data.ItemNames[251340] = "Plans: Veteran's Chain Shirt"
+ES.Data.ItemNames[251341] = "Plans: Guard's Chain Shirt"
+ES.Data.ItemNames[251342] = "Plans: Protector's Chain Shirt"
+ES.Data.ItemNames[251343] = "Plans: Acolyte's Chain Shirt"
+ES.Data.ItemNames[251344] = "Plans: Crusader's Chain Shirt"
+ES.Data.ItemNames[251345] = "Plans: Veteran's Chain Leggings"
+ES.Data.ItemNames[251346] = "Plans: Guard's Chain Leggings"
+ES.Data.ItemNames[251347] = "Plans: Protector's Chain Leggings"
+ES.Data.ItemNames[251348] = "Plans: Acolyte's Chain Leggings"
+ES.Data.ItemNames[251349] = "Plans: Crusader's Chain Leggings"
+ES.Data.ItemNames[251350] = "Plans: Veteran's Chain Helm"
+ES.Data.ItemNames[251351] = "Plans: Guard's Chain Helm"
+ES.Data.ItemNames[251352] = "Plans: Protector's Chain Helm"
+ES.Data.ItemNames[251353] = "Plans: Acolyte's Chain Helm"
+ES.Data.ItemNames[251354] = "Plans: Crusader's Chain Helm"
 ES.Data.ItemNames[251355] = "Plans: Veteran's Boots"
 ES.Data.ItemNames[251356] = "Plans: Guard's Boots"
 ES.Data.ItemNames[251357] = "Plans: Protector's Boots"
@@ -1687,6 +1806,16 @@ ES.Data.ItemNames[251394] = "Plans: Shining Mithril Boots"
 ES.Data.ItemNames[251395] = "Plans: Shining Mithril Helm"
 ES.Data.ItemNames[251396] = "Plans: Shining Mithril Pants"
 ES.Data.ItemNames[251397] = "Plans: Shining Mithril Gauntlet"
+ES.Data.ItemNames[251398] = "Plans: Officer's Boots"
+ES.Data.ItemNames[251399] = "Plans: Sentinel's Boots"
+ES.Data.ItemNames[251400] = "Plans: Warder's Boots"
+ES.Data.ItemNames[251401] = "Plans: Prefect's Boots"
+ES.Data.ItemNames[251402] = "Plans: Justicar's Boots"
+ES.Data.ItemNames[251403] = "Plans: Officer's Gloves"
+ES.Data.ItemNames[251404] = "Plans: Sentinel's Gloves"
+ES.Data.ItemNames[251405] = "Plans: Warder's Gloves"
+ES.Data.ItemNames[251406] = "Plans: Prefect's Gloves"
+ES.Data.ItemNames[251407] = "Plans: Justicar's Gloves"
 ES.Data.ItemNames[251413] = "Plans: Officer's Sabatons"
 ES.Data.ItemNames[251414] = "Plans: Sentinel's Sabatons"
 ES.Data.ItemNames[251415] = "Plans: Warder's Sabatons"
@@ -1747,6 +1876,7 @@ ES.Data.ItemNames[251469] = "Plans: Stormcarver"
 ES.Data.ItemNames[251470] = "Plans: Bagh Nakh"
 ES.Data.ItemNames[251471] = "Plans: Legionite Glaive"
 ES.Data.ItemNames[273086] = "Blueprint: Anvil"
+ES.Data.ItemNames[273113] = "Blueprint: Master Forge"
 ES.Data.ItemNames[273976] = "Plans: Justice Leggings"
 ES.Data.ItemNames[273977] = "Plans: Justice Gauntlets"
 ES.Data.ItemNames[273978] = "Plans: Justice Spaulders"

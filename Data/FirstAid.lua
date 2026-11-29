@@ -12,6 +12,8 @@ ES.Data = ES.Data or {}
 -- bop = lo fabricado se liga al recogerlo: no se puede vender en la AH (sí al vendedor)
 -- favor / favorRep = se compra con Merchant's Favor en el campamento de tu bando, y la reputación que pide
 -- train ajustado a Forever: nivel de Classic menos lo que Forever bajó la amarilla de esa receta
+-- unlock = { A = { q = misión, name = su nombre, npc = quién la da }, H = {...} }: el instructor solo la
+--   enseña tras esa misión (sin q ni name: aún no se sabe qué misión es)
 -- basic = se aprende sola al coger la profesión; trainer = de instructor sin precio conocido
 --   (receta nueva de Forever que no está en CMaNGOS: se aprende al ponerse amarilla)
 ES.Data.FirstAid = {
@@ -55,6 +57,7 @@ ES.Data.FirstAid = {
     [1259348] = { name = "Leather Tourniquet", t = { 1, 220, 250, 280 }, scroll = 255726, train = 200, sq = 2, r = { { 4304, 2 }, { 4291, 2 } }, out = { 255721, 1 }, oq = 1 },
     [1259349] = { name = "Surgical Tourniquet", t = { 1, 280, 310, 340 }, scroll = 255730, train = 265, sq = 2, r = { { 8170, 2 }, { 14047, 2 }, { 8343, 2 } }, out = { 255722, 1 }, oq = 1 },
     [1262996] = { name = "Toxin Study", t = { 1, 140, 140, 140 }, scroll = 273105, train = 140, sq = 2, r = { { 6452, 1 }, { 8544, 2 }, { 4470, 2 } }, out = { 279940, 1 }, oq = 1 },
+    [1263001] = { name = "Plague Doctor's Laboratory", t = { 1, 300, 300, 300 }, scroll = 273118, train = 300, sq = 2, r = { { 4470, 2 }, { 6453, 2 }, { 14530, 5 } }, out = { 279951, 1 }, oq = 1 },
   },
 }
 
@@ -222,6 +225,7 @@ ES.Data.ItemNames[255720] = "Woolen Tourniquet"
 ES.Data.ItemNames[255721] = "Leather Tourniquet"
 ES.Data.ItemNames[255722] = "Surgical Tourniquet"
 ES.Data.ItemNames[279940] = "Toxin Study"
+ES.Data.ItemNames[279951] = "Plague Doctor's Laboratory"
 ES.Data.ItemNames[279968] = "First Aid Kit"
 -- Nombre de cada pergamino de receta (inglés, del cliente): no siempre es "Recipe: " + el de la receta
 ES.Data.ItemNames[6454] = "Manual: Strong Anti-Venom"
@@ -239,6 +243,7 @@ ES.Data.ItemNames[255729] = "Manual: Major Healing Potion"
 ES.Data.ItemNames[255730] = "Manual: Surgical Tourniquet"
 ES.Data.ItemNames[255731] = "Manual: Powerful Poultice"
 ES.Data.ItemNames[273105] = "Blueprint: Toxin Study"
+ES.Data.ItemNames[273118] = "Blueprint: Plague Doctor's Laboratory"
 
 -- Material -> profesión de recolección que lo consigue (393 Desuello, 182 Herboristería, 186 Minería).
 -- Sin uso por ahora: reservado para la vía "Vender en bruto" de Ganar dinero (docs/PLAN.md, G1).

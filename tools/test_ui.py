@@ -4500,6 +4500,9 @@ step("novedades: una vez por versión, y en vista de desarrollo cuando quieras",
   local ma, mi, pa = latest:match("^(%d+)%.(%d+)%.?(%d*)")
   ma, mi, pa = tonumber(ma), tonumber(mi), tonumber(pa) or 0
   local previous, patch = ma .. "." .. (mi - 1) .. ".0", ma .. "." .. mi .. "." .. (pa + 1)
+  -- (la anterior es la de las notas de antes si las hay: con las de un parche, 0.73.1,
+  -- la 0.72.0 dejaría también las de la 0.73.0 sin ver)
+  if ES.WHATS_NEW[2] then previous = ES.WHATS_NEW[2].version end
   local midway, future = ma .. "." .. mi .. "." .. (pa + 3), ma .. "." .. (mi + 1) .. ".0"
   local version = latest
   GetAddOnMetadata = function(_, field) if field == "Version" then return version end end

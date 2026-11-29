@@ -327,6 +327,10 @@ ES.Data.Leatherworking = {
     [1254983] = { name = "Skirmisher's Mail Belt", t = { 1, 270, 280, 290 }, scroll = 252924, train = 250, sq = 3, favor = 90, favorRep = 6, r = { { 8170, 12 }, { 8172, 4 }, { 249428, 10 }, { 8343, 2 }, { 3864, 8 }, { 249427, 5 } }, out = { 252590, 1 }, oq = 3, bop = true },
     [1254984] = { name = "Skycaller's Mail Belt", t = { 1, 270, 280, 290 }, scroll = 252923, train = 250, sq = 3, favor = 90, favorRep = 6, r = { { 8170, 12 }, { 8172, 4 }, { 249428, 10 }, { 8343, 2 }, { 7070, 8 }, { 249427, 5 } }, out = { 252589, 1 }, oq = 3, bop = true },
     [1254985] = { name = "Stalker's Mail Belt", t = { 1, 270, 280, 290 }, scroll = 252922, train = 250, sq = 3, favor = 90, favorRep = 6, r = { { 8170, 12 }, { 8172, 4 }, { 249428, 10 }, { 8343, 2 }, { 7069, 8 }, { 249427, 5 } }, out = { 252588, 1 }, oq = 3, bop = true },
+    [1254986] = { name = "Mender's Mail Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252921, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 5500, 4 } }, out = { 252587, 1 }, oq = 3, bop = true },
+    [1254987] = { name = "Skirmisher's Mail Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252920, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 3864, 4 } }, out = { 252586, 1 }, oq = 3, bop = true },
+    [1254988] = { name = "Skycaller's Mail Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252919, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 7070, 4 } }, out = { 252585, 1 }, oq = 3, bop = true },
+    [1254989] = { name = "Stalker's Mail Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252918, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 7069, 4 } }, out = { 252584, 1 }, oq = 3, bop = true },
     [1254990] = { name = "Charged Scorpid Shoulders", t = { 1, 270, 280, 290 }, scroll = 252917, train = 250, sq = 2, r = { { 8170, 4 }, { 15408, 8 }, { 14341, 1 }, { 7069, 2 } }, out = { 252583, 1 }, oq = 2 },
     [1254991] = { name = "Supple Scorpid Bracers", t = { 1, 270, 280, 290 }, scroll = 252916, train = 250, sq = 2, r = { { 8170, 7 }, { 15408, 2 }, { 14341, 1 } }, out = { 252582, 1 }, oq = 2 },
     [1254992] = { name = "Charged Scorpid Helm", t = { 1, 260, 270, 280 }, scroll = 252915, train = 240, sq = 2, r = { { 8170, 4 }, { 15408, 6 }, { 14341, 1 }, { 7069, 2 } }, out = { 252581, 1 }, oq = 2 },
@@ -345,6 +349,10 @@ ES.Data.Leatherworking = {
     [1255005] = { name = "Skirmisher's Mail Shoulders", t = { 1, 220, 230, 240 }, scroll = 252902, train = 210, sq = 3, favor = 60, favorRep = 5, r = { { 4304, 10 }, { 4236, 3 }, { 249428, 4 }, { 4291, 2 }, { 3864, 3 }, { 249427, 2 } }, out = { 252568, 1 }, oq = 3, bop = true },
     [1255006] = { name = "Skycaller's Mail Shoulders", t = { 1, 220, 230, 240 }, scroll = 252901, train = 210, sq = 3, favor = 60, favorRep = 5, r = { { 4304, 10 }, { 4236, 3 }, { 249428, 4 }, { 4291, 2 }, { 7070, 3 }, { 249427, 2 } }, out = { 252567, 1 }, oq = 3, bop = true },
     [1255007] = { name = "Stalker's Mail Shoulders", t = { 1, 220, 230, 240 }, scroll = 252900, train = 210, sq = 3, favor = 60, favorRep = 5, r = { { 4304, 10 }, { 4236, 3 }, { 249428, 4 }, { 4291, 2 }, { 7069, 3 }, { 249427, 2 } }, out = { 252566, 1 }, oq = 3, bop = true },
+    [1255008] = { name = "Mender's Mail Boots", t = { 1, 205, 205, 205 }, scroll = 252899, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 5500, 2 } }, out = { 252565, 1 }, oq = 3, bop = true },
+    [1255009] = { name = "Skirmisher's Mail Boots", t = { 1, 205, 205, 205 }, scroll = 252898, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 3864, 2 } }, out = { 252564, 1 }, oq = 3, bop = true },
+    [1255010] = { name = "Skycaller's Mail Boots", t = { 1, 205, 205, 205 }, scroll = 252897, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 7070, 2 } }, out = { 252563, 1 }, oq = 3, bop = true },
+    [1255011] = { name = "Stalker's Mail Boots", t = { 1, 205, 205, 205 }, scroll = 252896, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 7069, 2 } }, out = { 252562, 1 }, oq = 3, bop = true },
     [1255012] = { name = "Ironfeather Leggings", t = { 1, 320, 330, 340 }, scroll = 252895, train = 300, sq = 4, r = { { 8170, 20 }, { 15420, 120 }, { 1529, 4 }, { 15407, 2 }, { 14341, 4 }, { 249429, 10 }, { 248825, 20 } }, out = { 252486, 1 }, oq = 4 },
     [1255013] = { name = "Warbear Helm", t = { 1, 320, 330, 340 }, scroll = 252894, train = 300, sq = 4, r = { { 8170, 20 }, { 15419, 20 }, { 14341, 4 }, { 15407, 2 }, { 249429, 10 }, { 248825, 20 } }, out = { 252485, 1 }, oq = 4 },
     [1255014] = { name = "Timbermaw Tunic", t = { 1, 320, 330, 340 }, scroll = 252893, train = 300, sq = 4, r = { { 12810, 6 }, { 12804, 20 }, { 12803, 20 }, { 249429, 10 }, { 15407, 4 }, { 14341, 10 }, { 248825, 20 } }, out = { 252484, 1 }, oq = 4 },
@@ -369,6 +377,11 @@ ES.Data.Leatherworking = {
     [1255033] = { name = "Warden's Leather Waistguard", t = { 1, 270, 280, 290 }, scroll = 252874, train = 250, sq = 3, favor = 90, favorRep = 6, r = { { 8170, 12 }, { 8172, 4 }, { 249428, 10 }, { 8343, 2 }, { 7067, 8 }, { 249427, 5 } }, out = { 252475, 1 }, oq = 3, bop = true },
     [1255034] = { name = "Skulker's Leather Waistguard", t = { 1, 270, 280, 290 }, scroll = 252873, train = 250, sq = 3, favor = 90, favorRep = 6, r = { { 8170, 12 }, { 8172, 4 }, { 249428, 10 }, { 8343, 2 }, { 3182, 8 }, { 249427, 5 } }, out = { 252474, 1 }, oq = 3, bop = true },
     [1255035] = { name = "Prowler's Leather Waistguard", t = { 1, 270, 280, 290 }, scroll = 252872, train = 250, sq = 3, favor = 90, favorRep = 6, r = { { 8170, 12 }, { 8172, 4 }, { 249428, 10 }, { 8343, 2 }, { 1529, 8 }, { 249427, 5 } }, out = { 252473, 1 }, oq = 3, bop = true },
+    [1255036] = { name = "Mender's Leather Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252871, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 5500, 4 } }, out = { 252551, 1 }, oq = 3, bop = true },
+    [1255037] = { name = "Skycaller's Leather Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252870, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 7070, 4 } }, out = { 252550, 1 }, oq = 3, bop = true },
+    [1255038] = { name = "Warden's Leather Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252869, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 7067, 4 } }, out = { 252549, 1 }, oq = 3, bop = true },
+    [1255039] = { name = "Skulker's Leather Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252868, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 3182, 4 } }, out = { 252548, 1 }, oq = 3, bop = true },
+    [1255040] = { name = "Prowler's Leather Gauntlets", t = { 1, 255, 255, 255 }, scroll = 252867, train = 250, sq = 3, r = { { 4304, 16 }, { 8172, 2 }, { 1529, 4 } }, out = { 252547, 1 }, oq = 3, bop = true },
     [1255041] = { name = "Blue Suede Gloves", t = { 1, 260, 270, 280 }, scroll = 252866, train = 240, sq = 2, r = { { 8170, 8 }, { 14341, 1 }, { 6260, 1 } }, out = { 252546, 1 }, oq = 2 },
     [1255042] = { name = "Tooled Leather Boots", t = { 1, 260, 270, 280 }, scroll = 252865, train = 240, sq = 2, r = { { 8170, 8 }, { 14341, 1 }, { 6261, 1 } }, out = { 252545, 1 }, oq = 2 },
     [1255043] = { name = "Mender's Leather Boots", t = { 1, 255, 265, 275 }, scroll = 252864, train = 235, sq = 3, favor = 90, favorRep = 6, r = { { 4304, 16 }, { 8172, 2 }, { 249428, 8 }, { 8343, 2 }, { 5500, 6 }, { 249427, 4 } }, out = { 252472, 1 }, oq = 3, bop = true },
@@ -388,6 +401,11 @@ ES.Data.Leatherworking = {
     [1255057] = { name = "Warden's Leather Shoulders", t = { 1, 230, 240, 250 }, scroll = 252850, train = 210, sq = 3, favor = 60, favorRep = 5, r = { { 4304, 10 }, { 4236, 3 }, { 249428, 4 }, { 4291, 2 }, { 7067, 3 }, { 249427, 2 } }, out = { 252536, 1 }, oq = 3, bop = true },
     [1255058] = { name = "Skulker's Leather Shoulders", t = { 1, 230, 240, 250 }, scroll = 252849, train = 210, sq = 3, favor = 60, favorRep = 5, r = { { 4304, 10 }, { 4236, 3 }, { 249428, 4 }, { 4291, 2 }, { 3182, 3 }, { 249427, 2 } }, out = { 252535, 1 }, oq = 3, bop = true },
     [1255059] = { name = "Prowler's Leather Shoulders", t = { 1, 230, 240, 250 }, scroll = 252848, train = 210, sq = 3, favor = 60, favorRep = 5, r = { { 4304, 10 }, { 4236, 3 }, { 249428, 4 }, { 4291, 2 }, { 1529, 3 }, { 249427, 2 } }, out = { 252534, 1 }, oq = 3, bop = true },
+    [1255060] = { name = "Mender's Leather Shoes", t = { 1, 205, 205, 205 }, scroll = 252847, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 5500, 2 } }, out = { 252533, 1 }, oq = 3, bop = true },
+    [1255061] = { name = "Skycaller's Leather Shoes", t = { 1, 205, 205, 205 }, scroll = 252846, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 7070, 2 } }, out = { 252532, 1 }, oq = 3, bop = true },
+    [1255062] = { name = "Warden's Leather Shoes", t = { 1, 205, 205, 205 }, scroll = 252845, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 7067, 2 } }, out = { 252466, 1 }, oq = 3, bop = true },
+    [1255063] = { name = "Skulker's Leather Shoes", t = { 1, 205, 205, 205 }, scroll = 252844, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 3182, 2 } }, out = { 252531, 1 }, oq = 3, bop = true },
+    [1255064] = { name = "Prowler's Leather Shoes", t = { 1, 205, 205, 205 }, scroll = 252843, train = 200, sq = 3, r = { { 4234, 8 }, { 4233, 2 }, { 1529, 2 } }, out = { 252465, 1 }, oq = 3, bop = true },
     [1255065] = { name = "Mender's Leather Gloves", t = { 1, 195, 205, 215 }, scroll = 252842, train = 175, sq = 3, favor = 60, favorRep = 5, r = { { 4234, 16 }, { 4236, 2 }, { 249428, 2 }, { 4291, 2 }, { 5500, 2 }, { 249427, 1 } }, out = { 252530, 1 }, oq = 3, bop = true },
     [1255066] = { name = "Skycaller's Leather Gloves", t = { 1, 195, 205, 215 }, scroll = 252841, train = 175, sq = 3, favor = 60, favorRep = 5, r = { { 4234, 16 }, { 4236, 2 }, { 249428, 2 }, { 4291, 2 }, { 7070, 2 }, { 249427, 1 } }, out = { 252529, 1 }, oq = 3, bop = true },
     [1255067] = { name = "Skirmisher's Leather Gloves", t = { 1, 195, 205, 215 }, scroll = 252840, train = 175, sq = 3, favor = 60, favorRep = 5, r = { { 4234, 16 }, { 4236, 2 }, { 249428, 2 }, { 4291, 2 }, { 3864, 2 }, { 249427, 1 } }, out = { 252528, 1 }, oq = 3, bop = true },
@@ -397,12 +415,25 @@ ES.Data.Leatherworking = {
     [1255071] = { name = "Prowler's Leather Gloves", t = { 1, 195, 205, 215 }, scroll = 252836, train = 175, sq = 3, favor = 60, favorRep = 5, r = { { 4234, 16 }, { 4236, 2 }, { 249428, 2 }, { 4291, 2 }, { 1529, 2 }, { 249427, 1 } }, out = { 252524, 1 }, oq = 3, bop = true },
     [1255073] = { name = "Forceful Thick Armor Kit", t = { 1, 205, 215, 225 }, scroll = 252834, train = 185, sq = 2, favor = 60, favorRep = 5, r = { { 8173, 1 }, { 11137, 2 }, { 3391, 2 } }, out = { 252463, 1 }, oq = 2 },
     [1255074] = { name = "Mystic Thick Armor Kit", t = { 1, 205, 215, 225 }, scroll = 252833, train = 185, scrollPrice = 3500, sq = 2, r = { { 8173, 1 }, { 11137, 2 }, { 3827, 2 } }, out = { 252462, 1 }, oq = 2 },
+    [1255075] = { name = "Mender's Leather Belt", t = { 1, 155, 155, 155 }, fee = 2000, train = 150, r = { { 4234, 8 }, { 4233, 2 }, { 5500, 1 } }, out = { 252523, 1 }, oq = 3, bop = true },
+    [1255076] = { name = "Skycaller's Leather Belt", t = { 1, 155, 155, 155 }, fee = 2000, train = 150, r = { { 4234, 8 }, { 4233, 2 }, { 7070, 1 } }, out = { 252522, 1 }, oq = 3, bop = true },
+    [1255077] = { name = "Skirmisher's Leather Belt", t = { 1, 155, 155, 155 }, fee = 2000, train = 150, r = { { 4234, 8 }, { 4233, 2 }, { 3864, 1 } }, out = { 252461, 1 }, oq = 3, bop = true },
+    [1255078] = { name = "Warden's Leather Belt", t = { 1, 155, 155, 155 }, fee = 2000, train = 150, r = { { 4234, 8 }, { 4233, 2 }, { 7067, 1 } }, out = { 252460, 1 }, oq = 3, bop = true },
+    [1255079] = { name = "Stalker's Leather Belt", t = { 1, 155, 155, 155 }, fee = 2000, train = 150, r = { { 4234, 8 }, { 4233, 2 }, { 7069, 1 } }, out = { 252521, 1 }, oq = 3, bop = true },
+    [1255080] = { name = "Skulker's Leather Belt", t = { 1, 155, 155, 155 }, fee = 2000, train = 150, r = { { 4234, 8 }, { 4233, 2 }, { 3182, 1 } }, out = { 252520, 1 }, oq = 3, bop = true },
+    [1255081] = { name = "Prowler's Leather Belt", t = { 1, 155, 155, 155 }, fee = 2000, train = 150, r = { { 4234, 8 }, { 4233, 2 }, { 1529, 1 } }, out = { 252459, 1 }, oq = 3, bop = true },
     [1255082] = { name = "Wisdom's Leather Leggings", t = { 1, 150, 160, 170 }, scroll = 252825, train = 125, sq = 3, favor = 30, r = { { 2319, 12 }, { 4233, 4 }, { 249427, 8 }, { 2321, 3 }, { 5498, 8 } }, out = { 252519, 1 }, oq = 3, bop = true },
     [1255083] = { name = "Stormrider's Leather Kilt", t = { 1, 150, 160, 170 }, scroll = 252824, train = 125, sq = 3, favor = 30, r = { { 2319, 12 }, { 4233, 4 }, { 249427, 8 }, { 2321, 3 }, { 249409, 8 } }, out = { 252518, 1 }, oq = 3, bop = true },
     [1255084] = { name = "Totemic Leather Leggings", t = { 1, 150, 160, 170 }, scroll = 252823, train = 125, sq = 3, favor = 30, r = { { 2319, 12 }, { 4233, 4 }, { 249427, 8 }, { 2321, 3 }, { 249410, 8 } }, out = { 252458, 1 }, oq = 3, bop = true },
     [1255085] = { name = "Defender's Leather Kilt", t = { 1, 150, 160, 170 }, scroll = 252822, train = 125, sq = 3, favor = 30, r = { { 2319, 12 }, { 4233, 4 }, { 249427, 8 }, { 2321, 3 }, { 2458, 8 } }, out = { 252457, 1 }, oq = 3, bop = true },
     [1255086] = { name = "Trapper's Leather Legguards", t = { 1, 150, 160, 170 }, scroll = 252821, train = 125, sq = 3, favor = 30, r = { { 2319, 12 }, { 4233, 4 }, { 249427, 8 }, { 2321, 3 }, { 6470, 8 } }, out = { 252517, 1 }, oq = 3, bop = true },
     [1255087] = { name = "Brawler's Leather Legguards", t = { 1, 150, 160, 170 }, scroll = 252820, train = 125, sq = 3, favor = 30, r = { { 2319, 12 }, { 4233, 4 }, { 249427, 8 }, { 2321, 3 }, { 1210, 8 } }, out = { 252516, 1 }, oq = 3, bop = true },
+    [1255088] = { name = "Wisdom's Leather Helm", t = { 1, 130, 130, 130 }, scroll = 252819, train = 125, sq = 3, r = { { 2319, 12 }, { 4233, 2 }, { 5498, 3 } }, out = { 252515, 1 }, oq = 3, bop = true },
+    [1255089] = { name = "Stormrider's Leather Helm", t = { 1, 130, 130, 130 }, scroll = 252818, train = 125, sq = 3, r = { { 2319, 12 }, { 4233, 2 }, { 249409, 3 } }, out = { 252514, 1 }, oq = 3, bop = true },
+    [1255090] = { name = "Totemic Leather Helm", t = { 1, 130, 130, 130 }, scroll = 252817, train = 125, sq = 3, r = { { 2319, 12 }, { 4233, 2 }, { 249410, 3 } }, out = { 252456, 1 }, oq = 3, bop = true },
+    [1255091] = { name = "Defender's Leather Helm", t = { 1, 130, 130, 130 }, scroll = 252816, train = 125, sq = 3, r = { { 2319, 12 }, { 4233, 2 }, { 2458, 3 } }, out = { 252455, 1 }, oq = 3, bop = true },
+    [1255092] = { name = "Trapper's Leather Helm", t = { 1, 130, 130, 130 }, scroll = 252815, train = 125, sq = 3, r = { { 2319, 12 }, { 4233, 2 }, { 6470, 3 } }, out = { 252513, 1 }, oq = 3, bop = true },
+    [1255093] = { name = "Brawler's Leather Helm", t = { 1, 130, 130, 130 }, scroll = 252814, train = 125, sq = 3, r = { { 2319, 12 }, { 4233, 2 }, { 1210, 3 } }, out = { 252512, 1 }, oq = 3, bop = true },
     [1255095] = { name = "Forceful Heavy Armor Kit", t = { 1, 155, 165, 175 }, scroll = 252812, train = 135, scrollPrice = 2000, sq = 2, r = { { 4265, 1 }, { 11083, 2 }, { 6662, 2 } }, out = { 252453, 1 }, oq = 2 },
     [1255096] = { name = "Mystic Heavy Armor Kit", t = { 1, 155, 165, 175 }, scroll = 252811, train = 135, scrollPrice = 2000, sq = 2, r = { { 4265, 1 }, { 11083, 2 }, { 3385, 2 } }, out = { 252452, 1 }, oq = 2 },
     [1255097] = { name = "Wisdom's Leather Tunic", t = { 1, 135, 147, 160 }, scroll = 252810, train = 110, sq = 3, favor = 30, r = { { 2319, 10 }, { 4233, 3 }, { 249427, 6 }, { 2321, 3 }, { 5498, 6 } }, out = { 252511, 1 }, oq = 3, bop = true },
@@ -418,6 +449,12 @@ ES.Data.Leatherworking = {
     [1255107] = { name = "Defender's Leather Hood", t = { 1, 125, 137, 150 }, scroll = 252800, train = 100, sq = 3, favor = 30, r = { { 2319, 8 }, { 4233, 2 }, { 249427, 4 }, { 2321, 2 }, { 2458, 4 } }, out = { 252447, 1 }, oq = 3, bop = true },
     [1255108] = { name = "Trapper's Leather Hood", t = { 1, 125, 137, 150 }, scroll = 252799, train = 100, sq = 3, favor = 30, r = { { 2319, 8 }, { 4233, 2 }, { 249427, 4 }, { 2321, 2 }, { 6470, 4 } }, out = { 252505, 1 }, oq = 3, bop = true },
     [1255109] = { name = "Brawler's Leather Hood", t = { 1, 125, 137, 150 }, scroll = 252798, train = 100, sq = 3, favor = 30, r = { { 2319, 8 }, { 4233, 2 }, { 249427, 4 }, { 2321, 2 }, { 1210, 4 } }, out = { 252504, 1 }, oq = 3, bop = true },
+    [1255110] = { name = "Wisdom's Leather Pants", t = { 1, 105, 105, 105 }, scroll = 252797, train = 100, sq = 3, r = { { 2319, 8 }, { 4231, 4 }, { 5498, 2 } }, out = { 252503, 1 }, oq = 3, bop = true },
+    [1255111] = { name = "Stormrider's Leather Pants", t = { 1, 105, 105, 105 }, scroll = 252796, train = 100, sq = 3, r = { { 2319, 8 }, { 4231, 4 }, { 249409, 2 } }, out = { 252502, 1 }, oq = 3, bop = true },
+    [1255112] = { name = "Totemic Leather Pants", t = { 1, 105, 105, 105 }, scroll = 252795, train = 100, sq = 3, r = { { 2319, 8 }, { 4231, 4 }, { 249410, 2 } }, out = { 252446, 1 }, oq = 3, bop = true },
+    [1255113] = { name = "Defender's Leather Pants", t = { 1, 105, 105, 105 }, scroll = 252794, train = 100, sq = 3, r = { { 2319, 8 }, { 4231, 4 }, { 2458, 2 } }, out = { 252445, 1 }, oq = 3, bop = true },
+    [1255114] = { name = "Trapper's Leather Pants", t = { 1, 105, 105, 105 }, scroll = 252793, train = 100, sq = 3, r = { { 2319, 8 }, { 4231, 4 }, { 6470, 2 } }, out = { 252501, 1 }, oq = 3, bop = true },
+    [1255115] = { name = "Brawler's Leather Pants", t = { 1, 105, 105, 105 }, scroll = 252792, train = 100, sq = 3, r = { { 2319, 8 }, { 4231, 4 }, { 1210, 2 } }, out = { 252500, 1 }, oq = 3, bop = true },
     [1255116] = { name = "Wisdom's Leather Boots", t = { 1, 110, 122, 135 }, scroll = 252791, train = 85, sq = 3, favor = 30, r = { { 2318, 14 }, { 4231, 4 }, { 249427, 3 }, { 2321, 1 }, { 5498, 3 } }, out = { 252444, 1 }, oq = 3, bop = true },
     [1255117] = { name = "Stormrider's Leather Boots", t = { 1, 110, 122, 135 }, scroll = 252790, train = 85, sq = 3, favor = 30, r = { { 2318, 14 }, { 4231, 4 }, { 249427, 3 }, { 2321, 1 }, { 249409, 3 } }, out = { 252443, 1 }, oq = 3, bop = true },
     [1255118] = { name = "Totemic Leather Boots", t = { 1, 110, 122, 135 }, scroll = 252789, train = 85, sq = 3, favor = 30, r = { { 2318, 14 }, { 4231, 4 }, { 249427, 3 }, { 2321, 1 }, { 249410, 3 } }, out = { 252442, 1 }, oq = 3, bop = true },
@@ -432,13 +469,24 @@ ES.Data.Leatherworking = {
     [1255128] = { name = "Defender's Leather Gloves", t = { 1, 100, 112, 125 }, scroll = 252779, train = 75, sq = 3, favor = 30, r = { { 2318, 12 }, { 4231, 3 }, { 249427, 2 }, { 2321, 1 }, { 2458, 2 } }, out = { 252496, 1 }, oq = 3, bop = true },
     [1255129] = { name = "Trapper's Leather Gloves", t = { 1, 100, 112, 125 }, scroll = 252778, train = 75, sq = 3, favor = 30, r = { { 2318, 12 }, { 4231, 3 }, { 249427, 2 }, { 2321, 1 }, { 6470, 2 } }, out = { 252495, 1 }, oq = 3, bop = true },
     [1255130] = { name = "Brawler's Leather Gloves", t = { 1, 100, 112, 125 }, scroll = 252777, train = 75, sq = 3, favor = 30, r = { { 2318, 12 }, { 4231, 3 }, { 249427, 2 }, { 2321, 1 }, { 1210, 2 } }, out = { 252494, 1 }, oq = 3, bop = true },
+    [1255131] = { name = "Wisdom's Leather Armor", t = { 1, 80, 80, 80 }, scroll = 252776, train = 75, sq = 3, r = { { 2318, 16 }, { 4231, 2 }, { 5498, 1 } }, out = { 252493, 1 }, oq = 3, bop = true },
+    [1255132] = { name = "Stormrider's Leather Armor", t = { 1, 80, 80, 80 }, scroll = 252775, train = 75, sq = 3, r = { { 2318, 16 }, { 4231, 2 }, { 249409, 1 } }, out = { 252492, 1 }, oq = 3, bop = true },
+    [1255133] = { name = "Totemic Leather Armor", t = { 1, 80, 80, 80 }, scroll = 252774, train = 75, sq = 3, r = { { 2318, 16 }, { 4231, 2 }, { 249410, 1 } }, out = { 252435, 1 }, oq = 3, bop = true },
+    [1255134] = { name = "Defender's Leather Armor", t = { 1, 80, 80, 80 }, scroll = 252773, train = 75, sq = 3, r = { { 2318, 16 }, { 4231, 2 }, { 2458, 1 } }, out = { 252434, 1 }, oq = 3, bop = true },
+    [1255135] = { name = "Trapper's Leather Armor", t = { 1, 80, 80, 80 }, scroll = 252772, train = 75, sq = 3, r = { { 2318, 16 }, { 4231, 2 }, { 6470, 1 } }, out = { 252491, 1 }, oq = 3, bop = true },
+    [1255136] = { name = "Brawler's Leather Armor", t = { 1, 80, 80, 80 }, scroll = 252771, train = 75, sq = 3, r = { { 2318, 16 }, { 4231, 2 }, { 1210, 1 } }, out = { 252490, 1 }, oq = 3, bop = true },
     [1255137] = { name = "Wisdom's Leather Belt", t = { 1, 90, 105, 120 }, scroll = 252770, train = 60, sq = 3, favor = 30, r = { { 2318, 10 }, { 4231, 2 }, { 249427, 2 }, { 2320, 1 }, { 5498, 1 } }, out = { 252433, 1 }, oq = 3, bop = true },
     [1255138] = { name = "Stormrider's Leather Belt", t = { 1, 90, 105, 120 }, scroll = 252769, train = 60, sq = 3, favor = 30, r = { { 2318, 10 }, { 4231, 2 }, { 249427, 2 }, { 2320, 1 }, { 249409, 1 } }, out = { 252432, 1 }, oq = 3, bop = true },
     [1255139] = { name = "Totemic Leather Belt", t = { 1, 90, 105, 120 }, scroll = 252768, train = 60, sq = 3, favor = 30, r = { { 2318, 10 }, { 4231, 2 }, { 249427, 2 }, { 2320, 1 }, { 249410, 1 } }, out = { 252431, 1 }, oq = 3, bop = true },
     [1255140] = { name = "Defender's Leather Belt", t = { 1, 90, 105, 120 }, scroll = 252767, train = 60, sq = 3, favor = 30, r = { { 2318, 10 }, { 4231, 2 }, { 249427, 2 }, { 2320, 1 }, { 2458, 1 } }, out = { 252430, 1 }, oq = 3, bop = true },
     [1255141] = { name = "Trapper's Leather Belt", t = { 1, 90, 105, 120 }, scroll = 252766, train = 60, sq = 3, favor = 30, r = { { 2318, 10 }, { 4231, 2 }, { 249427, 2 }, { 2320, 1 }, { 6470, 1 } }, out = { 252429, 1 }, oq = 3, bop = true },
     [1255142] = { name = "Brawler's Leather Belt", t = { 1, 90, 105, 120 }, scroll = 252765, train = 60, sq = 3, favor = 30, r = { { 2318, 10 }, { 4231, 2 }, { 249427, 2 }, { 2320, 1 }, { 1210, 1 } }, out = { 252428, 1 }, oq = 3, bop = true },
+    [1255143] = { name = "Moonglow Boots", t = { 1, 40, 40, 40 }, fee = 500, train = 35, r = { { 2318, 12 }, { 4231, 2 }, { 5498, 1 } }, out = { 252427, 1 }, oq = 3, bop = true },
+    [1255144] = { name = "Murloc Scale Shoes", t = { 1, 40, 40, 40 }, fee = 500, train = 35, r = { { 2318, 12 }, { 4231, 2 }, { 5784, 4 } }, out = { 252426, 1 }, oq = 3, bop = true },
+    [1255145] = { name = "Dark Leather Boots", t = { 1, 40, 40, 40 }, fee = 500, train = 35, r = { { 2318, 24 }, { 4231, 2 }, { 4340, 1 } }, out = { 252425, 1 }, oq = 3, bop = true },
+    [1255146] = { name = "Black Whelp Slippers", t = { 1, 40, 40, 40 }, fee = 500, train = 35, r = { { 2318, 12 }, { 4231, 2 }, { 7286, 2 } }, out = { 252424, 1 }, oq = 3, bop = true },
     [1263031] = { name = "Tanning Rack", t = { 1, 125, 125, 125 }, scroll = 273096, train = 125, sq = 2, r = { { 2319, 5 }, { 2321, 3 }, { 4470, 2 } }, out = { 279941, 1 }, oq = 1 },
+    [1263079] = { name = "Sewing Machine", t = { 1, 300, 300, 300 }, scroll = 273121, train = 300, sq = 2, r = { { 273130, 1 }, { 8170, 5 }, { 14341, 1 } }, out = { 279945, 1 }, oq = 1 },
     [1292920] = { name = "Grovekeeper Trousers", t = { 1, 320, 325, 330 }, scroll = 273952, train = 300, sq = 4, r = { { 274030, 5 }, { 15407, 4 }, { 248825, 24 }, { 14341, 8 } }, out = { 273884, 1 }, oq = 1 },
     [1292921] = { name = "Grovekeeper Grips", t = { 1, 320, 325, 330 }, scroll = 273953, train = 300, sq = 4, r = { { 274030, 3 }, { 15407, 2 }, { 248825, 18 }, { 14341, 8 } }, out = { 273885, 1 }, oq = 1 },
     [1292923] = { name = "Grovekeeper Shoulderpads", t = { 1, 320, 325, 330 }, scroll = 273954, train = 300, sq = 4, r = { { 274030, 3 }, { 15407, 2 }, { 248825, 18 }, { 14341, 8 } }, out = { 273886, 1 }, oq = 1 },
@@ -940,6 +988,7 @@ ES.Data.SellPrices[249410] = 125
 ES.Data.SellPrices[249427] = 125
 ES.Data.SellPrices[249428] = 250
 ES.Data.SellPrices[249429] = 375
+ES.Data.SellPrices[273130] = 25000
 ES.Data.SellPrices[275610] = 11612
 ES.Data.SellPrices[275611] = 11655
 ES.Data.SellPrices[275612] = 17451
@@ -1352,12 +1401,18 @@ ES.Data.ItemNames[249410] = "Sulfuric Acid"
 ES.Data.ItemNames[249427] = "Pristine Leather"
 ES.Data.ItemNames[249428] = "Pristine Hide"
 ES.Data.ItemNames[249429] = "Pristine Scale"
+ES.Data.ItemNames[252424] = "Black Whelp Slippers"
+ES.Data.ItemNames[252425] = "Dark Leather Boots"
+ES.Data.ItemNames[252426] = "Murloc Scale Shoes"
+ES.Data.ItemNames[252427] = "Moonglow Boots"
 ES.Data.ItemNames[252428] = "Brawler's Leather Belt"
 ES.Data.ItemNames[252429] = "Trapper's Leather Belt"
 ES.Data.ItemNames[252430] = "Defender's Leather Belt"
 ES.Data.ItemNames[252431] = "Totemic Leather Belt"
 ES.Data.ItemNames[252432] = "Stormrider's Leather Belt"
 ES.Data.ItemNames[252433] = "Wisdom's Leather Belt"
+ES.Data.ItemNames[252434] = "Defender's Leather Armor"
+ES.Data.ItemNames[252435] = "Totemic Leather Armor"
 ES.Data.ItemNames[252436] = "Mystic Medium Armor Kit"
 ES.Data.ItemNames[252437] = "Forceful Medium Armor Kit"
 ES.Data.ItemNames[252439] = "Brawler's Leather Boots"
@@ -1366,6 +1421,8 @@ ES.Data.ItemNames[252441] = "Defender's Leather Boots"
 ES.Data.ItemNames[252442] = "Totemic Leather Boots"
 ES.Data.ItemNames[252443] = "Stormrider's Leather Boots"
 ES.Data.ItemNames[252444] = "Wisdom's Leather Boots"
+ES.Data.ItemNames[252445] = "Defender's Leather Pants"
+ES.Data.ItemNames[252446] = "Totemic Leather Pants"
 ES.Data.ItemNames[252447] = "Defender's Leather Hood"
 ES.Data.ItemNames[252448] = "Totemic Leather Hood"
 ES.Data.ItemNames[252449] = "Hillman's Leather Boots"
@@ -1373,10 +1430,17 @@ ES.Data.ItemNames[252450] = "Defender's Leather Tunic"
 ES.Data.ItemNames[252451] = "Totemic Leather Tunic"
 ES.Data.ItemNames[252452] = "Mystic Heavy Armor Kit"
 ES.Data.ItemNames[252453] = "Forceful Heavy Armor Kit"
+ES.Data.ItemNames[252455] = "Defender's Leather Helm"
+ES.Data.ItemNames[252456] = "Totemic Leather Helm"
 ES.Data.ItemNames[252457] = "Defender's Leather Kilt"
 ES.Data.ItemNames[252458] = "Totemic Leather Leggings"
+ES.Data.ItemNames[252459] = "Prowler's Leather Belt"
+ES.Data.ItemNames[252460] = "Warden's Leather Belt"
+ES.Data.ItemNames[252461] = "Skirmisher's Leather Belt"
 ES.Data.ItemNames[252462] = "Mystic Thick Armor Kit"
 ES.Data.ItemNames[252463] = "Forceful Thick Armor Kit"
+ES.Data.ItemNames[252465] = "Prowler's Leather Shoes"
+ES.Data.ItemNames[252466] = "Warden's Leather Shoes"
 ES.Data.ItemNames[252467] = "Blue Suede Shoes"
 ES.Data.ItemNames[252468] = "Prowler's Leather Boots"
 ES.Data.ItemNames[252469] = "Skulker's Leather Boots"
@@ -1399,12 +1463,20 @@ ES.Data.ItemNames[252485] = "Warbear Helm"
 ES.Data.ItemNames[252486] = "Ironfeather Leggings"
 ES.Data.ItemNames[252487] = "Mystic Rugged Armor Kit"
 ES.Data.ItemNames[252488] = "Forceful Rugged Armor Kit"
+ES.Data.ItemNames[252490] = "Brawler's Leather Armor"
+ES.Data.ItemNames[252491] = "Trapper's Leather Armor"
+ES.Data.ItemNames[252492] = "Stormrider's Leather Armor"
+ES.Data.ItemNames[252493] = "Wisdom's Leather Armor"
 ES.Data.ItemNames[252494] = "Brawler's Leather Gloves"
 ES.Data.ItemNames[252495] = "Trapper's Leather Gloves"
 ES.Data.ItemNames[252496] = "Defender's Leather Gloves"
 ES.Data.ItemNames[252497] = "Totemic Leather Gloves"
 ES.Data.ItemNames[252498] = "Stormrider's Leather Gloves"
 ES.Data.ItemNames[252499] = "Wisdom's Leather Gloves"
+ES.Data.ItemNames[252500] = "Brawler's Leather Pants"
+ES.Data.ItemNames[252501] = "Trapper's Leather Pants"
+ES.Data.ItemNames[252502] = "Stormrider's Leather Pants"
+ES.Data.ItemNames[252503] = "Wisdom's Leather Pants"
 ES.Data.ItemNames[252504] = "Brawler's Leather Hood"
 ES.Data.ItemNames[252505] = "Trapper's Leather Hood"
 ES.Data.ItemNames[252506] = "Stormrider's Leather Hood"
@@ -1413,10 +1485,18 @@ ES.Data.ItemNames[252508] = "Brawler's Leather Tunic"
 ES.Data.ItemNames[252509] = "Trapper's Leather Tunic"
 ES.Data.ItemNames[252510] = "Stormrider's Leather Tunic"
 ES.Data.ItemNames[252511] = "Wisdom's Leather Tunic"
+ES.Data.ItemNames[252512] = "Brawler's Leather Helm"
+ES.Data.ItemNames[252513] = "Trapper's Leather Helm"
+ES.Data.ItemNames[252514] = "Stormrider's Leather Helm"
+ES.Data.ItemNames[252515] = "Wisdom's Leather Helm"
 ES.Data.ItemNames[252516] = "Brawler's Leather Legguards"
 ES.Data.ItemNames[252517] = "Trapper's Leather Legguards"
 ES.Data.ItemNames[252518] = "Stormrider's Leather Kilt"
 ES.Data.ItemNames[252519] = "Wisdom's Leather Leggings"
+ES.Data.ItemNames[252520] = "Skulker's Leather Belt"
+ES.Data.ItemNames[252521] = "Stalker's Leather Belt"
+ES.Data.ItemNames[252522] = "Skycaller's Leather Belt"
+ES.Data.ItemNames[252523] = "Mender's Leather Belt"
 ES.Data.ItemNames[252524] = "Prowler's Leather Gloves"
 ES.Data.ItemNames[252525] = "Skulker's Leather Gloves"
 ES.Data.ItemNames[252526] = "Stalker's Leather Gloves"
@@ -1424,6 +1504,9 @@ ES.Data.ItemNames[252527] = "Warden's Leather Gloves"
 ES.Data.ItemNames[252528] = "Skirmisher's Leather Gloves"
 ES.Data.ItemNames[252529] = "Skycaller's Leather Gloves"
 ES.Data.ItemNames[252530] = "Mender's Leather Gloves"
+ES.Data.ItemNames[252531] = "Skulker's Leather Shoes"
+ES.Data.ItemNames[252532] = "Skycaller's Leather Shoes"
+ES.Data.ItemNames[252533] = "Mender's Leather Shoes"
 ES.Data.ItemNames[252534] = "Prowler's Leather Shoulders"
 ES.Data.ItemNames[252535] = "Skulker's Leather Shoulder"
 ES.Data.ItemNames[252536] = "Warden's Leather Shoulders"
@@ -1437,6 +1520,11 @@ ES.Data.ItemNames[252543] = "Mender's Leather Bracers"
 ES.Data.ItemNames[252544] = "Tooled Leather Belt"
 ES.Data.ItemNames[252545] = "Tooled Leather Boots"
 ES.Data.ItemNames[252546] = "Blue Suede Gloves"
+ES.Data.ItemNames[252547] = "Prowler's Leather Gauntlets"
+ES.Data.ItemNames[252548] = "Skulker's Leather Gauntlets"
+ES.Data.ItemNames[252549] = "Warden's Leather Gauntlets"
+ES.Data.ItemNames[252550] = "Skycaller's Leather Gauntlets"
+ES.Data.ItemNames[252551] = "Mender's Leather Gauntlets"
 ES.Data.ItemNames[252552] = "Tooled Leather Armor"
 ES.Data.ItemNames[252553] = "Tooled Leather Gauntlets"
 ES.Data.ItemNames[252554] = "Blue Suede Shoulders"
@@ -1447,6 +1535,10 @@ ES.Data.ItemNames[252558] = "Tooled Leather Epaulets"
 ES.Data.ItemNames[252559] = "Blue Suede Bracers"
 ES.Data.ItemNames[252560] = "Tooled Leather Pants"
 ES.Data.ItemNames[252561] = "Living Crown"
+ES.Data.ItemNames[252562] = "Stalker's Mail Boots"
+ES.Data.ItemNames[252563] = "Skycaller's Mail Boots"
+ES.Data.ItemNames[252564] = "Skirmisher's Mail Boots"
+ES.Data.ItemNames[252565] = "Mender's Mail Boots"
 ES.Data.ItemNames[252566] = "Stalker's Mail Shoulders"
 ES.Data.ItemNames[252567] = "Skycaller's Mail Shoulders"
 ES.Data.ItemNames[252568] = "Skirmisher's Mail Shoulders"
@@ -1465,6 +1557,10 @@ ES.Data.ItemNames[252580] = "Supple Scorpid Leggings"
 ES.Data.ItemNames[252581] = "Charged Scorpid Helm"
 ES.Data.ItemNames[252582] = "Supple Scorpid Bracers"
 ES.Data.ItemNames[252583] = "Charged Scorpid Shoulders"
+ES.Data.ItemNames[252584] = "Stalker's Mail Gauntlets"
+ES.Data.ItemNames[252585] = "Skycaller's Mail Gauntlets"
+ES.Data.ItemNames[252586] = "Skirmisher's Mail Gauntlets"
+ES.Data.ItemNames[252587] = "Mender's Mail Gauntlets"
 ES.Data.ItemNames[252588] = "Stalker's Mail Belt"
 ES.Data.ItemNames[252589] = "Skycaller's Mail Belt"
 ES.Data.ItemNames[252590] = "Skirmisher's Mail Belt"
@@ -1484,6 +1580,7 @@ ES.Data.ItemNames[252603] = "Red Dragonscale Leggings"
 ES.Data.ItemNames[252604] = "Blue Dragonscale Helm"
 ES.Data.ItemNames[252605] = "Black Dragonscale Helm"
 ES.Data.ItemNames[252606] = "Pristine Scorpid Leggings"
+ES.Data.ItemNames[273130] = "Undeath Engine"
 ES.Data.ItemNames[274030] = "Malleable Essence of Nature"
 ES.Data.ItemNames[275610] = "Bileblister Claws"
 ES.Data.ItemNames[275611] = "Bileblister Girdle"
@@ -1542,6 +1639,7 @@ ES.Data.ItemNames[279256] = "Tranquil Wristguards"
 ES.Data.ItemNames[279257] = "Mourning Handguards"
 ES.Data.ItemNames[279258] = "Wild Leather Armor Kit"
 ES.Data.ItemNames[279941] = "Tanning Rack"
+ES.Data.ItemNames[279945] = "Sewing Machine"
 ES.Data.ItemNames[279978] = "Camp Tent"
 -- Nombre de cada pergamino de receta (inglés, del cliente): no siempre es "Recipe: " + el de la receta
 ES.Data.ItemNames[2406] = "Pattern: Fine Leather Boots"
@@ -1735,6 +1833,12 @@ ES.Data.ItemNames[252767] = "Pattern: Defender's Leather Belt"
 ES.Data.ItemNames[252768] = "Pattern: Totemic Leather Belt"
 ES.Data.ItemNames[252769] = "Pattern: Stormrider's Leather Belt"
 ES.Data.ItemNames[252770] = "Pattern: Wisdom's Leather Belt"
+ES.Data.ItemNames[252771] = "Pattern: Brawler's Leather Armor"
+ES.Data.ItemNames[252772] = "Pattern: Trapper's Leather Armor"
+ES.Data.ItemNames[252773] = "Pattern: Defender's Leather Armor"
+ES.Data.ItemNames[252774] = "Pattern: Totemic Leather Armor"
+ES.Data.ItemNames[252775] = "Pattern: Stormrider's Leather Armor"
+ES.Data.ItemNames[252776] = "Pattern: Wisdom's Leather Armor"
 ES.Data.ItemNames[252777] = "Pattern: Brawler's Leather Gloves"
 ES.Data.ItemNames[252778] = "Pattern: Trapper's Leather Gloves"
 ES.Data.ItemNames[252779] = "Pattern: Defender's Leather Gloves"
@@ -1749,6 +1853,12 @@ ES.Data.ItemNames[252788] = "Pattern: Defender's Leather Boots"
 ES.Data.ItemNames[252789] = "Pattern: Totemic Leather Boots"
 ES.Data.ItemNames[252790] = "Pattern: Stormrider's Leather Boots"
 ES.Data.ItemNames[252791] = "Pattern: Wisdom's Leather Boots"
+ES.Data.ItemNames[252792] = "Pattern: Brawler's Leather Pants"
+ES.Data.ItemNames[252793] = "Pattern: Trapper's Leather Pants"
+ES.Data.ItemNames[252794] = "Pattern: Defender's Leather Pants"
+ES.Data.ItemNames[252795] = "Pattern: Totemic Leather Pants"
+ES.Data.ItemNames[252796] = "Pattern: Stormrider's Leather Pants"
+ES.Data.ItemNames[252797] = "Pattern: Wisdom's Leather Pants"
 ES.Data.ItemNames[252798] = "Pattern: Brawler's Leather Hood"
 ES.Data.ItemNames[252799] = "Pattern: Trapper's Leather Hood"
 ES.Data.ItemNames[252800] = "Pattern: Defender's Leather Hood"
@@ -1764,6 +1874,12 @@ ES.Data.ItemNames[252809] = "Pattern: Stormrider's Leather Tunic"
 ES.Data.ItemNames[252810] = "Pattern: Wisdom's Leather Tunic"
 ES.Data.ItemNames[252811] = "Pattern: Mystic Heavy Armor Kit"
 ES.Data.ItemNames[252812] = "Pattern: Forceful Heavy Armor Kit"
+ES.Data.ItemNames[252814] = "Pattern: Brawler's Leather Helm"
+ES.Data.ItemNames[252815] = "Pattern: Trapper's Leather Helm"
+ES.Data.ItemNames[252816] = "Pattern: Defender's Leather Helm"
+ES.Data.ItemNames[252817] = "Pattern: Totemic Leather Helm"
+ES.Data.ItemNames[252818] = "Pattern: Stormrider's Leather Helm"
+ES.Data.ItemNames[252819] = "Pattern: Wisdom's Leather Helm"
 ES.Data.ItemNames[252820] = "Pattern: Brawler's Leather Legguards"
 ES.Data.ItemNames[252821] = "Pattern: Trapper's Leather Legguards"
 ES.Data.ItemNames[252822] = "Pattern: Defender's Leather Kilt"
@@ -1779,6 +1895,11 @@ ES.Data.ItemNames[252839] = "Pattern: Warden's Leather Gloves"
 ES.Data.ItemNames[252840] = "Pattern: Skirmisher's Leather Gloves"
 ES.Data.ItemNames[252841] = "Pattern: Skycaller's Leather Gloves"
 ES.Data.ItemNames[252842] = "Pattern: Mender's Leather Gloves"
+ES.Data.ItemNames[252843] = "Pattern: Prowler's Leather Shoes"
+ES.Data.ItemNames[252844] = "Pattern: Skulker's Leather Shoes"
+ES.Data.ItemNames[252845] = "Pattern: Warden's Leather Shoes"
+ES.Data.ItemNames[252846] = "Pattern: Skycaller's Leather Shoes"
+ES.Data.ItemNames[252847] = "Pattern: Mender's Leather Shoes"
 ES.Data.ItemNames[252848] = "Pattern: Prowler's Leather Shoulders"
 ES.Data.ItemNames[252849] = "Pattern: Skulker's Leather Shoulder"
 ES.Data.ItemNames[252850] = "Pattern: Warden's Leather Shoulders"
@@ -1798,6 +1919,11 @@ ES.Data.ItemNames[252863] = "Pattern: Skycaller's Leather Boots"
 ES.Data.ItemNames[252864] = "Pattern: Mender's Leather Boots"
 ES.Data.ItemNames[252865] = "Pattern: Tooled Leather Boots"
 ES.Data.ItemNames[252866] = "Pattern: Blue Suede Gloves"
+ES.Data.ItemNames[252867] = "Pattern: Prowler's Leather Gauntlets"
+ES.Data.ItemNames[252868] = "Pattern: Skulker's Leather Gauntlets"
+ES.Data.ItemNames[252869] = "Pattern: Warden's Leather Gauntlets"
+ES.Data.ItemNames[252870] = "Pattern: Skycaller's Leather Gauntlets"
+ES.Data.ItemNames[252871] = "Pattern: Mender's Leather Gauntlets"
 ES.Data.ItemNames[252872] = "Pattern: Prowler's Leather Waistguard"
 ES.Data.ItemNames[252873] = "Pattern: Skulker's Leather Waistguard"
 ES.Data.ItemNames[252874] = "Pattern: Warden's Leather Waistguard"
@@ -1822,6 +1948,10 @@ ES.Data.ItemNames[252892] = "Pattern: Dawn Armor"
 ES.Data.ItemNames[252893] = "Pattern: Timbermaw Tunic"
 ES.Data.ItemNames[252894] = "Pattern: Warbear Helm"
 ES.Data.ItemNames[252895] = "Pattern: Ironfeather Leggings"
+ES.Data.ItemNames[252896] = "Pattern: Stalker's Mail Boots"
+ES.Data.ItemNames[252897] = "Pattern: Skycaller's Mail Boots"
+ES.Data.ItemNames[252898] = "Pattern: Skirmisher's Mail Boots"
+ES.Data.ItemNames[252899] = "Pattern: Mender's Mail Boots"
 ES.Data.ItemNames[252900] = "Pattern: Stalker's Mail Shoulders"
 ES.Data.ItemNames[252901] = "Pattern: Skycaller's Mail Shoulders"
 ES.Data.ItemNames[252902] = "Pattern: Skirmisher's Mail Shoulders"
@@ -1840,6 +1970,10 @@ ES.Data.ItemNames[252914] = "Pattern: Supple Scorpid Leggings"
 ES.Data.ItemNames[252915] = "Pattern: Charged Scorpid Helm"
 ES.Data.ItemNames[252916] = "Pattern: Supple Scorpid Bracers"
 ES.Data.ItemNames[252917] = "Pattern: Charged Scorpid Shoulders"
+ES.Data.ItemNames[252918] = "Pattern: Stalker's Mail Gauntlets"
+ES.Data.ItemNames[252919] = "Pattern: Skycaller's Mail Gauntlets"
+ES.Data.ItemNames[252920] = "Pattern: Skirmisher's Mail Gauntlets"
+ES.Data.ItemNames[252921] = "Pattern: Mender's Mail Gauntlets"
 ES.Data.ItemNames[252922] = "Pattern: Stalker's Mail Belt"
 ES.Data.ItemNames[252923] = "Pattern: Skycaller's Mail Belt"
 ES.Data.ItemNames[252924] = "Pattern: Skirmisher's Mail Belt"
@@ -1862,6 +1996,7 @@ ES.Data.ItemNames[252940] = "Pattern: Pristine Scorpid Leggings"
 ES.Data.ItemNames[252941] = "Pattern: Mystic Rugged Armor Kit"
 ES.Data.ItemNames[252942] = "Pattern: Forceful Rugged Armor Kit"
 ES.Data.ItemNames[273096] = "Blueprint: Tanning Rack"
+ES.Data.ItemNames[273121] = "Blueprint: Sewing Machine"
 ES.Data.ItemNames[273952] = "Pattern: Grovekeeper Trousers"
 ES.Data.ItemNames[273953] = "Pattern: Grovekeeper Grips"
 ES.Data.ItemNames[273954] = "Pattern: Grovekeeper Shoulderpads"

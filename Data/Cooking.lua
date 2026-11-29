@@ -12,6 +12,8 @@ ES.Data = ES.Data or {}
 -- bop = lo fabricado se liga al recogerlo: no se puede vender en la AH (sí al vendedor)
 -- favor / favorRep = se compra con Merchant's Favor en el campamento de tu bando, y la reputación que pide
 -- train ajustado a Forever: nivel de Classic menos lo que Forever bajó la amarilla de esa receta
+-- unlock = { A = { q = misión, name = su nombre, npc = quién la da }, H = {...} }: el instructor solo la
+--   enseña tras esa misión (sin q ni name: aún no se sabe qué misión es)
 -- basic = se aprende sola al coger la profesión; trainer = de instructor sin precio conocido
 --   (receta nueva de Forever que no está en CMaNGOS: se aprende al ponerse amarilla)
 ES.Data.Cooking = {
@@ -144,6 +146,7 @@ ES.Data.Cooking = {
     [1250158] = { name = "Clam Linguine", t = { 1, 280, 295, 310 }, scroll = 250189, train = 275, sq = 1, r = { { 7974, 3 }, { 3713, 4 } }, out = { 250081, 1 }, oq = 1 },
     [1252566] = { name = "Savory Whimsyfin Delight", t = { 1, 125, 145, 165 }, scroll = 251526, train = 85, sq = 2, r = { { 251524, 1 }, { 2678, 1 } }, out = { 251525, 1 }, oq = 1 },
     [1262978] = { name = "Cookie's Feast", t = { 1, 145, 145, 145 }, scroll = 273102, train = 140, sq = 2, r = { { 12037, 2 }, { 12204, 1 }, { 3713, 1 } }, out = { 279957, 1 }, oq = 1 },
+    [1263067] = { name = "Iron Oven", t = { 1, 300, 300, 300 }, scroll = 273115, train = 300, sq = 2, r = { { 10284, 10 }, { 159, 5 }, { 3713, 4 } }, out = { 279982, 1 }, oq = 1 },
     [1270632] = { name = "Critter Cookie", t = { 1, 80, 82, 85 }, scroll = 263505, train = 70, sq = 1, r = { { 10284, 5 } }, out = { 263507, 1 }, oq = 1 },
     [1270633] = { name = "Skywall Souffle", t = { 1, 30, 37, 45 }, scroll = 263511, train = 25, sq = 1, r = { { 6889, 2 }, { 10284, 1 } }, out = { 263509, 1 }, oq = 1 },
     [1270635] = { name = "Pincer Bites", t = { 1, 40, 47, 55 }, scroll = 263513, train = 35, sq = 1, r = { { 2675, 1 }, { 10284, 1 } }, out = { 263512, 1 }, oq = 1 },
@@ -659,6 +662,7 @@ ES.Data.ItemNames[279957] = "Cookie's Feast"
 ES.Data.ItemNames[279961] = "Journeyman Campfire Kit"
 ES.Data.ItemNames[279974] = "Expert Campfire Kit"
 ES.Data.ItemNames[279981] = "Basic Campfire Kit"
+ES.Data.ItemNames[279982] = "Iron Oven"
 ES.Data.ItemNames[286152] = "Plated Armorfish"
 -- Nombre de cada pergamino de receta (inglés, del cliente): no siempre es "Recipe: " + el de la receta
 ES.Data.ItemNames[728] = "Recipe: Westfall Stew"
@@ -770,6 +774,7 @@ ES.Data.ItemNames[263513] = "Recipe: Pincer Bites"
 ES.Data.ItemNames[273087] = "Blueprint: Journeyman Campfire"
 ES.Data.ItemNames[273101] = "Blueprint: Expert Campfire"
 ES.Data.ItemNames[273102] = "Blueprint: Cookie's Feast"
+ES.Data.ItemNames[273115] = "Blueprint: Iron Oven"
 ES.Data.ItemNames[274415] = "Recipe: Sweetpaw Jam"
 ES.Data.ItemNames[274972] = "Recipe: Briny Seafood Stew"
 ES.Data.ItemNames[274977] = "Recipe: Plain Ol' Paletusk"

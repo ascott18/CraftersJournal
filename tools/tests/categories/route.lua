@@ -1917,6 +1917,46 @@ test("sin la misión, el paso de aprender una Discolored la pide", function()
   expect_eq(q.npc, ODD_CHILD, "quien la da")
 end, { state = "scan" })
 
+-- Discord 2026-11-29 (0.73.0): en Fire Oil a 151, con 100 Firefin Snapper y sin Empty
+-- Vial, el paso decía «Compra 2× Firefin Snapper · Para seguir fabricando, compra más».
+-- Lo que te impide fabricar son los viales: el paso es la fila que los compra
+test("sin poder fabricar a mitad de paso, el paso es la compra de lo que falta", function()
+  local _, plan = StartRoute("Alchemy", 145, 175)
+  local vendor = ES.Data.VendorPrices
+  local st, ahItem, vendorItem, per
+  for _, s in ipairs(plan.steps) do
+    local r = ES.Data.Alchemy.recipes[s.id]
+    local a, v, q
+    for _, rq in ipairs(r and r.r or {}) do
+      if vendor[rq[1]] then v = v or rq[1] else a, q = a or rq[1], q or rq[2] end
+    end
+    if a and v and s.to - s.from >= 2 and (not st or s.id == 7837) then st, ahItem, vendorItem, per = s, a, v, q end
+  end
+  st = expect(st, "la ruta de Alquimia 145-175 no tiene un paso con material de la AH y del vendedor")
+  note("%s %d-%d: AH %d, vendedor %d", ES.Data.Alchemy.recipes[st.id].name, st.from, st.to, ahItem, vendorItem)
+  -- (a 151 si el paso llega, como en la captura, con Experto ya entrenado: tope 225)
+  local level = (st.from < 151 and st.to > 151) and 151 or st.from + 1
+  SKILLS[ES.Data.Alchemy.skillLine] = { level, 225 }
+  KNOWN_SPELLS[st.id] = true
+  local counts = {}
+  ES.ItemCount = function(_, id) return counts[id] or 100000 end
+  ES:RouteLines("Alchemy", { buy = true }) -- con todo: fabricar (y el tramo queda comprado)
+  counts[ahItem], counts[vendorItem] = per, 0 -- para una fabricación del de la AH; ningún vial
+  local cur, ahRow
+  for _, l in ipairs(ES:RouteLines("Alchemy", { buy = true }) or {}) do
+    if l.current then cur = cur or l end
+    if l.buyRow == "ah" then
+      for _, it in ipairs(l.buyItems or {}) do if it.itemID == ahItem then ahRow = l end end
+    end
+  end
+  expect(ahRow, "no hay fila de la AH del material que ya tienes: la prueba no prueba nada")
+  cur = expect(cur, "ningún paso actual")
+  local ids = {}
+  for _, it in ipairs(cur.buyItems or {}) do ids[it.itemID] = true end
+  expect(cur.buyRow and ids[vendorItem], "el paso es «%s» (%s), no la compra de %d",
+    Plain(tostring(cur.title)), tostring(cur.buyRow), vendorItem)
+end, { state = "scan" })
+
 -- La fila «Entrenar» de una Discolored en la ventana, sin la misión
 local function DiscoloredTrainRow(faction)
   FACTION = faction

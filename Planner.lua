@@ -1900,6 +1900,7 @@ local GPS_AHEAD_ROUNDS = 4      -- veces que se alarga un paso con lo que fabric
 local UNFOLLOWABLE_COST = 10000000 -- ruta que no se puede seguir (ver plan.unfollowable): solo si no hay otra
 local GPS_ROUNDS = 4           -- vueltas con los precios de la mejor ruta hasta ahora
 local GPS_VIA_ROUNDS = 2       -- vueltas de fabricar ↔ comprar sobre cada ruta recorrida
+local GPS_VIA_POLISH_ROUNDS = 2 -- vueltas del GPS en que se prueba fabricar ↔ comprar en sus rutas
 local GPS_BAGS_ALTS = 4        -- recetas con lo tuyo que se prueban en su tramo
 local GPS_TUNE_MOVES = 40      -- ajustes finos de fronteras que se aceptan como mucho
 local GPS_TUNE_WALKS = 500     -- recorridos del ajuste fino como mucho
@@ -2113,28 +2114,50 @@ local function GPSRecipes(data, opts, ctx)
   return ctx.gpsRecipes
 end
 
+-- Recetas que pueden dar un punto en cada nivel (ya se aprenden y aún no son grises), en
+-- el orden de GPSRecipes: el camino solo mira esas. Las demás no dan nada a ese nivel
+-- (PointCost sin probabilidad) y recorrerlas todas en cada nivel era lo que más costaba
+-- del GPS: ~550 recetas × 300 niveles en Peletería, la mayoría grises o sin aprender
+local function GPSActive(data, opts, ctx)
+  if not ctx.gpsActive then
+    local active = {}
+    for s = opts.from, opts.to - 1 do active[s] = {} end
+    for i, rc in ipairs(GPSRecipes(data, opts, ctx)) do
+      -- (hasta la gris; o la amarilla si está por encima: Planner.Chance da 1 bajo ella)
+      local stop = math.max(rc.r.t[2], rc.r.t[4])
+      for s = math.max(opts.from, rc.learn), math.min(opts.to, stop) - 1 do
+        local list = active[s]
+        list[#list + 1] = i
+      end
+    end
+    ctx.gpsActive = active
+  end
+  return ctx.gpsActive
+end
+
 local function ShortestRoute(data, opts, ctx, weight, skip, fixed, paid)
   local recipes = GPSRecipes(data, opts, ctx)
-  local nRecipes = #recipes -- (lista seguida, sin huecos: ver GPSRecipes)
+  local activeAt = GPSActive(data, opts, ctx)
   local INF = math.huge
-  local prev, spare = {}, {} -- (spare: la fila de hace dos niveles, que se reescribe entera)
-  for i = 1, #recipes do prev[i] = INF end
+  -- (filas por nivel: la de una receta que no está en activeAt es INF, nil aquí)
+  local prev = {}
   local bestAll, bestIdx = 0, nil -- al empezar: nada pagado, ninguna receta
   -- (y la segunda mejor, de otra receta: una con enfriamiento no sigue a sí misma)
   local best2All, best2Idx = INF, nil
   local back, last = {}, nil
   for s = opts.from, opts.to - 1 do
-    local cur, b = spare, {}
+    local cur, b = {}, {}
     local fs = fixed and fixed[s]
     local newBest, newIdx, newBest2, newIdx2 = INF, nil, INF, nil
-    for i = 1, nRecipes do
+    for _, i in ipairs(activeAt[s]) do
       local rc = recipes[i]
       ES.Yield()
       local c = INF
+      local was = prev[i] or INF
       local allowed = not skip[rc.id] and (not fs or fs == rc.id)
       -- Con enfriamiento (ver Planner.Cooldown): un solo punto, en naranja
       if allowed and rc.cd and Planner.Chance(rc.r.t, s) < 1 then allowed = false end
-      if allowed and rc.learn <= s and (prev[i] < INF or bestIdx or s == opts.from) then
+      if allowed and (was < INF or bestIdx or s == opts.from) then
         local pc = PointCost(ctx, rc, s)
         if pc then
           -- (con "Menos fabricaciones", lo que tarda cada una de esta receta: RecipeWeight)
@@ -2143,14 +2166,14 @@ local function ShortestRoute(data, opts, ctx, weight, skip, fixed, paid)
           if rc.cd and bestIdx == i then base, baseIdx = best2All, best2Idx end
           -- (paid: recetas que la ruta ya aprende en otro tramo: no se pagan otra vez)
           local switch = base + (paid and paid[rc.id] and 0 or rc.fee) + GPS_STEP_COST
-          if not rc.cd and prev[i] <= switch then
-            c, b[i] = prev[i] + point, i
+          if not rc.cd and was <= switch then
+            c, b[i] = was + point, i
           elseif switch < INF then
             c, b[i] = switch + point, baseIdx
           end
         end
       end
-      cur[i] = c
+      if c < INF then cur[i] = c end
       if c < newBest then
         newBest2, newIdx2 = newBest, newIdx
         newBest, newIdx = c, i
@@ -2160,7 +2183,6 @@ local function ShortestRoute(data, opts, ctx, weight, skip, fixed, paid)
     end
     if not newIdx then break end -- ninguna receta sigue: la ruta llega hasta aquí
     back[s], last = b, s
-    spare = prev
     prev, bestAll, bestIdx, best2All, best2Idx = cur, newBest, newIdx, newBest2, newIdx2
   end
   if not last then return nil end
@@ -2328,11 +2350,15 @@ function Planner.PlanGPS(data, opts)
   end
   -- Recorrida y, si está cerca de la mejor, con fabricar ↔ comprar (en una ruta que
   -- sale mucho más cara no la salva, y es lo que más recorridos cuesta)
+  -- (sin él en las vueltas 3 y siguientes del GPS: sus contextos ya llevan lo que decidió
+  -- la mejor ruta, y en las 8 rutas 1-300 ningún cambio ahí mejoraba nada. Eran casi 400
+  -- recorridos en Peletería; las mejores rutas vistas lo pasan igual al final, ver GPS_TOP)
+  local viaPolishOn = true
   local function Try(choice, via)
     local p = Walk(choice, via)
     if not p then return false end
-    local near = not best or p.reached > best.reached
-      or Score(p) <= Score(best) + GPS_NEAR_PCT * math.abs(Score(best)) + GPS_NEAR_MIN
+    local near = viaPolishOn and (not best or p.reached > best.reached
+      or Score(p) <= Score(best) + GPS_NEAR_PCT * math.abs(Score(best)) + GPS_NEAR_MIN)
     if near then p = ViaPolish(p) end
     if Better(p) then best = p return true end
     return false
@@ -2367,6 +2393,7 @@ function Planner.PlanGPS(data, opts)
     Try(marketGreedy.choice, nil)
   end
   for round = 1, GPS_ROUNDS do
+    viaPolishOn = round <= GPS_VIA_POLISH_ROUNDS
     local improved = false
     -- Contextos de precios: los del mercado (primera unidad) la primera vez; luego
     -- los que pagaría la mejor ruta (la mitad de lo que compra ya "comprada") y con
@@ -2440,6 +2467,7 @@ function Planner.PlanGPS(data, opts)
     end
     if not improved and round > 1 then break end
   end
+  viaPolishOn = true
   if not best then return Planner:Plan(data, (function() local t = Copy(opts) t.forced = {} return t end)()) end
 
   -- Fases de pulido sobre la mejor ruta
@@ -2581,11 +2609,15 @@ function Planner.PlanGPS(data, opts)
 
     -- Ajuste fino, recorriendo de verdad: mover cada frontera entre pasos unos
     -- niveles, o quitar un paso dándoselo a la receta de antes o a la de después
-    local tuneWalks = 0
+    -- Tras una mejora se sigue desde el paso de antes del que cambió, no desde el primero:
+    -- los de antes ya se probaron y no mejoraban. Volver al primero recorría otra vez
+    -- todos (Peletería 1-300 con los vendedores de QuestieDB de noviembre: 5 mejoras,
+    -- llegaba al tope de recorridos y la ruta tardaba un 40% más)
+    local tuneWalks, tuneFrom = 0, 1
     for _ = 1, GPS_TUNE_MOVES do
       local improved = false
       local steps = best.steps
-      for i = 1, #steps do
+      for i = math.min(tuneFrom, #steps), #steps do
         local st, prevSt, nextSt = steps[i], steps[i - 1], steps[i + 1]
         local moves = {}
         if nextSt then
@@ -2621,7 +2653,7 @@ function Planner.PlanGPS(data, opts)
           local p = Walk(choice, best.ctx.via)
           if p then tuneWalks = tuneWalks + 1 end
           if p and Better(p) then
-            best, improved = p, true
+            best, improved, tuneFrom = p, true, math.max(1, i - 1)
             break
           end
           if tuneWalks >= GPS_TUNE_WALKS then break end

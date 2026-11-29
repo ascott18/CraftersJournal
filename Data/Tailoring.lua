@@ -12,6 +12,8 @@ ES.Data = ES.Data or {}
 -- bop = lo fabricado se liga al recogerlo: no se puede vender en la AH (sí al vendedor)
 -- favor / favorRep = se compra con Merchant's Favor en el campamento de tu bando, y la reputación que pide
 -- train ajustado a Forever: nivel de Classic menos lo que Forever bajó la amarilla de esa receta
+-- unlock = { A = { q = misión, name = su nombre, npc = quién la da }, H = {...} }: el instructor solo la
+--   enseña tras esa misión (sin q ni name: aún no se sabe qué misión es)
 -- basic = se aprende sola al coger la profesión; trainer = de instructor sin precio conocido
 --   (receta nueva de Forever que no está en CMaNGOS: se aprende al ponerse amarilla)
 ES.Data.Tailoring = {
@@ -286,12 +288,20 @@ ES.Data.Tailoring = {
     [1229504] = { name = "Faction Banner", t = { 1, 20, 20, 20 }, fee = 0, train = 20, faction = "Horde", r = { { 2996, 1 }, { 2320, 1 } }, out = { 279972, 1 }, oq = 1 },
     [1257013] = { name = "Linen Reagent Bag", t = { 1, 30, 47, 65 }, scroll = 253665, train = 5, scrollPrice = 150, sq = 2, r = { { 2996, 6 }, { 2320, 6 } }, out = { 253664, 1 }, oq = 1 },
     [1257017] = { name = "Woolen Reagent Bag", t = { 1, 75, 92, 110 }, scroll = 253668, train = 70, scrollPrice = 250, sq = 2, r = { { 2997, 3 }, { 2321, 1 }, { 249409, 1 } }, out = { 253667, 1 }, oq = 1 },
+    [1257368] = { name = "Novice Arcanist's Sash", t = { 1, 55, 55, 55 }, fee = 526, train = 35, r = { { 2996, 8 }, { 2321, 2 }, { 2455, 2 } }, out = { 253885, 1 }, oq = 3, bop = true },
+    [1257369] = { name = "Novice Ardent's Sash", t = { 1, 55, 55, 55 }, fee = 526, train = 35, r = { { 2996, 12 }, { 2321, 2 }, { 118, 2 } }, out = { 253887, 1 }, oq = 3, bop = true },
     [1257370] = { name = "Pristine Boots", t = { 1, 85, 102, 120 }, scroll = 253890, train = 60, sq = 3, favor = 30, r = { { 2997, 8 }, { 2321, 2 }, { 249409, 2 }, { 249427, 1 } }, out = { 253889, 1 }, oq = 3, bop = true },
     [1257371] = { name = "Silky Boots", t = { 1, 85, 102, 120 }, scroll = 253892, train = 60, sq = 3, favor = 30, r = { { 2997, 8 }, { 2321, 2 }, { 249409, 2 }, { 3182, 1 } }, out = { 253891, 1 }, oq = 3, bop = true },
     [1257372] = { name = "Flame Boots", t = { 1, 85, 102, 120 }, scroll = 253894, train = 60, sq = 3, favor = 30, r = { { 2997, 8 }, { 2321, 2 }, { 249409, 2 }, { 6371, 1 } }, out = { 253893, 1 }, oq = 3, bop = true },
     [1257373] = { name = "Shadow Boots", t = { 1, 85, 102, 120 }, scroll = 253896, train = 60, sq = 3, favor = 30, r = { { 2997, 8 }, { 2321, 2 }, { 249409, 2 }, { 1210, 1 } }, out = { 253895, 1 }, oq = 3, bop = true },
     [1257374] = { name = "Pearly Boots", t = { 1, 85, 102, 120 }, scroll = 253898, train = 60, sq = 3, favor = 30, r = { { 2997, 8 }, { 2321, 2 }, { 249409, 2 }, { 5498, 1 } }, out = { 253897, 1 }, oq = 3, bop = true },
     [1257375] = { name = "Shining Boots", t = { 1, 85, 102, 120 }, scroll = 253900, train = 60, sq = 3, favor = 30, r = { { 2997, 8 }, { 2321, 2 }, { 249409, 2 }, { 249391, 1 } }, out = { 253899, 1 }, oq = 3, bop = true },
+    [1257376] = { name = "Filigreed Pristine Gown", t = { 1, 80, 80, 80 }, scroll = 253902, train = 75, sq = 3, r = { { 2997, 8 }, { 2321, 4 }, { 249409, 2 }, { 249427, 2 } }, out = { 253901, 1 }, oq = 3, bop = true },
+    [1257377] = { name = "Filigreed Silky Gown", t = { 1, 80, 80, 80 }, scroll = 253904, train = 75, sq = 3, r = { { 2997, 8 }, { 2321, 4 }, { 249409, 2 }, { 3182, 2 } }, out = { 253903, 1 }, oq = 3, bop = true },
+    [1257378] = { name = "Filigreed Flame Gown", t = { 1, 80, 80, 80 }, scroll = 253906, train = 75, sq = 3, r = { { 2997, 8 }, { 2321, 4 }, { 249409, 2 }, { 6371, 2 } }, out = { 253905, 1 }, oq = 3, bop = true },
+    [1257379] = { name = "Filigreed Shadow Gown", t = { 1, 80, 80, 80 }, scroll = 253908, train = 75, sq = 3, r = { { 2997, 8 }, { 2321, 4 }, { 249409, 2 }, { 1210, 2 } }, out = { 253907, 1 }, oq = 3, bop = true },
+    [1257380] = { name = "Filigreed Pearly Gown", t = { 1, 80, 80, 80 }, scroll = 253910, train = 75, sq = 3, r = { { 2997, 8 }, { 2321, 4 }, { 249409, 2 }, { 5498, 2 } }, out = { 253909, 1 }, oq = 3, bop = true },
+    [1257381] = { name = "Filigreed Shining Gown", t = { 1, 80, 80, 80 }, scroll = 253912, train = 75, sq = 3, r = { { 2997, 8 }, { 2321, 4 }, { 249409, 2 }, { 249391, 2 } }, out = { 253911, 1 }, oq = 3, bop = true },
     [1257382] = { name = "Pristine Gloves", t = { 1, 100, 117, 135 }, scroll = 253914, train = 75, sq = 3, favor = 30, r = { { 2997, 6 }, { 2321, 4 }, { 249409, 3 }, { 249427, 2 } }, out = { 253913, 1 }, oq = 3, bop = true },
     [1257383] = { name = "Silky Gloves", t = { 1, 100, 117, 135 }, scroll = 253916, train = 75, sq = 3, favor = 30, r = { { 2997, 6 }, { 2321, 4 }, { 249409, 3 }, { 3182, 2 } }, out = { 253915, 1 }, oq = 3, bop = true },
     [1257384] = { name = "Flame Gloves", t = { 1, 100, 117, 135 }, scroll = 253918, train = 75, sq = 3, favor = 30, r = { { 2997, 6 }, { 2321, 4 }, { 249409, 3 }, { 6371, 2 } }, out = { 253917, 1 }, oq = 3, bop = true },
@@ -304,6 +314,12 @@ ES.Data.Tailoring = {
     [1257391] = { name = "Shadow Sash", t = { 1, 110, 127, 145 }, scroll = 253932, train = 85, sq = 3, favor = 30, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 3 }, { 1210, 3 } }, out = { 253931, 1 }, oq = 3, bop = true },
     [1257392] = { name = "Pearly Sash", t = { 1, 110, 127, 145 }, scroll = 253934, train = 85, sq = 3, favor = 30, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 3 }, { 5498, 3 } }, out = { 253933, 1 }, oq = 3, bop = true },
     [1257393] = { name = "Shining Sash", t = { 1, 110, 127, 145 }, scroll = 253936, train = 85, sq = 3, favor = 30, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 3 }, { 249391, 3 } }, out = { 253935, 1 }, oq = 3, bop = true },
+    [1257394] = { name = "Filigreed Pristine Leggings", t = { 1, 105, 105, 105 }, scroll = 253938, train = 100, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 249427, 4 } }, out = { 253937, 1 }, oq = 3, bop = true },
+    [1257395] = { name = "Filigreed Silky Leggings", t = { 1, 105, 105, 105 }, scroll = 253940, train = 100, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 3182, 4 } }, out = { 253939, 1 }, oq = 3, bop = true },
+    [1257396] = { name = "Filigreed Flame Leggings", t = { 1, 105, 105, 105 }, scroll = 253942, train = 100, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 6371, 4 } }, out = { 253941, 1 }, oq = 3, bop = true },
+    [1257397] = { name = "Filigreed Shadow Leggings", t = { 1, 105, 105, 105 }, scroll = 253944, train = 100, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 1210, 4 } }, out = { 253943, 1 }, oq = 3, bop = true },
+    [1257398] = { name = "Filigreed Pearly Leggings", t = { 1, 105, 105, 105 }, scroll = 253946, train = 100, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 5498, 4 } }, out = { 253945, 1 }, oq = 3, bop = true },
+    [1257399] = { name = "Filigreed Shining Leggings", t = { 1, 105, 105, 105 }, scroll = 253948, train = 100, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 249391, 4 } }, out = { 253947, 1 }, oq = 3, bop = true },
     [1257400] = { name = "Pristine Circlet", t = { 1, 125, 142, 160 }, scroll = 253950, train = 100, sq = 3, favor = 30, r = { { 4305, 10 }, { 4291, 2 }, { 249409, 4 }, { 249427, 4 }, { 2842, 1 }, { 11082, 2 } }, out = { 253949, 1 }, oq = 3, bop = true },
     [1257401] = { name = "Silky Circlet", t = { 1, 125, 142, 160 }, scroll = 253952, train = 100, sq = 3, favor = 30, r = { { 4305, 10 }, { 4291, 2 }, { 249409, 4 }, { 3182, 4 }, { 2842, 1 }, { 11082, 2 } }, out = { 253951, 1 }, oq = 3, bop = true },
     [1257402] = { name = "Flame Circlet", t = { 1, 125, 142, 160 }, scroll = 253954, train = 100, sq = 3, favor = 30, r = { { 4305, 10 }, { 4291, 2 }, { 249409, 4 }, { 6371, 4 }, { 2842, 1 }, { 11082, 2 } }, out = { 253953, 1 }, oq = 3, bop = true },
@@ -317,6 +333,12 @@ ES.Data.Tailoring = {
     [1257410] = { name = "Pearly Gown", t = { 1, 130, 145, 160 }, scroll = 253970, train = 110, sq = 3, favor = 30, r = { { 4305, 12 }, { 4291, 2 }, { 249409, 6 }, { 5498, 6 }, { 2842, 2 }, { 11082, 2 } }, out = { 253969, 1 }, oq = 3, bop = true },
     [1257411] = { name = "Shining Gown", t = { 1, 130, 145, 160 }, scroll = 253972, train = 110, sq = 3, favor = 30, r = { { 4305, 12 }, { 4291, 2 }, { 249409, 6 }, { 249391, 6 }, { 2842, 2 }, { 11082, 2 } }, out = { 253971, 1 }, oq = 3, bop = true },
     [1257412] = { name = "Silk Reagent Bag", t = { 1, 135, 137, 140 }, scroll = 253974, train = 125, scrollPrice = 1000, sq = 2, r = { { 4305, 3 }, { 4234, 2 }, { 2321, 3 }, { 249409, 3 } }, out = { 253973, 1 }, oq = 1 },
+    [1257413] = { name = "Filigreed Pristine Circlet", t = { 1, 130, 130, 130 }, scroll = 253976, train = 125, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 249427, 6 } }, out = { 253975, 1 }, oq = 3, bop = true },
+    [1257414] = { name = "Filigreed Silky Circlet", t = { 1, 130, 130, 130 }, scroll = 253978, train = 125, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 3182, 6 } }, out = { 253977, 1 }, oq = 3, bop = true },
+    [1257415] = { name = "Filigreed Flame Circlet", t = { 1, 130, 130, 130 }, scroll = 253980, train = 125, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 6371, 6 } }, out = { 253979, 1 }, oq = 3, bop = true },
+    [1257416] = { name = "Filigreed Shadow Circlet", t = { 1, 130, 130, 130 }, scroll = 253982, train = 125, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 1210, 6 } }, out = { 253981, 1 }, oq = 3, bop = true },
+    [1257417] = { name = "Filigreed Pearly Circlet", t = { 1, 130, 130, 130 }, scroll = 253984, train = 125, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 5498, 6 } }, out = { 253983, 1 }, oq = 3, bop = true },
+    [1257418] = { name = "Filigreed Shining Circlet", t = { 1, 130, 130, 130 }, scroll = 253986, train = 125, sq = 3, r = { { 4305, 8 }, { 2321, 4 }, { 249409, 2 }, { 249391, 6 } }, out = { 253985, 1 }, oq = 3, bop = true },
     [1257419] = { name = "Pristine Leggings", t = { 1, 145, 160, 175 }, scroll = 253988, train = 125, sq = 3, favor = 30, r = { { 4305, 14 }, { 2321, 3 }, { 249409, 8 }, { 249427, 8 }, { 2842, 2 }, { 11082, 3 } }, out = { 253987, 1 }, oq = 3, bop = true },
     [1257420] = { name = "Silky Leggings", t = { 1, 145, 160, 175 }, scroll = 253990, train = 125, sq = 3, favor = 30, r = { { 4305, 14 }, { 2321, 3 }, { 249409, 8 }, { 3182, 8 }, { 2842, 2 }, { 11082, 3 } }, out = { 253989, 1 }, oq = 3, bop = true },
     [1257421] = { name = "Flame Leggings", t = { 1, 145, 160, 175 }, scroll = 253992, train = 125, sq = 3, favor = 30, r = { { 4305, 14 }, { 2321, 3 }, { 249409, 8 }, { 6371, 8 }, { 2842, 2 }, { 11082, 3 } }, out = { 253991, 1 }, oq = 3, bop = true },
@@ -324,6 +346,12 @@ ES.Data.Tailoring = {
     [1257423] = { name = "Pearly Leggings", t = { 1, 145, 160, 175 }, scroll = 253996, train = 125, sq = 3, favor = 30, r = { { 4305, 14 }, { 2321, 3 }, { 249409, 8 }, { 5498, 8 }, { 2842, 2 }, { 11082, 3 } }, out = { 253995, 1 }, oq = 3, bop = true },
     [1257424] = { name = "Shining Leggings", t = { 1, 145, 160, 175 }, scroll = 253998, train = 125, sq = 3, favor = 30, r = { { 4305, 14 }, { 2321, 3 }, { 249409, 8 }, { 249391, 8 }, { 2842, 2 }, { 11082, 3 } }, out = { 253997, 1 }, oq = 3, bop = true },
     [1257425] = { name = "Earthen Leggings", t = { 1, 160, 175, 190 }, scroll = 254000, train = 140, sq = 2, r = { { 4305, 4 }, { 7067, 1 }, { 2321, 2 } }, out = { 253999, 1 }, oq = 2 },
+    [1257426] = { name = "Gilded Slippers", t = { 1, 145, 145, 145 }, fee = 1450, train = 150, r = { { 4339, 8 }, { 8343, 4 }, { 249430, 2 }, { 249409, 2 }, { 3577, 2 } }, out = { 254001, 1 }, oq = 3, bop = true },
+    [1257427] = { name = "Frothing Slippers", t = { 1, 145, 145, 145 }, fee = 1450, train = 150, r = { { 4339, 8 }, { 8343, 4 }, { 249430, 2 }, { 249409, 2 }, { 7079, 2 } }, out = { 254003, 1 }, oq = 3, bop = true },
+    [1257428] = { name = "Fiery Slippers", t = { 1, 145, 145, 145 }, fee = 1450, train = 150, r = { { 4339, 8 }, { 8343, 4 }, { 249430, 2 }, { 249409, 2 }, { 7077, 2 } }, out = { 254005, 1 }, oq = 3, bop = true },
+    [1257429] = { name = "Black Slippers", t = { 1, 145, 145, 145 }, fee = 1450, train = 150, r = { { 4339, 8 }, { 8343, 4 }, { 249430, 2 }, { 249409, 2 }, { 7971, 2 } }, out = { 254007, 1 }, oq = 3, bop = true },
+    [1257430] = { name = "Golden Slippers", t = { 1, 145, 145, 145 }, fee = 1450, train = 150, r = { { 4339, 8 }, { 8343, 4 }, { 249430, 2 }, { 249409, 2 }, { 13926, 2 } }, out = { 254009, 1 }, oq = 3, bop = true },
+    [1257431] = { name = "Radiant Slippers", t = { 1, 145, 145, 145 }, fee = 1450, train = 150, r = { { 4339, 8 }, { 8343, 4 }, { 249430, 2 }, { 249409, 2 }, { 11178, 2 } }, out = { 254011, 1 }, oq = 3, bop = true },
     [1257432] = { name = "Earthen Silk Slippers", t = { 1, 165, 180, 195 }, scroll = 254014, train = 145, sq = 2, r = { { 4305, 4 }, { 7067, 1 }, { 2321, 2 }, { 4234, 2 } }, out = { 254013, 1 }, oq = 2 },
     [1257433] = { name = "Earthen Silk Hood", t = { 1, 170, 185, 200 }, scroll = 254016, train = 150, sq = 2, r = { { 4305, 4 }, { 7067, 2 }, { 2321, 2 } }, out = { 254015, 1 }, oq = 2 },
     [1257434] = { name = "Earthen Silk Gloves", t = { 1, 180, 195, 210 }, scroll = 254018, train = 160, sq = 2, r = { { 4305, 5 }, { 7067, 2 }, { 4291, 2 } }, out = { 254017, 1 }, oq = 2 },
@@ -336,6 +364,12 @@ ES.Data.Tailoring = {
     [1257441] = { name = "Radiant Handwraps", t = { 1, 185, 200, 215 }, scroll = 254032, train = 165, sq = 3, favor = 60, favorRep = 5, r = { { 4339, 12 }, { 8343, 4 }, { 249430, 2 }, { 249409, 1 }, { 11178, 4 } }, out = { 254031, 1 }, oq = 3, bop = true },
     [1257442] = { name = "Earthen Silk Shoulders", t = { 1, 185, 200, 215 }, scroll = 254034, train = 170, sq = 2, r = { { 4305, 6 }, { 7067, 2 }, { 4291, 3 } }, out = { 254033, 1 }, oq = 2 },
     [1257443] = { name = "Mageweave Reagent Bag", t = { 1, 205, 210, 215 }, scroll = 254036, train = 190, sq = 2, favor = 60, favorRep = 5, r = { { 4339, 4 }, { 8343, 2 }, { 249430, 1 }, { 249409, 1 } }, out = { 254035, 1 }, oq = 1 },
+    [1257444] = { name = "Gilded Cord", t = { 1, 195, 195, 195 }, scroll = 254038, train = 190, sq = 3, r = { { 4339, 28 }, { 8343, 4 }, { 249430, 6 }, { 249409, 4 }, { 3577, 12 } }, out = { 254037, 1 }, oq = 3, bop = true },
+    [1257445] = { name = "Frothing Cord", t = { 1, 195, 195, 195 }, scroll = 254040, train = 190, sq = 3, r = { { 4339, 28 }, { 8343, 4 }, { 249430, 6 }, { 249409, 4 }, { 7079, 12 } }, out = { 254039, 1 }, oq = 3, bop = true },
+    [1257446] = { name = "Fiery Cord", t = { 1, 195, 195, 195 }, scroll = 254042, train = 190, sq = 3, r = { { 4339, 28 }, { 8343, 4 }, { 249430, 6 }, { 249409, 4 }, { 7077, 12 } }, out = { 254041, 1 }, oq = 3, bop = true },
+    [1257447] = { name = "Black Cord", t = { 1, 195, 195, 195 }, scroll = 254044, train = 190, sq = 3, r = { { 4339, 28 }, { 8343, 4 }, { 249430, 6 }, { 249409, 4 }, { 7971, 12 } }, out = { 254043, 1 }, oq = 3, bop = true },
+    [1257448] = { name = "Golden Cord", t = { 1, 195, 195, 195 }, scroll = 254046, train = 190, sq = 3, r = { { 4339, 28 }, { 8343, 4 }, { 249430, 6 }, { 249409, 4 }, { 13926, 12 } }, out = { 254045, 1 }, oq = 3, bop = true },
+    [1257449] = { name = "Radiant Cord", t = { 1, 195, 195, 195 }, scroll = 254048, train = 190, sq = 3, r = { { 4339, 28 }, { 8343, 4 }, { 249430, 6 }, { 249409, 4 }, { 11178, 12 } }, out = { 254047, 1 }, oq = 3, bop = true },
     [1257450] = { name = "Nethergeld Shoulders", t = { 1, 210, 225, 240 }, scroll = 254050, train = 195, sq = 3, favor = 60, favorRep = 5, r = { { 4339, 16 }, { 8343, 3 }, { 249430, 4 }, { 249409, 3 }, { 3577, 8 }, { 11175, 2 } }, out = { 254049, 1 }, oq = 3, bop = true },
     [1257451] = { name = "Netherfroth Shoulders", t = { 1, 210, 225, 240 }, scroll = 254052, train = 195, sq = 3, favor = 60, favorRep = 5, r = { { 4339, 16 }, { 8343, 3 }, { 249430, 4 }, { 249409, 3 }, { 7079, 8 }, { 11175, 2 } }, out = { 254051, 1 }, oq = 3, bop = true },
     [1257452] = { name = "Netherflame Shoulders", t = { 1, 210, 225, 240 }, scroll = 254054, train = 195, sq = 3, favor = 60, favorRep = 5, r = { { 4339, 16 }, { 8343, 3 }, { 249430, 4 }, { 249409, 3 }, { 7077, 8 }, { 11175, 2 } }, out = { 254053, 1 }, oq = 3, bop = true },
@@ -359,6 +393,12 @@ ES.Data.Tailoring = {
     [1257470] = { name = "Golden Waistcord", t = { 1, 230, 245, 260 }, scroll = 254090, train = 215, sq = 3, favor = 60, favorRep = 5, r = { { 14048, 8 }, { 8343, 4 }, { 249430, 8 }, { 249409, 5 }, { 13926, 12 } }, out = { 254089, 1 }, oq = 3, bop = true },
     [1257471] = { name = "Radiant Waistcord", t = { 1, 230, 245, 260 }, scroll = 254092, train = 215, sq = 3, favor = 60, favorRep = 5, r = { { 14048, 8 }, { 8343, 4 }, { 249430, 8 }, { 249409, 5 }, { 11178, 12 } }, out = { 254091, 1 }, oq = 3, bop = true },
     [1257472] = { name = "Earthenweave Boots", t = { 1, 240, 255, 270 }, scroll = 254094, train = 225, sq = 2, r = { { 14048, 4 }, { 7076, 2 }, { 8170, 2 }, { 14341, 1 } }, out = { 254093, 1 }, oq = 2 },
+    [1257473] = { name = "Gilded Gloves", t = { 1, 240, 240, 240 }, scroll = 254096, train = 235, sq = 3, r = { { 14048, 8 }, { 8343, 4 }, { 249430, 4 }, { 249409, 4 }, { 3577, 4 } }, out = { 254095, 1 }, oq = 3, bop = true },
+    [1257474] = { name = "Frothing Gloves", t = { 1, 240, 240, 240 }, scroll = 254098, train = 235, sq = 3, r = { { 14048, 8 }, { 8343, 4 }, { 249430, 4 }, { 249409, 4 }, { 7079, 4 } }, out = { 254097, 1 }, oq = 3, bop = true },
+    [1257475] = { name = "Fiery Gloves", t = { 1, 240, 240, 240 }, scroll = 254100, train = 235, sq = 3, r = { { 14048, 8 }, { 8343, 4 }, { 249430, 4 }, { 249409, 4 }, { 7077, 4 } }, out = { 254099, 1 }, oq = 3, bop = true },
+    [1257476] = { name = "Black Gloves", t = { 1, 240, 240, 240 }, scroll = 254102, train = 235, sq = 3, r = { { 14048, 8 }, { 8343, 4 }, { 249430, 4 }, { 249409, 4 }, { 7971, 4 } }, out = { 254101, 1 }, oq = 3, bop = true },
+    [1257477] = { name = "Golden Gloves", t = { 1, 240, 240, 240 }, scroll = 254104, train = 235, sq = 3, r = { { 14048, 8 }, { 8343, 4 }, { 249430, 4 }, { 249409, 4 }, { 13926, 4 } }, out = { 254103, 1 }, oq = 3, bop = true },
+    [1257478] = { name = "Radiant Gloves", t = { 1, 240, 240, 240 }, scroll = 254106, train = 235, sq = 3, r = { { 14048, 8 }, { 8343, 4 }, { 249430, 4 }, { 249409, 4 }, { 11178, 4 } }, out = { 254105, 1 }, oq = 3, bop = true },
     [1257479] = { name = "Gilded Sandals", t = { 1, 250, 265, 280 }, scroll = 254108, train = 235, sq = 3, favor = 90, favorRep = 6, r = { { 14048, 10 }, { 8343, 4 }, { 249430, 10 }, { 249409, 6 }, { 3577, 14 }, { 249427, 4 } }, out = { 254107, 1 }, oq = 3, bop = true },
     [1257480] = { name = "Frothing Sandals", t = { 1, 250, 265, 280 }, scroll = 254110, train = 235, sq = 3, favor = 90, favorRep = 6, r = { { 14048, 10 }, { 8343, 4 }, { 249430, 10 }, { 249409, 6 }, { 7079, 14 }, { 249427, 4 } }, out = { 254109, 1 }, oq = 3, bop = true },
     [1257481] = { name = "Fiery Sandals", t = { 1, 250, 265, 280 }, scroll = 254112, train = 235, sq = 3, favor = 90, favorRep = 6, r = { { 14048, 10 }, { 8343, 4 }, { 249430, 10 }, { 249409, 6 }, { 7077, 14 }, { 249427, 4 } }, out = { 254111, 1 }, oq = 3, bop = true },
@@ -377,6 +417,7 @@ ES.Data.Tailoring = {
     [1257494] = { name = "Earthenweave Crown", t = { 1, 275, 290, 305 }, scroll = 254138, train = 260, sq = 2, r = { { 14048, 6 }, { 7076, 3 }, { 14341, 1 } }, out = { 254137, 1 }, oq = 2 },
     [1257495] = { name = "Bottomless Reagent Bag", t = { 1, 315, 330, 345 }, scroll = 254140, train = 300, sq = 2, r = { { 14048, 8 }, { 14342, 12 }, { 14344, 2 }, { 249427, 5 }, { 14341, 2 }, { 249428, 5 }, { 249429, 5 } }, out = { 254139, 1 }, oq = 1 },
     [1263032] = { name = "Spinning Wheel", t = { 1, 140, 140, 140 }, scroll = 273099, train = 140, sq = 2, r = { { 4470, 2 }, { 4305, 5 }, { 2321, 3 } }, out = { 279943, 1 }, oq = 1 },
+    [1263080] = { name = "Loom", t = { 1, 300, 300, 300 }, scroll = 273124, train = 300, sq = 2, r = { { 273131, 1 }, { 14048, 4 }, { 4470, 4 } }, out = { 279959, 1 }, oq = 1 },
     [1263425] = { name = "Faction Banner", t = { 1, 20, 20, 20 }, fee = 0, train = 20, faction = "Alliance", r = { { 2996, 1 }, { 2320, 1 } }, out = { 279973, 1 }, oq = 1 },
     [1292941] = { name = "Manaflare Pants", t = { 1, 320, 325, 330 }, scroll = 273972, train = 300, sq = 4, r = { { 274030, 5 }, { 14342, 3 }, { 14048, 22 }, { 14341, 8 } }, out = { 273904, 1 }, oq = 1 },
     [1292942] = { name = "Manaflare Gloves", t = { 1, 320, 325, 330 }, scroll = 273973, train = 300, sq = 4, r = { { 274030, 3 }, { 14342, 2 }, { 14048, 16 }, { 14341, 8 } }, out = { 273905, 1 }, oq = 1 },
@@ -456,6 +497,7 @@ ES.Data.VendorPrices[6261] = 1000
 ES.Data.VendorPrices[8343] = 2000
 ES.Data.VendorPrices[10290] = 2500
 ES.Data.VendorPrices[14341] = 5000
+ES.Data.SellPrices[118] = 5
 ES.Data.SellPrices[814] = 25
 ES.Data.SellPrices[929] = 75
 ES.Data.SellPrices[1210] = 250
@@ -466,6 +508,7 @@ ES.Data.SellPrices[2320] = 2
 ES.Data.SellPrices[2321] = 25
 ES.Data.SellPrices[2324] = 6
 ES.Data.SellPrices[2325] = 250
+ES.Data.SellPrices[2455] = 10
 ES.Data.SellPrices[2568] = 31
 ES.Data.SellPrices[2569] = 87
 ES.Data.SellPrices[2570] = 11
@@ -803,12 +846,20 @@ ES.Data.SellPrices[249430] = 250
 ES.Data.SellPrices[249431] = 375
 ES.Data.SellPrices[253664] = 200
 ES.Data.SellPrices[253667] = 1250
+ES.Data.SellPrices[253885] = 174
+ES.Data.SellPrices[253887] = 176
 ES.Data.SellPrices[253889] = 351
 ES.Data.SellPrices[253891] = 320
 ES.Data.SellPrices[253893] = 323
 ES.Data.SellPrices[253895] = 325
 ES.Data.SellPrices[253897] = 328
 ES.Data.SellPrices[253899] = 330
+ES.Data.SellPrices[253901] = 693
+ES.Data.SellPrices[253903] = 698
+ES.Data.SellPrices[253905] = 703
+ES.Data.SellPrices[253907] = 708
+ES.Data.SellPrices[253909] = 713
+ES.Data.SellPrices[253911] = 650
 ES.Data.SellPrices[253913] = 327
 ES.Data.SellPrices[253915] = 330
 ES.Data.SellPrices[253917] = 341
@@ -821,6 +872,12 @@ ES.Data.SellPrices[253929] = 471
 ES.Data.SellPrices[253931] = 429
 ES.Data.SellPrices[253933] = 445
 ES.Data.SellPrices[253935] = 448
+ES.Data.SellPrices[253937] = 1303
+ES.Data.SellPrices[253939] = 1312
+ES.Data.SellPrices[253941] = 1322
+ES.Data.SellPrices[253943] = 1332
+ES.Data.SellPrices[253945] = 1341
+ES.Data.SellPrices[253947] = 1351
 ES.Data.SellPrices[253949] = 948
 ES.Data.SellPrices[253951] = 955
 ES.Data.SellPrices[253953] = 962
@@ -834,6 +891,12 @@ ES.Data.SellPrices[253967] = 1560
 ES.Data.SellPrices[253969] = 1572
 ES.Data.SellPrices[253971] = 1584
 ES.Data.SellPrices[253973] = 200
+ES.Data.SellPrices[253975] = 1605
+ES.Data.SellPrices[253977] = 1616
+ES.Data.SellPrices[253979] = 1628
+ES.Data.SellPrices[253981] = 1640
+ES.Data.SellPrices[253983] = 1695
+ES.Data.SellPrices[253985] = 1545
 ES.Data.SellPrices[253987] = 2076
 ES.Data.SellPrices[253989] = 2092
 ES.Data.SellPrices[253991] = 2108
@@ -841,6 +904,12 @@ ES.Data.SellPrices[253993] = 2124
 ES.Data.SellPrices[253995] = 2139
 ES.Data.SellPrices[253997] = 2155
 ES.Data.SellPrices[253999] = 2990
+ES.Data.SellPrices[254001] = 2711
+ES.Data.SellPrices[254003] = 2730
+ES.Data.SellPrices[254005] = 2488
+ES.Data.SellPrices[254007] = 2507
+ES.Data.SellPrices[254009] = 2526
+ES.Data.SellPrices[254011] = 2545
 ES.Data.SellPrices[254013] = 2351
 ES.Data.SellPrices[254015] = 2675
 ES.Data.SellPrices[254017] = 2095
@@ -852,6 +921,12 @@ ES.Data.SellPrices[254029] = 2567
 ES.Data.SellPrices[254031] = 2656
 ES.Data.SellPrices[254033] = 3613
 ES.Data.SellPrices[254035] = 200
+ES.Data.SellPrices[254037] = 3989
+ES.Data.SellPrices[254039] = 4018
+ES.Data.SellPrices[254041] = 4046
+ES.Data.SellPrices[254043] = 4075
+ES.Data.SellPrices[254045] = 3714
+ES.Data.SellPrices[254047] = 3846
 ES.Data.SellPrices[254049] = 6779
 ES.Data.SellPrices[254051] = 6828
 ES.Data.SellPrices[254053] = 6879
@@ -875,6 +950,12 @@ ES.Data.SellPrices[254087] = 6289
 ES.Data.SellPrices[254089] = 6336
 ES.Data.SellPrices[254091] = 6383
 ES.Data.SellPrices[254093] = 9030
+ES.Data.SellPrices[254095] = 7915
+ES.Data.SellPrices[254097] = 7211
+ES.Data.SellPrices[254099] = 7267
+ES.Data.SellPrices[254101] = 7323
+ES.Data.SellPrices[254103] = 7379
+ES.Data.SellPrices[254105] = 7434
 ES.Data.SellPrices[254107] = 11236
 ES.Data.SellPrices[254109] = 11319
 ES.Data.SellPrices[254111] = 11704
@@ -892,6 +973,7 @@ ES.Data.SellPrices[254133] = 200
 ES.Data.SellPrices[254135] = 13637
 ES.Data.SellPrices[254137] = 12426
 ES.Data.SellPrices[254139] = 200
+ES.Data.SellPrices[273131] = 25000
 ES.Data.SellPrices[275604] = 9017
 ES.Data.SellPrices[275605] = 9050
 ES.Data.SellPrices[275606] = 13626
@@ -907,6 +989,7 @@ ES.Data.SellPrices[279271] = 80000
 
 -- Nombre de cada objeto (inglés, del cliente): se muestra mientras el juego no lo ha cargado
 ES.Data.ItemNames = ES.Data.ItemNames or {}
+ES.Data.ItemNames[118] = "Minor Healing Potion"
 ES.Data.ItemNames[814] = "Flask of Oil"
 ES.Data.ItemNames[929] = "Healing Potion"
 ES.Data.ItemNames[1210] = "Shadowgem"
@@ -917,6 +1000,7 @@ ES.Data.ItemNames[2320] = "Coarse Thread"
 ES.Data.ItemNames[2321] = "Fine Thread"
 ES.Data.ItemNames[2324] = "Bleach"
 ES.Data.ItemNames[2325] = "Black Dye"
+ES.Data.ItemNames[2455] = "Minor Mana Potion"
 ES.Data.ItemNames[2568] = "Brown Linen Vest"
 ES.Data.ItemNames[2569] = "Linen Boots"
 ES.Data.ItemNames[2570] = "Linen Cloak"
@@ -1260,12 +1344,20 @@ ES.Data.ItemNames[249430] = "Magenta Dye"
 ES.Data.ItemNames[249431] = "Viridian Dye"
 ES.Data.ItemNames[253664] = "Linen Reagent Bag"
 ES.Data.ItemNames[253667] = "Woolen Reagent Bag"
+ES.Data.ItemNames[253885] = "Novice Arcanist's Sash"
+ES.Data.ItemNames[253887] = "Novice Ardent's Sash"
 ES.Data.ItemNames[253889] = "Pristine Boots"
 ES.Data.ItemNames[253891] = "Silky Boots"
 ES.Data.ItemNames[253893] = "Flame Boots"
 ES.Data.ItemNames[253895] = "Shadow Boots"
 ES.Data.ItemNames[253897] = "Pearly Boots"
 ES.Data.ItemNames[253899] = "Shining Boots"
+ES.Data.ItemNames[253901] = "Filigreed Pristine Gown"
+ES.Data.ItemNames[253903] = "Filigreed Silky Gown"
+ES.Data.ItemNames[253905] = "Filigreed Flame Gown"
+ES.Data.ItemNames[253907] = "Filigreed Shadow Gown"
+ES.Data.ItemNames[253909] = "Filigreed Pearly Gown"
+ES.Data.ItemNames[253911] = "Filigreed Shining Gown"
 ES.Data.ItemNames[253913] = "Pristine Gloves"
 ES.Data.ItemNames[253915] = "Silky Gloves"
 ES.Data.ItemNames[253917] = "Flame Gloves"
@@ -1278,6 +1370,12 @@ ES.Data.ItemNames[253929] = "Flame Sash"
 ES.Data.ItemNames[253931] = "Shadow Sash"
 ES.Data.ItemNames[253933] = "Pearly Sash"
 ES.Data.ItemNames[253935] = "Shining Sash"
+ES.Data.ItemNames[253937] = "Filigreed Pristine Leggings"
+ES.Data.ItemNames[253939] = "Filigreed Silky Leggings"
+ES.Data.ItemNames[253941] = "Filigreed Flame Leggings"
+ES.Data.ItemNames[253943] = "Filigreed Shadow Leggings"
+ES.Data.ItemNames[253945] = "Filigreed Pearly Leggings"
+ES.Data.ItemNames[253947] = "Filigreed Shining Leggings"
 ES.Data.ItemNames[253949] = "Pristine Circlet"
 ES.Data.ItemNames[253951] = "Silky Circlet"
 ES.Data.ItemNames[253953] = "Flame Circlet"
@@ -1291,6 +1389,12 @@ ES.Data.ItemNames[253967] = "Shadow Gown"
 ES.Data.ItemNames[253969] = "Pearly Gown"
 ES.Data.ItemNames[253971] = "Shining Gown"
 ES.Data.ItemNames[253973] = "Silk Reagent Bag"
+ES.Data.ItemNames[253975] = "Filigreed Pristine Circlet"
+ES.Data.ItemNames[253977] = "Filigreed Silky Circlet"
+ES.Data.ItemNames[253979] = "Filigreed Flame Circlet"
+ES.Data.ItemNames[253981] = "Filigreed Shadow Circlet"
+ES.Data.ItemNames[253983] = "Filigreed Pearly Circlet"
+ES.Data.ItemNames[253985] = "Filigreed Shining Circlet"
 ES.Data.ItemNames[253987] = "Pristine Leggings"
 ES.Data.ItemNames[253989] = "Silky Leggings"
 ES.Data.ItemNames[253991] = "Flame Leggings"
@@ -1298,6 +1402,12 @@ ES.Data.ItemNames[253993] = "Shadow Leggings"
 ES.Data.ItemNames[253995] = "Pearly Leggings"
 ES.Data.ItemNames[253997] = "Shining Leggings"
 ES.Data.ItemNames[253999] = "Earthen Leggings"
+ES.Data.ItemNames[254001] = "Gilded Slippers"
+ES.Data.ItemNames[254003] = "Frothing Slippers"
+ES.Data.ItemNames[254005] = "Fiery Slippers"
+ES.Data.ItemNames[254007] = "Black Slippers"
+ES.Data.ItemNames[254009] = "Golden Slippers"
+ES.Data.ItemNames[254011] = "Radiant Slippers"
 ES.Data.ItemNames[254013] = "Earthen Silk Slippers"
 ES.Data.ItemNames[254015] = "Earthen Silk Hood"
 ES.Data.ItemNames[254017] = "Earthen Silk Gloves"
@@ -1310,6 +1420,12 @@ ES.Data.ItemNames[254029] = "Golden Handwraps"
 ES.Data.ItemNames[254031] = "Radiant Handwraps"
 ES.Data.ItemNames[254033] = "Earthen Silk Shoulders"
 ES.Data.ItemNames[254035] = "Mageweave Reagent Bag"
+ES.Data.ItemNames[254037] = "Gilded Cord"
+ES.Data.ItemNames[254039] = "Frothing Cord"
+ES.Data.ItemNames[254041] = "Fiery Cord"
+ES.Data.ItemNames[254043] = "Black Cord"
+ES.Data.ItemNames[254045] = "Golden Cord"
+ES.Data.ItemNames[254047] = "Radiant Cord"
 ES.Data.ItemNames[254049] = "Nethergeld Shoulders"
 ES.Data.ItemNames[254051] = "Netherfroth Shoulders"
 ES.Data.ItemNames[254053] = "Netherflame Shoulders"
@@ -1333,6 +1449,12 @@ ES.Data.ItemNames[254087] = "Black Waistcord"
 ES.Data.ItemNames[254089] = "Golden Waistcord"
 ES.Data.ItemNames[254091] = "Radiant Waistcord"
 ES.Data.ItemNames[254093] = "Earthenweave Boots"
+ES.Data.ItemNames[254095] = "Gilded Gloves"
+ES.Data.ItemNames[254097] = "Frothing Gloves"
+ES.Data.ItemNames[254099] = "Fiery Gloves"
+ES.Data.ItemNames[254101] = "Black Gloves"
+ES.Data.ItemNames[254103] = "Golden Gloves"
+ES.Data.ItemNames[254105] = "Radiant Gloves"
 ES.Data.ItemNames[254107] = "Gilded Sandals"
 ES.Data.ItemNames[254109] = "Frothing Sandals"
 ES.Data.ItemNames[254111] = "Fiery Sandals"
@@ -1350,6 +1472,7 @@ ES.Data.ItemNames[254133] = "Mooncloth Reagent Bag"
 ES.Data.ItemNames[254135] = "Ghostweave Hood"
 ES.Data.ItemNames[254137] = "Earthenweave Crown"
 ES.Data.ItemNames[254139] = "Bottomless Reagent Bag"
+ES.Data.ItemNames[273131] = "Bottled Screams"
 ES.Data.ItemNames[274030] = "Malleable Essence of Nature"
 ES.Data.ItemNames[275604] = "Venomspew Gloves"
 ES.Data.ItemNames[275605] = "Venomspew Cord"
@@ -1380,6 +1503,7 @@ ES.Data.ItemNames[279269] = "Fel Cape"
 ES.Data.ItemNames[279270] = "Cloak of Earth and Sky"
 ES.Data.ItemNames[279271] = "Felblood Soul Bag"
 ES.Data.ItemNames[279943] = "Spinning Wheel"
+ES.Data.ItemNames[279959] = "Loom"
 ES.Data.ItemNames[279972] = "Faction Banner"
 ES.Data.ItemNames[279973] = "Faction Banner"
 -- Nombre de cada pergamino de receta (inglés, del cliente): no siempre es "Recipe: " + el de la receta
@@ -1551,6 +1675,12 @@ ES.Data.ItemNames[253894] = "Pattern: Flame Boots"
 ES.Data.ItemNames[253896] = "Pattern: Shadow Boots"
 ES.Data.ItemNames[253898] = "Pattern: Pearly Boots"
 ES.Data.ItemNames[253900] = "Pattern: Shining Boots"
+ES.Data.ItemNames[253902] = "Pattern: Filigreed Pristine Gown"
+ES.Data.ItemNames[253904] = "Pattern: Filigreed Silky Gown"
+ES.Data.ItemNames[253906] = "Pattern: Filigreed Flame Gown"
+ES.Data.ItemNames[253908] = "Pattern: Filigreed Shadow Gown"
+ES.Data.ItemNames[253910] = "Pattern: Filigreed Pearly Gown"
+ES.Data.ItemNames[253912] = "Pattern: Filigreed Shining Gown"
 ES.Data.ItemNames[253914] = "Pattern: Pristine Gloves"
 ES.Data.ItemNames[253916] = "Pattern: Silky Gloves"
 ES.Data.ItemNames[253918] = "Pattern: Flame Gloves"
@@ -1563,6 +1693,12 @@ ES.Data.ItemNames[253930] = "Pattern: Flame Sash"
 ES.Data.ItemNames[253932] = "Pattern: Shadow Sash"
 ES.Data.ItemNames[253934] = "Pattern: Pearly Sash"
 ES.Data.ItemNames[253936] = "Pattern: Shining Sash"
+ES.Data.ItemNames[253938] = "Pattern: Filigreed Pristine Leggings"
+ES.Data.ItemNames[253940] = "Pattern: Filigreed Silky Leggings"
+ES.Data.ItemNames[253942] = "Pattern: Filigreed Flame Leggings"
+ES.Data.ItemNames[253944] = "Pattern: Filigreed Shadow Leggings"
+ES.Data.ItemNames[253946] = "Pattern: Filigreed Pearly Leggings"
+ES.Data.ItemNames[253948] = "Pattern: Filigreed Shining Leggings"
 ES.Data.ItemNames[253950] = "Pattern: Pristine Circlet"
 ES.Data.ItemNames[253952] = "Pattern: Silky Circlet"
 ES.Data.ItemNames[253954] = "Pattern: Flame Circlet"
@@ -1576,6 +1712,12 @@ ES.Data.ItemNames[253968] = "Pattern: Shadow Gown"
 ES.Data.ItemNames[253970] = "Pattern: Pearly Gown"
 ES.Data.ItemNames[253972] = "Pattern: Shining Gown"
 ES.Data.ItemNames[253974] = "Pattern: Silk Reagent Bag"
+ES.Data.ItemNames[253976] = "Pattern: Filigreed Pristine Circlet"
+ES.Data.ItemNames[253978] = "Pattern: Filigreed Silky Circlet"
+ES.Data.ItemNames[253980] = "Pattern: Filigreed Flame Circlet"
+ES.Data.ItemNames[253982] = "Pattern: Filigreed Shadow Circlet"
+ES.Data.ItemNames[253984] = "Pattern: Filigreed Pearly Circlet"
+ES.Data.ItemNames[253986] = "Pattern: Filigreed Shining Circlet"
 ES.Data.ItemNames[253988] = "Pattern: Pristine Leggings"
 ES.Data.ItemNames[253990] = "Pattern: Silky Leggings"
 ES.Data.ItemNames[253992] = "Pattern: Flame Leggings"
@@ -1595,6 +1737,12 @@ ES.Data.ItemNames[254030] = "Pattern: Golden Handwraps"
 ES.Data.ItemNames[254032] = "Pattern: Radiant Handwraps"
 ES.Data.ItemNames[254034] = "Pattern: Earthen Silk Shoulders"
 ES.Data.ItemNames[254036] = "Pattern: Mageweave Reagent Bag"
+ES.Data.ItemNames[254038] = "Pattern: Gilded Cord"
+ES.Data.ItemNames[254040] = "Pattern: Frothing Cord"
+ES.Data.ItemNames[254042] = "Pattern: Fiery Cord"
+ES.Data.ItemNames[254044] = "Pattern: Black Cord"
+ES.Data.ItemNames[254046] = "Pattern: Golden Cord"
+ES.Data.ItemNames[254048] = "Pattern: Radiant Cord"
 ES.Data.ItemNames[254050] = "Pattern: Nethergeld Shoulders"
 ES.Data.ItemNames[254052] = "Pattern: Netherfroth Shoulders"
 ES.Data.ItemNames[254054] = "Pattern: Netherflame Shoulders"
@@ -1618,6 +1766,12 @@ ES.Data.ItemNames[254088] = "Pattern: Black Waistcord"
 ES.Data.ItemNames[254090] = "Pattern: Golden Waistcord"
 ES.Data.ItemNames[254092] = "Pattern: Radiant Waistcord"
 ES.Data.ItemNames[254094] = "Pattern: Earthenweave Boots"
+ES.Data.ItemNames[254096] = "Pattern: Gilded Gloves"
+ES.Data.ItemNames[254098] = "Pattern: Frothing Gloves"
+ES.Data.ItemNames[254100] = "Pattern: Fiery Gloves"
+ES.Data.ItemNames[254102] = "Pattern: Black Gloves"
+ES.Data.ItemNames[254104] = "Pattern: Golden Gloves"
+ES.Data.ItemNames[254106] = "Pattern: Radiant Gloves"
 ES.Data.ItemNames[254108] = "Pattern: Gilded Sandals"
 ES.Data.ItemNames[254110] = "Pattern: Frothing Sandals"
 ES.Data.ItemNames[254112] = "Pattern: Fiery Sandals"
@@ -1642,6 +1796,7 @@ ES.Data.ItemNames[254684] = "Pattern: Stormcloth Headband"
 ES.Data.ItemNames[254685] = "Pattern: Stormcloth Shoulders"
 ES.Data.ItemNames[254686] = "Pattern: Stormcloth Boots"
 ES.Data.ItemNames[273099] = "Blueprint: Spinning Wheel"
+ES.Data.ItemNames[273124] = "Blueprint: Loom"
 ES.Data.ItemNames[273972] = "Pattern: Manaflare Pants"
 ES.Data.ItemNames[273973] = "Pattern: Manaflare Gloves"
 ES.Data.ItemNames[273974] = "Pattern: Manaflare Mantle"
