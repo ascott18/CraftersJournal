@@ -3880,6 +3880,7 @@ step("inventario: qué vender de las bolsas, dónde y qué guardar", function()
   local bags = { { LL, 20 }, { UP, 3 }, { JUNK, 2 }, { BOUND, 1, true } }
   local savedCC, savedScans, savedVendor = C_Container, ES.db.scans, ES.VendorSellPrice
   local savedRef, savedSig, savedLock, savedLocked, savedNeed = ES.Market.ReferencePrice, ES.Market.Signals, ES.RouteLock, ES.LockedPlan, ES.Planner.NeedFrom
+  local savedRouteNeed = ES.Planner.RouteNeed
   local savedMerchant, savedSell, savedPost, savedAH = ES.Ledger.MerchantOpen, ES.Ledger.SellToVendor, ES.Ledger.PostOnAH, ES.IsAuctionHouseOpen
   C_Container = {
     GetContainerNumSlots = function(bag) return bag == 0 and #bags or 0 end,
@@ -3897,6 +3898,12 @@ step("inventario: qué vender de las bolsas, dónde y qué guardar", function()
   ES.RouteLock = function(_, k) return k == "Leatherworking" end
   ES.LockedPlan = function() return { from = 1 } end
   ES.Planner.NeedFrom = function() return { [LL] = 5 } end
+  -- (el Inventario guarda lo de la ruta entera: RouteNeed con opts.keep; ya no pasa por
+  -- NeedFrom desde que la ruta para antes de una receta por conseguir, Planner.RecipeStop)
+  ES.Planner.RouteNeed = function(_, _, _, opts)
+    if opts and opts.keep then return { [LL] = { need = 5, expected = 5 } } end
+    return {}
+  end
   local list = ES.Inventory:List()
   local by = {}
   for _, e in ipairs(list) do by[e.itemID] = e end
@@ -4215,6 +4222,7 @@ step("inventario: qué vender de las bolsas, dónde y qué guardar", function()
   ES.db.neverSell, ES.Print = savedNever, savedPrint
   C_Container, ES.db.scans, ES.VendorSellPrice = savedCC, savedScans, savedVendor
   ES.Market.ReferencePrice, ES.Market.Signals, ES.RouteLock, ES.LockedPlan, ES.Planner.NeedFrom = savedRef, savedSig, savedLock, savedLocked, savedNeed
+  ES.Planner.RouteNeed = savedRouteNeed
   ES.Ledger.MerchantOpen, ES.Ledger.SellToVendor, ES.Ledger.PostOnAH, ES.IsAuctionHouseOpen = savedMerchant, savedSell, savedPost, savedAH
   ES.db.noPostConfirm = savedNoConfirm
   ES:SelectPage("home")

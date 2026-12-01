@@ -202,7 +202,7 @@ test("materiales que no usas: la munición no se propone vender", function()
   expect(not left[ARROW], "propone vender las flechas")
 end, { state = "full" })
 
-test("materiales que no usas: quitar uno con la ✕ y recuperarlo con la fila del final", function()
+test("materiales que no usas: quitar uno con la X y recuperarlo con la fila del final", function()
   local POWDER = 10505
   BAGS[POWDER] = 20
   ES.db.earnMinProfit = 1
@@ -217,10 +217,10 @@ test("materiales que no usas: quitar uno con la ✕ y recuperarlo con la fila de
   local row = Find(function(r) return r.item == POWDER end)
   expect(row, "Solid Blasting Powder no sale en la página: la prueba no prueba nada")
   if not row then return end
-  expect(row.onSkip and row.skip:IsShown(), "la fila de Solid Blasting Powder no tiene ✕")
+  expect(row.onSkip and row.skip:IsShown(), "la fila de Solid Blasting Powder no tiene X")
   if not row.onSkip then return end
   row.onSkip()
-  expect(ES.Earn.IsItemHidden(POWDER), "la ✕ no lo quita")
+  expect(ES.Earn.IsItemHidden(POWDER), "la X no lo quita")
   expect(not LeftoverIDs()[POWDER], "sigue en los materiales para vender")
   expect(not Find(function(r) return r.item == POWDER end), "sigue en la página")
   local want = string.format(ES.L["Materiales quitados de Ganar dinero: %d"], 1)
