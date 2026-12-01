@@ -54,6 +54,14 @@ TOOL_ITEMS = {373: 6218, 374: 6339, 375: 11130, 376: 11145, 377: 16207,
 TOOL_FAMILY = {373: "rod", 374: "rod", 375: "rod", 376: "rod", 377: "rod", 162: "hammer", 12: "stone",
                14: "spanner", 15: "adjustor"}
 
+# Estaciones (SpellCastingRequirements.RequiresSpellFocus) que pone un objeto que pide nivel
+# de profesión: la receta no se puede fabricar hasta ese nivel, aunque se aprenda antes.
+# Sewing Machine: Blue Suede Hat (280) y muchas de Peletería de 285-300 la piden, y la
+# máquina pide Peletería 300 para ponerla (Discord: «la guía me manda hacer Blue Suede Hat
+# de 290 a 300 y pide una máquina de coser que solo se pone a 300»). Las de la ciudad
+# (yunque, forja) no van aquí: no piden nivel
+STATION_ITEMS = {2264: 279945}  # Sewing Machine
+
 # Materiales que se recolectan: (clase, subclase) de objeto -> profesión de recolección
 # Bienes comerciales (7): 6 cuero -> Desuello (393), 7 metal y piedra -> Minería (186), 9 hierba -> Herboristería (182)
 GATHER_SUBCLASS = {(7, 6): 393, (7, 7): 186, (7, 9): 182}
@@ -322,9 +330,11 @@ def load_common():
             item_bop.add(iid)
         stack = max(1, int(r["VendorStackCount"] or 1))
         item_info[iid] = (r["Display_lang"], int(r["BuyPrice"] or 0) / stack, int(r["SellPrice"] or 0))
-        # Reputación para usar el objeto (pergaminos): facción y nivel (4 neutral ... 8 exaltado)
+        # Reputación para usar el objeto (pergaminos): facción y nivel. ItemSparse cuenta desde 0
+        # (0 odiado, 4 amistoso ... 7 exaltado) y el juego desde 1 (FACTION_STANDING_LABEL,
+        # GetFactionInfoByID: 5 amistoso ... 8 exaltado): se guarda como el juego
         if r.get("MinFactionID", "0") not in ("", "0"):
-            item_rep[iid] = (int(r["MinFactionID"]), int(r["MinReputation"] or 0))
+            item_rep[iid] = (int(r["MinFactionID"]), int(r["MinReputation"] or 0) + 1)
         if r.get("RequiredSkillRank", "0") not in ("", "0"):
             item_skill[iid] = int(r["RequiredSkillRank"])
     item_skill.update(SCROLL_SKILL_HOTFIXES)
@@ -357,6 +367,11 @@ def load_common():
         if int(r["ID"]) in TOOL_ITEMS:
             tool_masks[int(r["ID"])] = int(r["TotemCategoryMask"])
     tools.update(TOOL_HOTFIXES)
+    stations = {}
+    for r in rows("SpellCastingRequirements_forever"):
+        focus = int(r["RequiresSpellFocus"] or 0)
+        if focus in STATION_ITEMS:
+            stations[int(r["SpellID"])] = focus
 
     # Instructores (CMaNGOS): por receta, el más barato; por línea, los rangos y quién enseña qué
     fees, ranks, trainers = {}, defaultdict(dict), defaultdict(dict)
@@ -409,7 +424,7 @@ def load_common():
                 item_info=item_info, item_rep=item_rep, item_skill=item_skill, item_class=item_class,
                 item_ability=item_ability,
                 item_quality=item_quality, item_bop=item_bop,
-                tools=tools, tools2=tools2, tool_masks=tool_masks, fees=fees, ranks=ranks, trainers=trainers,
+                tools=tools, tools2=tools2, tool_masks=tool_masks, stations=stations, fees=fees, ranks=ranks, trainers=trainers,
                 teachers=teachers, cm_teachers=cm_teachers, untaught=untaught)
 
 
@@ -895,6 +910,8 @@ def main():
             parts.append(f"tool = {tools[sid]}")
         if sid in tools2 and tools2[sid] != tools.get(sid):
             parts.append(f"tool2 = {tools2[sid]}")
+        if sid in c["stations"]:
+            parts.append(f"station = {c['stations'][sid]}")
         if output:
             parts.append(f"out = {{ {output[0]}, {num(output[1])} }}")
             parts.append(f"oq = {c['item_quality'].get(output[0], 1)}")
@@ -926,6 +943,14 @@ def main():
     for cat in sorted(cc for cc in tool_masks if TOOL_ITEMS[cc] in used_tools or any(t == cc for d in (tools, tools2) for t in d.values())):
         out.append(f"ES.Data.Tools[{cat}] = {{ item = {TOOL_ITEMS[cat]}, mask = {tool_masks[cat]}, family = \"{TOOL_FAMILY[cat]}\" }}")
     out.append("")
+    used_stations = sorted({f for s, f in c["stations"].items() if s in recipes})
+    if used_stations:
+        out.append("-- Estaciones: [foco] = { objeto que la pone, nivel que pide ponerla } (ver STATION_ITEMS)")
+        out.append("ES.Data.Stations = ES.Data.Stations or {}")
+        for f in used_stations:
+            item = STATION_ITEMS[f]
+            out.append(f"ES.Data.Stations[{f}] = {{ item = {item}, skill = {c['item_skill'].get(item, 0)} }}")
+        out.append("")
     out.append("ES.Data.VendorPrices = ES.Data.VendorPrices or {}")
     out.append("ES.Data.SellPrices = ES.Data.SellPrices or {}")
     for i in sorted(items):

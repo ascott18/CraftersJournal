@@ -203,7 +203,7 @@ function ES:CraftWindowOn() return not (self.db and self.db.noCraftWindow) end
 
 -- Duración fija de las subastas que anuncia el addon (ES.db.auctionHours: 2, 8 o 24), o
 -- nil si es automática (la de por defecto: el Inventario y la ventana de vender eligen
--- 24 h o 8 h según las alertas; la ruta, 24 h). BulkPost (BulkMoney) va siempre a 2 h.
+-- 24 h o 8 h según las alertas; la ruta, 24 h).
 -- CurseForge: querían anunciar siempre a 2 h en vez de 8
 local AUCTION_HOURS = { [2] = true, [8] = true, [24] = true }
 function ES:AuctionHours()

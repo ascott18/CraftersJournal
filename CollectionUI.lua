@@ -163,12 +163,13 @@ end
 local function GoFor(e, s)
   local WP = ES.Waypoints
   if s.kind == "trainer" then
-    -- El instructor donde la viste; si no, los que la enseñan según los datos (Forever
-    -- deja algunas en otro rango: Green Iron Leggings, los de Experto); si no, el del rango
-    local seen = ES.db.trainerFees and ES.db.trainerFees[e.id] and ES.db.trainerFees[e.id].npc
+    -- El instructor donde la viste, si te la enseña (ver Planner.SeenTrainer); si no, los
+    -- que la enseñan según los datos (Forever deja algunas en otro rango: Green Iron
+    -- Leggings, los de Experto); si no, el del rango
+    ES.Planner.Annotate(ES.Data[e.profKey]) -- (rankTr: los del rango que pide; ver Planner RankGate)
+    local seen = ES.Planner.SeenTrainer(e.recipe)
     if seen then return function() return seen end end
     if e.recipe.tr then
-      ES.Planner.Annotate(ES.Data[e.profKey]) -- (rankTr: los del rango que pide; ver Planner RankGate)
       local who = e.recipe.rankTr or e.recipe.tr
       return function() return WP.Nearest(who) end
     end

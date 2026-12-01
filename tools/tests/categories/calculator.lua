@@ -159,6 +159,35 @@ test("quitar un cálculo", function()
   OpenPage("calc")
 end, { state = "full" })
 
+test("muchos cálculos guardados: la lista se desplaza con la rueda y sigue al elegido", function()
+  -- (Discord: con muchos cálculos, la lista se salía por debajo del panel)
+  for _ = 1, 10 do ES.Calc:Add("Leatherworking", 2152) end
+  OpenPage("calc")
+  RunTimers()
+  local page = ES:GetMainFrame().pages.calc
+  local scroll = page.listScroll
+  expect(scroll, "la lista de guardados no tiene marco desplazable")
+  expect(page.saved[1]:GetParent() == page.listChild, "las filas no van dentro del marco desplazable")
+  -- (la guía, ES.UI.ScrollIndicator, no se comprueba: mide con GetHeight, que en el
+  -- WoW simulado siempre da 100)
+  expect(scroll.overflow, "10 cálculos caben en 100 px")
+  expect_eq(scroll:GetVerticalScroll(), 0, "el nuevo (arriba) a la vista")
+  -- Elegir el último: la lista baja hasta él (y no más allá del final)
+  local list = ES.Calc:List()
+  ES.Calc:Select(list[#list].id)
+  ES:RenderCalculator()
+  local maxScroll = 2 * 6 + 9 * 38 + 36 - 100
+  expect_eq(scroll:GetVerticalScroll(), maxScroll, "con el último elegido")
+  -- La rueda hacia arriba sube
+  scroll:GetScript("OnMouseWheel")(scroll, 1)
+  expect(scroll:GetVerticalScroll() < maxScroll, "la rueda no sube la lista")
+  -- Se borran hasta quedar uno: no se queda desplazada ni con guía
+  while #ES.Calc:List() > 1 do ES.Calc:Remove(ES.Calc:List()[1].id) end
+  ES:RenderCalculator()
+  expect(not scroll.overflow, "un cálculo no cabe")
+  expect_eq(scroll:GetVerticalScroll(), 0, "desplazamiento con uno solo")
+end, { state = "full" })
+
 -- Spec recipe-search: en español la receta 6695 se llama «Mochila negra de seda» y
 -- fabrica la «Talega de seda negra» (5765), que se aprende con el 5775 (Patrón: talega...)
 local function CalcSearch(text)

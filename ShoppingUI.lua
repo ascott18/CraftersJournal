@@ -151,8 +151,6 @@ local function BuildLines(st, ahOpen)
       local it = e.it
       local name, texture = ES.UI.ItemLabel(it.itemID, L["Objeto "] .. it.itemID)
       local where = it.source == "ah" and string.format(L["AH ~%s/u"], ES.Money(it.unit or 0)) or string.format(L["vendedor %s/u"], ES.Money(it.unit or 0))
-      -- (BulkMoney: hasta dónde compensa pagarlo)
-      if it.source == "ah" and it.max then where = where .. ES.SEP .. string.format(L["compensa hasta %s/u"], ES.Money(it.max)) end
       local line = { icon = texture or 134400, item = it.itemID, current = it.itemID == selected and e.left > 0,
         source = it.source == "vendor" and "vendor" or "ah" }
       -- (la lista de una ruta empezada se calcula sola: no se quitan materiales a mano)

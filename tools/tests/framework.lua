@@ -158,7 +158,7 @@ end
 
 -- Ayudas para la interfaz ----------------------------------------------------
 -- Las pestañas de la ventana, y la página que abre cada una
-TAB_PAGES = { home = "home", shopping = "shopping", money = "money", bulk = "bulk", inventory = "inventory",
+TAB_PAGES = { home = "home", shopping = "shopping", money = "money", inventory = "inventory",
   invest = "invest", favor = "favor", calc = "calc", patterns = "patterns" }
 
 function OpenMain()
@@ -186,6 +186,20 @@ function StartRoute(profKey, from, to)
   RunTimers()
   expect(ES:RouteLock(profKey), "%s: la ruta no se fijó", profKey)
   return page, ES:LockedPlan(profKey)
+end
+
+-- Da por aprendidas las recetas de la ruta empezada de `profKey` que habría que ir a
+-- buscar a un vendedor, una misión... (Planner.RecipePending): la compra no pide sus
+-- materiales hasta tenerlas. Para las pruebas que no van de eso. Con la ruta ya fijada,
+-- aprenderlas no la cambia. Devuelve la ruta fijada
+function LearnRouteRecipes(profKey)
+  local plan = ES:LockedPlan(profKey)
+  for _, st in ipairs(plan and plan.steps or {}) do
+    if st.id and ES.Planner.RecipePending(plan, st) then KNOWN_SPELLS[st.id] = true end
+  end
+  if ES.CheckLearned then ES.CheckLearned() end
+  if ES.Earn then ES.Earn:Clear() end
+  return ES:LockedPlan(profKey)
 end
 
 -- Ruta de una profesión sin la interfaz (lo que calcula la página)

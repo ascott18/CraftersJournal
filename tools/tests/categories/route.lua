@@ -191,7 +191,8 @@ end, { state = "scan" })
 local function PrepRoute(byPhase)
   ES.db.prof.Tailoring = ES.db.prof.Tailoring or {}
   ES.db.prof.Tailoring.byPhase = byPhase
-  local page, plan = StartRoute("Tailoring", 120, 150)
+  local page = StartRoute("Tailoring", 120, 150)
+  local plan = LearnRouteRecipes("Tailoring") -- (sin esperar a una receta de vendedor)
   ES:SelectProfessionView(page, "route")
   RunTimers()
   local c = expect(plan.crafted[1], "la ruta de Sastrería 120-150 no fabrica intermedios: la prueba no prueba nada")
@@ -420,6 +421,62 @@ test("con una especialización, solo se aprenden sus recetas", function()
   expect(ES.Planner.LearnSkill(rapier, opts) == nil, "con Weaponsmith pero sin Master Swordsmith se puede aprender Blazing Rapier")
   KNOWN_SPELLS[17039] = true -- Master Swordsmith
   expect(ES.Planner.LearnSkill(rapier, opts), "con Master Swordsmith no se puede aprender Blazing Rapier")
+end)
+
+-- Discord (0.73.0): «de 290 a 300 la guía manda hacer Blue Suede Hat, que pide una Sewing
+-- Machine, y la máquina solo se pone con Peletería 300». Las recetas que piden una estación
+-- que se pone con nivel (recipe.station) no se usan antes de ese nivel, aunque se sepan
+test("Blue Suede Hat (pide Sewing Machine, de Peletería 300) no sale en la ruta de 290 a 300", function()
+  local LW = ES.Data.Leatherworking
+  ES.Planner.Annotate(LW)
+  local HAT = 1255017
+  local hat = LW.recipes[HAT]
+  expect(hat and hat.station == 2264, "Blue Suede Hat sin station = 2264 en los datos")
+  expect(ES.Data.Stations and ES.Data.Stations[2264] and ES.Data.Stations[2264].skill == 300,
+    "falta ES.Data.Stations[2264] (Sewing Machine, Peletería 300)")
+  -- Solo el sombrero (y las intermedias): si se pudiera usar, la ruta lo usaría
+  local function Route()
+    local opts = ES:PlanOptions("Leatherworking", 290, 300)
+    opts.includeScrolls = true
+    opts.excluded = {}
+    for id, r in pairs(LW.recipes) do
+      if id ~= HAT and not r.intermediate then opts.excluded[id] = true end
+    end
+    local plan = ES.Planner:Plan(LW, opts)
+    for _, st in ipairs(plan and plan.steps or {}) do
+      if st.id == HAT then return true, plan end
+    end
+    return false, plan
+  end
+  -- (sin la estación, la ruta sí lo usa: la prueba mira lo que debe)
+  -- (ya sabida, como quien lo contó: así no depende del precio del pergamino)
+  local opts = ES:PlanOptions("Leatherworking", 290, 300)
+  KNOWN_SPELLS[HAT] = true
+  hat.station = nil
+  local used = Route()
+  hat.station = 2264
+  expect(used, "sin la estación, la ruta de 290 a 300 no usa Blue Suede Hat: la prueba no prueba nada")
+  expect(ES.Planner.LearnSkill(hat, opts) == 300, "sabiéndola, Blue Suede Hat se puede usar a %s (la máquina pide 300)",
+    tostring(ES.Planner.LearnSkill(hat, opts)))
+  used = Route()
+  KNOWN_SPELLS[HAT] = nil
+  expect(not used, "la ruta de 290 a 300 manda hacer Blue Suede Hat, que pide la Sewing Machine (Peletería 300)")
+end)
+
+-- Ninguna ruta 1-300 usa una receta antes del nivel de su estación
+test("las rutas 1-300 no usan recetas con estación antes de su nivel", function()
+  local bad = {}
+  for _, prof in ipairs(ProfessionKeys()) do
+    local plan = PlanRoute(prof, 1, 300)
+    for i, s in ipairs(plan.steps) do
+      local r = ES.Data[prof].recipes[s.id]
+      local need = r and ES.Planner.StationSkill(r)
+      if need and s.from < need then
+        bad[#bad + 1] = string.format("%s paso %d %d-%d: %s (estación a %d)", prof, i, s.from, s.to, r.name, need)
+      end
+    end
+  end
+  expect(#bad == 0, "%d pasos con estación antes de su nivel:\n    %s", #bad, table.concat(bad, "\n    "))
 end)
 
 -- Spec recipe-trainers. Discord: la fila «Entrenar Soft-soled Linen Boots» llevaba a
@@ -1480,7 +1537,8 @@ local MARGIN_PREFIX = Plain(ES.L["De media hacen falta %d y se piden %d (%d de m
 local function MarginTooltips(byPhase)
   ES.db.prof.Tailoring = ES.db.prof.Tailoring or {}
   ES.db.prof.Tailoring.byPhase = byPhase
-  local page, plan = StartRoute("Tailoring", 120, 150)
+  local page = StartRoute("Tailoring", 120, 150)
+  local plan = LearnRouteRecipes("Tailoring") -- (sin esperar a una receta de vendedor)
   local need = ES.Planner.RouteNeed("Tailoring", plan, 120)
   local found, rows = {}, 0
   local function Scan(lines)
@@ -2097,6 +2155,154 @@ test("con el pergamino en las bolsas, la receta sigue diciendo de dónde se comp
   src = ES.Waypoints.RecipeSource(r, prices)
   expect_eq(src.best and src.best.kind, "owned", "mejor fuente con el pergamino en las bolsas")
   expect_eq(src.buy and src.buy.kind, "ah", "de dónde se compra con el pergamino en las bolsas")
+end, { state = "scan" })
+
+-- GitHub #14 y Discord (SeptilSyren, con la 0.73.1): «Get Pattern: Raptor Hide Harness»
+-- mandaba a Androd Fadran (Alianza), que no la vende. En Forever solo la vende Tunkk
+-- (Horda). Con el código y los datos de ahora, la fila, su tooltip y su clic, en los dos bandos
+test("Raptor Hide Harness: la fila de conseguirla no lleva a Androd Fadran", function()
+  ES:SetLanguage("en")
+  local HARNESS, TUNKK, ANDROD = 4096, 2819, 2816
+  local r = ES.Data.Leatherworking.recipes[HARNESS]
+  -- (en la AH, como en la captura: 19 a la venta; si no, la Alianza no tendría fila)
+  ES.db.scans[ES:RealmKey()].items[r.scroll] = { listings = 19, quantity = 19, minUnit = 42299, avgUnit = 42299,
+    median = 42299, ladder = { 42299 } }
+  for _, side in ipairs({ "Alliance", "Horde" }) do
+    FACTION = side
+    local plan = PlanRoute("Leatherworking", 140, 170)
+    local src = expect(ES.Planner.RecipeSource(plan.ctx, r), "%s: sin fuentes", side)
+    local line = expect(ES.SourcedLearnLine(r, { id = HARNESS, recipe = r, from = 140, to = 170 }, "Leatherworking", plan),
+      "%s: sin fila de conseguirla", side)
+    local tip = table.concat(TooltipLines(line.tooltip, CreateFrame("Frame")), "\n")
+    local npc = line.go and line.go()
+    note("%s: vendedores {%s} · mejor %s · clic %s", side, table.concat(src.vendors, ", "), tostring(src.best and src.best.kind),
+      tostring(npc))
+    expect(not tip:find("Androd", 1, true), "%s: el tooltip nombra a Androd Fadran:\n    %s", side, tip:gsub("\n", "\n    "))
+    expect(npc ~= ANDROD, "%s: el clic lleva a Androd Fadran", side)
+    if side == "Alliance" then
+      expect(#src.vendors == 0, "Alianza: vendedores {%s}", table.concat(src.vendors, ", "))
+      expect_eq(src.best and src.best.kind, "ah", "Alianza: mejor fuente")
+    else
+      expect_eq(table.concat(src.vendors, ", "), tostring(TUNKK), "Horda: vendedores")
+      expect_eq(npc, TUNKK, "Horda: el clic lleva a")
+    end
+  end
+end, { state = "scan" })
+
+-- Jugador, 2026-12-01: «a 121 me manda a aprender Azure Silk Hood a Georgio Bolero en
+-- Ventormenta, y no la enseña hasta 125». La había visto en Georgio, y la fila Entrenar
+-- llevaba «al instructor donde la viste»; Georgio es de Experto y no enseña nada sin ese
+-- rango (se entrena a 125). Los de rango alto listan también las de nivel bajo (Timothy
+-- Worthington, de Artesano, lista de 1 a 210): verla en uno no dice que el de su rango
+-- no la tenga. La fila lleva al de su rango (Oficial), y se aprende a 120
+local HOOD, VEST, GEORGIO, TIMOTHY, SELLANDUS = 8760, 2399, 1346, 11052, 5567
+
+-- Solo Green Woolen Vest (da puntos hasta 120), la capucha y lo intermedio: la ruta
+-- 115-140 hace chalecos hasta 120 y luego capuchas
+local function HoodOnly()
+  ES.db.prof = ES.db.prof or {}
+  ES.db.prof.Tailoring = ES.db.prof.Tailoring or {}
+  local excluded = {}
+  for id, r in pairs(ES.Data.Tailoring.recipes) do
+    if id ~= HOOD and id ~= VEST and not r.intermediate then excluded[id] = true end
+  end
+  ES.db.prof.Tailoring.excluded = excluded
+end
+
+local function HoodAt(plan)
+  for _, st in ipairs(plan.steps) do
+    if st.id == HOOD then return st.from end
+  end
+end
+
+test("Azure Silk Hood vista en Georgio Bolero (Experto): la fila Entrenar lleva al de Oficial", function()
+  local T = ES.Data.Tailoring
+  ES.Planner.Annotate(T)
+  local hood = T.recipes[HOOD]
+  expect(hood and hood.train == 120 and not hood.tr, "Azure Silk Hood ya no es de 120 sin `tr`: revisar la prueba")
+  ES.db.trainerFees = ES.db.trainerFees or {}
+  ES.db.trainerMissing = {}
+  local function Learn(to, cap) return ES.Planner.LearnSkill(hood, ES:PlanOptions("Tailoring", 121, to or 200, cap)) end
+  -- Vista en Georgio o en Timothy (Artesano): se sigue aprendiendo a 120, del de Oficial
+  for _, npc in ipairs({ GEORGIO, TIMOTHY }) do
+    ES.db.trainerFees[HOOD] = { cost = 600, skill = 120, prof = "Tailoring", time = NOW, npc = npc }
+    expect_eq(Learn(), 120, "vista en " .. npc)
+    expect_eq(ES.Planner.SeenTrainer(hood), nil, "instructor donde la viste (" .. npc .. ")")
+  end
+  ES.db.trainerFees[HOOD].npc = SELLANDUS
+  expect_eq(ES.Planner.SeenTrainer(hood), SELLANDUS, "vista en Sellandus (Oficial): se va a él")
+  -- La fila de la ruta, al lado de Georgio en Ventormenta: a Sellandus, no a Georgio
+  ES.db.trainerFees[HOOD].npc = GEORGIO
+  HoodOnly()
+  local page, plan = StartRoute("Tailoring", 115, 140)
+  local at = HoodAt(plan)
+  expect(at and at < 125, "la ruta 115-140 no usa Azure Silk Hood antes de 125 (a %s): la prueba no prueba nada", tostring(at))
+  CreateVector2D = function(a, b) return { x = a, y = b } end
+  C_Map = C_Map or {}
+  C_Map.GetWorldPosFromMapPos = function(m, v)
+    local wx, wy = m * 10 + v.x, v.y
+    return 1, { GetXY = function() return wx, wy end }
+  end
+  UnitPosition = function() return 1453 * 10 + 0.5308, 0.8135, 0, 1 end -- (donde Georgio)
+  ES:SelectProfessionView(page, "route")
+  RunTimers()
+  local row
+  for _, l in ipairs(page.lines or {}) do
+    if l.trainerLearn and l.learnID == HOOD then row = l end
+  end
+  row = expect(row, "no hay fila «Entrenar Azure Silk Hood»")
+  local to = expect(row.go and row.go(), "la fila «Entrenar» no lleva a ningún instructor")
+  expect(to ~= GEORGIO, "la fila «Entrenar» lleva a Georgio Bolero, que no la enseña sin Experto")
+  expect_eq(to, SELLANDUS, "instructor de la fila «Entrenar»")
+end, { state = "scan" })
+
+-- Si el de Oficial, con su lista entera, no la tiene (Forever la habría subido a
+-- Experto), la fila lleva al de Experto y hace falta ese rango: a 125. La ruta empezada
+-- que la aprendía antes se suelta y se calcula otra (antes: «El plan se queda en 120»)
+test("Azure Silk Hood que el de Oficial no tiene: a 125, y la ruta empezada se suelta", function()
+  local T = ES.Data.Tailoring
+  ES.Planner.Annotate(T)
+  local hood = T.recipes[HOOD]
+  ES.db.trainerFees = ES.db.trainerFees or {}
+  ES.db.trainerFees[HOOD] = nil
+  ES.db.trainerMissing = {}
+  HoodOnly()
+  local _, plan = StartRoute("Tailoring", 115, 140)
+  local at = HoodAt(plan)
+  expect(plan.steps[1].id ~= HOOD and at and at < 125,
+    "la ruta 115-140 no hace otra cosa y luego Azure Silk Hood antes de 125 (a %s): la prueba no prueba nada", tostring(at))
+  -- Sellandus (Oficial) con su lista entera de 60 a 125, sin la capucha
+  local services = {}
+  for id, r in pairs(T.recipes) do
+    if id ~= HOOD and r.fee and not r.scroll and r.train and r.train >= 60 and r.train <= 125 then
+      services[#services + 1] = { name = r.nameEN or r.name, skill = r.train }
+    end
+  end
+  table.sort(services, function(a, b) return a.name < b.name end)
+  GetNumTrainerServices = function() return #services end
+  GetTrainerServiceInfo = function(i) return services[i].name, "", "available" end
+  GetTrainerServiceCost = function() return 100 end
+  GetTrainerServiceSkillReq = function(i) return "Tailoring", services[i].skill, true end
+  GetTrainerServiceSkillLine = function() return ES:ProfLabel("Tailoring") end
+  GetTrainerServiceItemLink = function() return nil end
+  GetTrainerServiceTypeFilter = function() return true end
+  SetTrainerServiceTypeFilter = function() end
+  local guid = UnitGUID
+  UnitGUID = function(u) if u == "npc" then return "Creature-0-0-0-0-" .. SELLANDUS .. "-0000000000" end return guid(u) end
+  FireEvent("TRAINER_SHOW")
+  RunTimers()
+  FireEvent("TRAINER_CLOSED")
+  RunTimers()
+  UnitGUID = guid
+  expect_eq(ES.db.trainerMissing[HOOD], "rank", "Sellandus no la tiene")
+  local function Learn(to, cap) return ES.Planner.LearnSkill(hood, ES:PlanOptions("Tailoring", 115, to or 200, cap)) end
+  expect_eq(Learn(), 125, "sin Experto")
+  expect_eq(Learn(150), nil, "con la ruta hasta 150 (no se entrena Experto)")
+  expect_eq(Learn(200, 225), 120, "con Experto ya entrenado")
+  -- Vista luego en Georgio: ahí sí se va (es del rango que pide)
+  ES.db.trainerFees[HOOD] = { cost = 600, skill = 120, prof = "Tailoring", time = NOW, npc = GEORGIO }
+  expect_eq(ES.Planner.SeenTrainer(hood), GEORGIO, "instructor donde la viste, con Experto pedido")
+  expect(not ES:RouteLock("Tailoring"), "la ruta empezada sigue fijada con Azure Silk Hood antes de 125")
 end, { state = "scan" })
 
 -- Recetas de misión con precio ---------------------------------------------------------

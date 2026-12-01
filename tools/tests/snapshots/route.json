@@ -1,22 +1,22 @@
 {
- "millones de instrucciones 1-300 Alchemy": 156,
- "millones de instrucciones 1-300 Blacksmithing": 513.1,
- "millones de instrucciones 1-300 Blacksmithing de un minero": 599,
- "millones de instrucciones 1-300 Cooking": 77.2,
- "millones de instrucciones 1-300 Enchanting": 144.4,
- "millones de instrucciones 1-300 Engineering": 733.7,
- "millones de instrucciones 1-300 FirstAid": 25.3,
- "millones de instrucciones 1-300 Leatherworking": 537.7,
- "millones de instrucciones 1-300 Tailoring": 701.7,
- "pasadas 1-300 Alchemy": 352,
- "pasadas 1-300 Blacksmithing": 1162,
- "pasadas 1-300 Blacksmithing de un minero": 1108,
+ "millones de instrucciones 1-300 Alchemy": 154.1,
+ "millones de instrucciones 1-300 Blacksmithing": 505.9,
+ "millones de instrucciones 1-300 Blacksmithing de un minero": 590.9,
+ "millones de instrucciones 1-300 Cooking": 76.7,
+ "millones de instrucciones 1-300 Enchanting": 143,
+ "millones de instrucciones 1-300 Engineering": 728.9,
+ "millones de instrucciones 1-300 FirstAid": 25.2,
+ "millones de instrucciones 1-300 Leatherworking": 527,
+ "millones de instrucciones 1-300 Tailoring": 711.5,
+ "pasadas 1-300 Alchemy": 351,
+ "pasadas 1-300 Blacksmithing": 1160,
+ "pasadas 1-300 Blacksmithing de un minero": 1106,
  "pasadas 1-300 Cooking": 154,
  "pasadas 1-300 Enchanting": 315,
  "pasadas 1-300 Engineering": 1803,
  "pasadas 1-300 FirstAid": 93,
  "pasadas 1-300 Leatherworking": 1102,
- "pasadas 1-300 Tailoring": 1420,
+ "pasadas 1-300 Tailoring": 1476,
  "ruta 1-300 Alchemy": {
   "fees": 90200,
   "net": 154571,
@@ -169,10 +169,10 @@
   "steps": 17
  },
  "ruta 1-300 Tailoring": {
-  "fees": 300350,
-  "net": 8045785,
+  "fees": 205350,
+  "net": 8832207,
   "reached": 300,
-  "reagents": 8914886,
+  "reagents": 9666812,
   "recipes": [
    "1-50 Bolt of Linen Cloth ×120",
    "50-85 Blue Linen Robe ×40",
@@ -186,14 +186,11 @@
    "205-214 Bolt of Runecloth ×12",
    "214-219 Black Mageweave Shoulders ×8",
    "219-237 Runecloth Belt ×21",
-   "237-238 Mooncloth ×1",
-   "238-252 Runecloth Gloves ×15",
-   "252-279 Runecloth Cuffs ×32",
-   "279-285 Mooncloth Reagent Bag ×10",
-   "285-295 Venomspew Gloves ×17",
-   "295-300 Mooncloth Reagent Bag ×69"
+   "237-252 Runecloth Gloves ×16",
+   "252-280 Runecloth Cuffs ×34",
+   "280-300 Mooncloth Reagent Bag ×108"
   ],
-  "resale": 1169451,
-  "steps": 18
+  "resale": 1039955,
+  "steps": 15
  }
 }

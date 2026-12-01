@@ -14,6 +14,8 @@ local FOOTER_H = 10 + 22 + 6 -- alto de esa fila (margen, botón, hueco): las no
 local ROW_H = 30      -- filas de material: casillas de 20 px con aire arriba y abajo
 local LINE_H = 26     -- líneas de resumen (materiales, venta, comisión, depósito)
 local ROWS_TOP = 78   -- donde empiezan las filas de materiales (bajo la cabecera de columnas)
+local SAVED_H, SAVED_STEP = 36, 38 -- filas de la lista de guardados (alto y paso)
+local SAVED_PAD = 6   -- aire arriba y abajo de esa lista
 local MAX_RESULTS = 8
 
 local function Money(c) return ES.Money(c) end
@@ -225,10 +227,12 @@ end
 local function SavedRow(page, i)
   local row = page.saved[i]
   if row then return row end
-  row = CreateFrame("Button", nil, page.listPanel)
-  row:SetHeight(36)
-  row:SetPoint("TOPLEFT", 6, -6 - (i - 1) * 38)
-  row:SetPoint("TOPRIGHT", -6, -6 - (i - 1) * 38)
+  -- (dentro de page.listChild, desplazable con la rueda: con muchos cálculos se salían
+  -- por debajo del panel)
+  row = CreateFrame("Button", nil, page.listChild)
+  row:SetHeight(SAVED_H)
+  row:SetPoint("TOPLEFT", 6, -SAVED_PAD - (i - 1) * SAVED_STEP)
+  row:SetPoint("TOPRIGHT", -10, -SAVED_PAD - (i - 1) * SAVED_STEP)
   row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
   row.sel = row:CreateTexture(nil, "BACKGROUND")
   row.sel:SetAllPoints()
@@ -639,6 +643,16 @@ function ES:CreateCalculatorPage(page)
   page.listPanel:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -8)
   page.listPanel:SetPoint("BOTTOMLEFT", UI.PAD, UI.PAD)
   page.listPanel:SetWidth(LIST_W)
+  -- Los cálculos guardados, con la rueda y la guía a la derecha: con muchos se salían
+  -- por debajo del panel (petición de Discord). Si caben, se ve igual que antes
+  page.listScroll = UI.WheelScroll(page.listPanel, SAVED_STEP * 2)
+  page.listScroll:SetPoint("TOPLEFT", 0, -3)
+  page.listScroll:SetPoint("BOTTOMRIGHT", -3, 3)
+  page.listChild = CreateFrame("Frame", nil, page.listScroll)
+  page.listChild:SetSize(LIST_W - 3, 1)
+  page.listScroll:SetScrollChild(page.listChild)
+  page.listGuide = UI.ScrollIndicator(page.listScroll, page.listChild, 5)
+  page.listPanel:SetScript("OnSizeChanged", function() if page:IsVisible() then ES:RenderCalculator() end end)
   page.saved = {}
   page.listEmpty = UI.Label(page.listPanel, L["Aún no tienes cálculos. Busca una receta arriba a la derecha para añadir el primero."], "GameFontDisable")
   page.listEmpty:SetPoint("TOPLEFT", 12, -14)
@@ -698,6 +712,28 @@ function ES:RenderCalculator()
   end
   for i = #list + 1, #page.saved do page.saved[i]:Hide() end
   page.listEmpty:SetShown(#list == 0)
+
+  -- Alto de la lista y desplazamiento: al cambiar de elegido (uno nuevo sale arriba), se
+  -- lleva a la vista; con menos filas que antes, no se queda más allá del final
+  local listH = #list > 0 and (2 * SAVED_PAD + (#list - 1) * SAVED_STEP + SAVED_H) or 1
+  local viewH = tonumber(page.listScroll:GetHeight()) or 0
+  page.listChild:SetWidth(math.max(1, (tonumber(page.listScroll:GetWidth()) or 0)))
+  page.listChild:SetHeight(listH)
+  if page.listScroll.UpdateScrollChildRect then page.listScroll:UpdateScrollChildRect() end
+  local listMax = math.max(0, listH - viewH)
+  local cur = tonumber(page.listScroll:GetVerticalScroll()) or 0
+  if selected and page.listSelID ~= selected.id and viewH > 0 then
+    local _, idx = Calc:Find(selected.id)
+    if idx then
+      local top = SAVED_PAD + (idx - 1) * SAVED_STEP
+      if top < cur then cur = top - SAVED_PAD
+      elseif top + SAVED_H > cur + viewH then cur = top + SAVED_H + SAVED_PAD - viewH end
+    end
+  end
+  page.listSelID = selected and selected.id
+  page.listScroll:SetVerticalScroll(math.max(0, math.min(listMax, cur)))
+  page.listScroll.overflow = listH > viewH + 1 -- (pruebas)
+  page.listGuide:Update()
 
   -- Hoja
   local res = selected and Calc:Compute(selected)

@@ -49,6 +49,33 @@ test("recetas: los cuatro niveles de color en orden", function()
   snapshot("recetas con los colores desordenados", bad)
 end, { boot = false })
 
+-- rep = { facción, nivel } con los niveles del juego (FACTION_STANDING_LABEL: 5 amistoso,
+-- 6 honorable, 7 venerado, 8 exaltado). ItemSparse los cuenta desde 0 (4 amistoso...):
+-- sin sumarle 1, Mantle of the Timbermaw salía honorable y pide venerado
+test("recetas: la reputación que piden, con los niveles del juego", function()
+  local bad = {}
+  Each(function(prof, id, r)
+    if r.rep and not (type(r.rep[1]) == "number" and type(r.rep[2]) == "number" and r.rep[2] >= 5 and r.rep[2] <= 8) then
+      bad[#bad + 1] = string.format("%s %d %s: rep = {%s, %s}", prof, id, tostring(r.name), tostring(r.rep[1]), tostring(r.rep[2]))
+    end
+  end)
+  Report(bad, "recetas con un nivel de reputación por debajo de amistoso o fuera de rango")
+  -- Timbermaw Hold (576), según Wowhead
+  local cases = {
+    { "Tailoring", 23663, "Mantle of the Timbermaw", 7 },  -- venerado
+    { "Tailoring", 23662, "Wisdom of the Timbermaw", 6 },  -- honorable
+    { "Alchemy", 17561, "Transmute: Earth to Water", 5 },  -- amistoso
+    { "Enchanting", 23800, "Enchant Weapon - Agility", 6 },
+    { "Leatherworking", 23704, "Timbermaw Brawlers", 7 },
+  }
+  for _, c in ipairs(cases) do
+    local r = expect(ES.Data[c[1]].recipes[c[2]], "%s no está en %s", c[3], c[1])
+    expect_eq(r.name, c[3], "receta %d", c[2])
+    expect(r.rep and r.rep[1] == 576, "%s sin reputación con Timbermaw Hold", c[3])
+    expect_eq(r.rep[2], c[4], c[3] .. ": nivel de reputación")
+  end
+end, { boot = false })
+
 test("recetas: materiales y resultado con cantidades positivas", function()
   local bad = {}
   Each(function(prof, id, r)

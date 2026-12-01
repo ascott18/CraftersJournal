@@ -467,7 +467,10 @@ end
 -- Tramo en el que estás: { from, to, steps = { pasos } } o nil (ruta acabada). Es el
 -- paso de tu nivel; los siguientes se juntan si no piden ningún material nuevo
 -- (Copper Bracers y luego Copper Chain Pants: una sola visita a la AH). Se acaba en un
--- rango que no es ir al instructor (Planner.RankStop)
+-- rango que no es ir al instructor (Planner.RankStop) y antes de un paso cuya receta
+-- hay que ir a buscar (Planner.RecipePending): sus materiales no se compran hasta
+-- tenerla. Si es la del paso en el que estás, phase.waitRecipe = ese paso y el tramo no
+-- pide nada (PhaseNeed) hasta que la consigas
 function Planner.Phase(plan, level)
   local steps = plan and plan.steps or {}
   local first
@@ -476,6 +479,7 @@ function Planner.Phase(plan, level)
   end
   if not first then return nil end
   local phase = { from = math.max(level, steps[first].from), to = steps[first].to, steps = { steps[first] } }
+  if Planner.RecipePending(plan, steps[first]) then phase.waitRecipe = steps[first] end
   local items = {}
   for s = steps[first].from, steps[first].to - 1 do
     for itemID in pairs(PointItems(plan, s)) do items[itemID] = true end
@@ -485,7 +489,7 @@ function Planner.Phase(plan, level)
     for s = st.from, st.to - 1 do
       for itemID in pairs(PointItems(plan, s)) do if not items[itemID] then new = true end end
     end
-    if new or st.from ~= phase.to then break end
+    if new or st.from ~= phase.to or Planner.RecipePending(plan, st) then break end
     phase.to = st.to
     phase.steps[#phase.steps + 1] = st
   end
@@ -533,6 +537,7 @@ end
 function Planner.PhaseNeed(plan, level, z, upTo)
   local phase = Planner.Phase(plan, level)
   if not phase then return {}, nil end
+  if phase.waitRecipe then return {}, phase end -- (primero la receta: ver Phase)
   z = z or Planner.PHASE_Z
   -- Hasta dónde: el tramo, o en verde la tanda (unas BATCH_CRAFTS fabricaciones)
   local batch -- fabricaciones de la tanda en verde
@@ -579,6 +584,7 @@ end
 function Planner.PhaseCraftedNeed(plan, itemID, level)
   local _, phase = Planner.PhaseNeed(plan, level)
   if not phase then return nil end
+  if phase.waitRecipe then return 0, phase end
   return Planner.CraftedNeedIn(plan, itemID, phase.from, phase.batchTo or phase.to, Planner.PHASE_Z,
     function(s) return GreenPoint(plan, s) end), phase
 end
@@ -776,8 +782,9 @@ function Planner.RouteNeed(profKey, plan, level, opts)
       if Have(itemID) < target then all = false end
       if target > 0 then out[itemID] = { need = target, expected = n.expected } end
     end
-    -- La herramienta que piden los pasos del tramo y no llevas (ver AddMissingTools)
-    if Planner.AddMissingTools(profKey, plan, level, phase.batchTo or phase.to, out) then all = false end
+    -- La herramienta que piden los pasos del tramo y no llevas (ver AddMissingTools;
+    -- esperando la receta del paso, tampoco: ver Phase)
+    if not phase.waitRecipe and Planner.AddMissingTools(profKey, plan, level, phase.batchTo or phase.to, out) then all = false end
     -- Y los pergaminos del tramo que se compran en la AH (fuera de `all` y de `hold`)
     Planner.AddRouteScrolls(plan, level, phase.batchTo or phase.to, out)
     -- Lo tienes todo: se apunta hasta dónde llega (y desde ahí, a fabricar)
@@ -789,17 +796,25 @@ function Planner.RouteNeed(profKey, plan, level, opts)
   -- La ruta entera, como una tanda grande (Discord: con "ruta entera", al fabricar una
   -- te mandaba a comprar 1 Bolt of Linen Cloth): con la ruta empezada, tenerlo todo se
   -- apunta (Planner.Stocked, hasta el final) y, mientras puedas fabricar el paso, no se
-  -- pide nada más; sin poder, lo que falta de la ruta desde tu nivel
+  -- pide nada más; sin poder, lo que falta de la ruta desde tu nivel.
+  -- Hasta el primer paso cuya receta hay que ir a buscar (Planner.RecipeStop; no en
+  -- opts.keep: el Inventario guarda lo de toda la ruta): sus materiales, al tenerla.
+  -- Lo apuntado entonces llega hasta ahí: al conseguirla, se pide lo que sigue
+  local last = plan.reached or plan.to or level + 1
+  local stop = not (opts and opts.keep) and Planner.RecipeStop(plan, level, last)
+  local upTo = stop and math.max(level, stop.from) or last
   local route = not (opts and opts.keep) and ES:RouteLock(profKey)
   local hold = route and Planner.PhaseHold(profKey, plan, level)
+  local mark = hold and Planner.Stocked(profKey, plan, level)
+  if mark and mark.to < upTo then hold = false end
   local function Raw(itemID) return ES.HaveForShopping and ES:HaveForShopping(itemID) or ES:ItemCount(itemID) or 0 end
   local Have = route and ES.RouteHave and ES.RouteHave(plan, level) or Raw
   local all, any = true, false
   -- (con lo hecho en pasos pasados que no llevas, a fabricar otra vez: ShortMade)
   local whole = {}
-  local made = route and not hold and MadeNeed(plan, level, plan.reached or plan.to or level) or {}
-  for itemID, q in pairs(Planner.NeedFrom(plan, level)) do
-    whole[itemID] = { target = q, expected = q, made = made[itemID] }
+  local made = route and not hold and MadeNeed(plan, level, upTo) or {}
+  for itemID, n in pairs(upTo > level and Need(plan, level, upTo, 0) or {}) do
+    whole[itemID] = { target = n.target, expected = n.target, made = made[itemID] }
   end
   if route and not hold then ShortMade(plan, whole, Raw) end
   for itemID, w in pairs(whole) do
@@ -812,13 +827,14 @@ function Planner.RouteNeed(profKey, plan, level, opts)
       out[itemID] = { need = n, expected = q }
     end
   end
-  if Planner.AddMissingTools(profKey, plan, level, plan.reached or plan.to or level + 1, out) then any, all = true, false end
+  if Planner.AddMissingTools(profKey, plan, level, upTo, out) then any, all = true, false end
   -- Y los pergaminos de lo que queda de ruta que se compran en la AH (fuera de `all` y de `hold`)
-  Planner.AddRouteScrolls(plan, level, plan.reached or plan.to or level + 1, out)
+  Planner.AddRouteScrolls(plan, level, upTo, out)
   if route and any and all and not hold then
-    Planner.SetStocked(profKey, plan, level, plan.reached or plan.to or level + 1)
+    Planner.SetStocked(profKey, plan, level, upTo)
   end
-  return out, nil
+  -- (y hasta dónde compra, si una receta por conseguir lo para: el título de la lista)
+  return out, nil, stop and upTo or nil
 end
 
 -- Cuántos de un intermedio (Bolt of Runecloth) gasta la ruta desde `level` hasta el
@@ -1121,27 +1137,63 @@ end
 -- Entrada: { need = 1, expected = 1, source = "ah", unit, recipe }. No cuentan para "lo
 -- tienes todo" (SetStocked) ni los recorta "hold": si no, tras comprar los materiales
 -- dejaría de pedir el que no había, y uno en el correo impediría dar la compra por hecha
+-- ¿Sabe el personaje la receta del paso `st`?
+local function StepKnown(st)
+  return Known(st.recipe) or (st.id and ES.IsRecipeKnown and ES:IsRecipeKnown(st.id)) or false
+end
+
+-- Lo que cuesta en la AH el pergamino del paso `st` si la ruta lo compra allí (va en la
+-- Lista de compra con los materiales: AddRouteScrolls), o nil
+local function AHScrollUnit(ctx, st)
+  local r = st.recipe
+  if not (ctx and r and r.scroll) then return nil end
+  -- (las de instructor, básicas, de fichas o intermedias no se compran: ver LearnCost)
+  if Fee(r) or r.trainer or r.basic or r.favor or StepKnown(st) then return nil end
+  if Sourced(r, ctx.opts or {}) then
+    local src = Planner.RecipeSource(ctx, r)
+    local buy = src and src.buy
+    return buy and buy.kind == "ah" and buy.cost or nil
+  end
+  if r.intermediate then return nil end
+  local ah = (ctx.prices or ScanPrices())[r.scroll]
+  return ah and ah.minUnit or nil
+end
+
+-- ¿Hay que ir a por la receta del paso `st` a otro sitio antes de poder fabricarlo? Sí
+-- si no la sabes y no te la da el instructor sin más: un vendedor, una misión, Merchant's
+-- Favor, un botín... o un instructor que primero pide una misión. Sus materiales no se
+-- compran hasta tenerla (aprendida, o el pergamino en las bolsas o en el correo): la
+-- compra mandaba a la AH a por los materiales antes que a por el plano, y si el vendedor
+-- no lo tenía o no te llegaba el oro, te quedabas con ellos (CurseForge). Un pergamino
+-- que se compra en la AH no para nada: va en la misma lista y en la misma visita
+function Planner.RecipePending(plan, st)
+  local r = st and st.recipe
+  if not r or r.basic or r.intermediate or StepKnown(st) then return false end
+  if Fee(r) or r.trainer then return Planner.QuestFirst(r, st.id) ~= nil end
+  if r.favor then return true end
+  if not r.scroll then return false end -- (sin fuente conocida: no se sabe a dónde ir)
+  local have = ES.HaveForShopping and ES:HaveForShopping(r.scroll) or ES:ItemCount(r.scroll) or 0
+  if have > 0 then return false end
+  return AHScrollUnit(plan and plan.ctx, st) == nil
+end
+
+-- El primer paso de la ruta entre los niveles `from` y `to` cuya receta aún hay que ir a
+-- buscar (Planner.RecipePending), o nil. Desde su nivel (st.from) la compra no pide nada
+function Planner.RecipeStop(plan, from, to)
+  for _, st in ipairs(plan and plan.steps or {}) do
+    if st.to > from and st.from < to and Planner.RecipePending(plan, st) then return st end
+  end
+end
+
 function Planner.AddRouteScrolls(plan, from, to, out)
   local ctx = plan and plan.ctx
   if not ctx then return false end
-  local prices, opts = ctx.prices or ScanPrices(), ctx.opts or {}
   local seen, added = {}, false
   for _, st in ipairs(plan.steps or {}) do
     local r = st.recipe
     if r and r.scroll and st.to > from and st.from < to and not seen[r.scroll] then
       seen[r.scroll] = true
-      -- (las de instructor, básicas, de fichas o intermedias no se compran: ver LearnCost)
-      local learnable = not (Fee(r) or r.trainer or r.basic or r.favor)
-        and not (Known(r) or (st.id and ES.IsRecipeKnown and ES:IsRecipeKnown(st.id)))
-      local unit
-      if learnable and Sourced(r, opts) then
-        local src = Planner.RecipeSource(ctx, r)
-        local buy = src and src.buy
-        if buy and buy.kind == "ah" then unit = buy.cost end
-      elseif learnable and not r.intermediate then
-        local ah = prices[r.scroll]
-        unit = ah and ah.minUnit
-      end
+      local unit = AHScrollUnit(ctx, st)
       if unit then
         out[r.scroll] = { need = 1, expected = 1, source = "ah", unit = unit, recipe = st.id or r.id }
         added = true
@@ -1200,6 +1252,67 @@ local function RankGate(data, r)
   end
 end
 
+-- Receta -> datos de su profesión (lo apunta Annotate), para mirar sus instructores
+local DATA_OF = setmetatable({}, { __mode = "k" })
+
+-- Tope del rango que le toca a una receta por su nivel
+local function OwnCap(train)
+  return train <= 75 and 75 or train <= 150 and 150 or train <= 225 and 225 or 300
+end
+
+-- Lo mismo que RankGate, pero con lo visto en el juego (Ledger:ReadTrainer), en
+-- cualquier receta de instructor: el de su rango, con su lista entera a la vista, no la
+-- tiene (trainerMissing "rank"; la fila Entrenar lleva al del rango siguiente), y ese
+-- no te la enseña sin su rango. Que la liste uno de un rango superior no dice nada: los
+-- de rango alto listan también las de nivel bajo (Timothy Worthington, de Artesano,
+-- lista de 1 a 210; ver Planner.SeenTrainer). Se mira cada vez (lo visto cambia)
+local function SeenRankGate(data, r)
+  local db = ES.db
+  if not (db and r.id and r.train and not r.unlock and data.ranks) then return end
+  if not (db.trainerMissing and db.trainerMissing[r.id] == "rank") then return end
+  local own = OwnCap(r.train)
+  local prev = APPRENTICE_CAP
+  for _, rank in ipairs(data.ranks) do
+    if rank[1] > own then return rank[1], rank[3], prev end
+    prev = rank[1]
+  end
+end
+
+-- Rango que pide el instructor de la receta: { tope, habilidad, tope anterior, quiénes }
+-- (ver RankGate y SeenRankGate), o nil
+function Planner.RankGateOf(r)
+  if r.rankCap then return r.rankCap, r.rankSkill, r.rankPrev, r.rankTr end
+  local data = DATA_OF[r]
+  if data then return SeenRankGate(data, r) end
+end
+
+-- El instructor donde se vio la receta (Ledger:ReadTrainer), si es uno al que ir a
+-- aprenderla: de un rango que la enseña (el suyo, o el que pide: ver RankGateOf) o sin
+-- rango conocido (Forever enseña algunas solo en sitios concretos, como Stranglethorn).
+-- Uno de un rango superior, no: la lista, pero no te la enseña sin su rango. Jugador,
+-- 2026-12-01: Sastrería 121, «Entrenar Azure Silk Hood» (120) llevaba a Georgio Bolero
+-- (Experto), que no enseña nada hasta entrenar Experto, a 125
+function Planner.SeenTrainer(r)
+  local seen = r and r.id and ES.db and ES.db.trainerFees and ES.db.trainerFees[r.id]
+  local npc = type(seen) == "table" and seen.npc or nil
+  if not npc then return nil end
+  local data = DATA_OF[r]
+  local train = r.train or seen.skill
+  if not (data and data.trainers and train) then return npc end
+  local masks = data._masks
+  if not masks then
+    masks = {}
+    for _, t in ipairs(data.trainers) do masks[t[1]] = t[2] end
+    data._masks = masks
+  end
+  local mask = masks[npc]
+  if not mask then return npc end
+  local need = Planner.RankGateOf(r) or OwnCap(train)
+  local bit = ES.Waypoints and ES.Waypoints.RankBit and ES.Waypoints.RankBit(need) or 1
+  if math.floor(mask / bit) % 2 == 1 then return npc end
+  return nil
+end
+
 -- Cada receta guarda su id (el hechizo) para poder preguntar si ya se sabe, y el rango
 -- que pide su instructor (rankCap, rankSkill, rankPrev, rankTr; ver RankGate)
 local function Annotate(data)
@@ -1207,13 +1320,33 @@ local function Annotate(data)
   for id, r in pairs(data.recipes) do
     r.id = id
     r.rankCap, r.rankSkill, r.rankPrev, r.rankTr = RankGate(data, r)
+    DATA_OF[r] = data
   end
   data._annotated = true
 end
 Planner.Annotate = Annotate
 
--- Nivel mínimo para aprender la receta, o nil si no la consideramos disponible
+-- Nivel que pide la estación de la receta (recipe.station: Sewing Machine, que se pone
+-- con Peletería 300), o nil si no pide ninguna
+function Planner.StationSkill(recipe)
+  local st = recipe and recipe.station and ES.Data and ES.Data.Stations and ES.Data.Stations[recipe.station]
+  return st and st.skill and st.skill > 0 and st.skill or nil
+end
+
+local BaseLearnSkill
+
+-- Nivel mínimo para aprender la receta, o nil si no la consideramos disponible.
+-- Si pide una estación que se pone con nivel (ver StationSkill), no se puede fabricar
+-- hasta ese nivel aunque se aprenda antes, ni sabiéndola: la ruta no la usa antes
+-- (Discord, 0.73.0: Blue Suede Hat de 290 a 300 pedía la Sewing Machine, que se pone a 300)
 function Planner.LearnSkill(recipe, opts)
+  local learn = BaseLearnSkill(recipe, opts)
+  local need = learn and Planner.StationSkill(recipe)
+  if need and need > learn then return need end
+  return learn
+end
+
+BaseLearnSkill = function(recipe, opts)
   local fee, train = Fee(recipe)
   if Known(recipe) then return train or 1 end -- ya la sabes: siempre disponible
   if recipe.gone then return nil end -- Forever no la enseña (ver tools/gen_profession.py)
@@ -1233,17 +1366,19 @@ function Planner.LearnSkill(recipe, opts)
     local src = ES.Waypoints.RecipeSource(recipe, opts.prices or ScanPrices(), opts.noQuests, opts.noLimited)
     return src and src.best and (recipe.train or 1) or nil
   end
-  if fee and recipe.rankCap and opts.from and opts.to then
-    -- Solo la enseñan instructores de un rango superior (ver RankGate): con ese rango
-    -- ya entrenado, o si la ruta lo entrena (pasa de su tope anterior; ver Plan, rangos),
-    -- desde que lo entrena. Si no, no la enseña nadie
+  local rankCap, rankSkill, rankPrev
+  if fee and opts.from and opts.to then rankCap, rankSkill, rankPrev = Planner.RankGateOf(recipe) end
+  if rankCap then
+    -- Solo la enseñan instructores de un rango superior (ver RankGate, SeenRankGate):
+    -- con ese rango ya entrenado, o si la ruta lo entrena (pasa de su tope anterior; ver
+    -- Plan, rangos), desde que lo entrena. Si no, no la enseña nadie
     -- (tope sin conocer: el del rango que cubre tu nivel, como en Plan; ese es menor
     -- que el que pide justo cuando aún no has pasado el tope anterior)
     local below
-    if opts.cap then below = opts.cap < recipe.rankCap else below = opts.from < recipe.rankPrev end
+    if opts.cap then below = opts.cap < rankCap else below = opts.from < rankPrev end
     if below then
-      if opts.to <= recipe.rankPrev then return nil end
-      return math.max(train or 1, recipe.rankSkill)
+      if opts.to <= rankPrev then return nil end
+      return math.max(train or 1, rankSkill)
     end
   end
   if fee or recipe.intermediate then return train end
@@ -1553,10 +1688,6 @@ local function Acquire(ctx, itemID, qty, depth, extra, actions, why, skip)
 
   local best, kind, craft
   local vendor = ES.Data.VendorPrices[itemID]
-  -- opts.vendorDiscount: descuento en lo que se compra al vendedor (reputación con tu
-  -- capital, Bartering: la pestaña BulkMoney); las rutas no lo usan
-  local discount = ctx.opts.vendorDiscount
-  if vendor and discount and discount > 0 then vendor = math.floor(vendor * (1 - discount) + 0.5) end
   if vendor then best, kind = vendor * qty, "vendor" end
 
   local ladder = ctx.ladders[itemID]
@@ -3327,6 +3458,11 @@ function Planner:Plan(data, opts)
     plan.pointUse[p.skill] = p.use -- (tools/route_audit.py)
     if p.free then plan.freePoints = plan.freePoints + 1 end
   end
+  for s, items in pairs(aheadNeed) do
+    local need = plan.pointNeed[s] or {}
+    plan.pointNeed[s] = need
+    for itemID, q in pairs(items) do need[itemID] = (need[itemID] or 0) + q end
+  end
 
   -- Recetas de pago: entre cuántos puntos se repartió su precio y cuántos se usaron
   plan.feeUse = {}
@@ -3364,11 +3500,6 @@ function Planner:Plan(data, opts)
       plan.ranks[#plan.ranks + 1] = { cap = rank[1], fee = rank[2], skill = math.max(opts.from, rank[3]), level = rank[4] }
       plan.fees = plan.fees + rank[2]
     end
-  end
-  for s, items in pairs(aheadNeed) do
-    local need = plan.pointNeed[s] or {}
-    plan.pointNeed[s] = need
-    for itemID, q in pairs(items) do need[itemID] = (need[itemID] or 0) + q end
   end
 
   -- Agrupar puntos consecutivos con la misma receta
@@ -3784,10 +3915,7 @@ end
 function Planner:RecipeMarket(data, opts)
   local o = { from = 1, to = 300, includeScrolls = false, ignoreSupply = true,
     hours = opts.hours, neutral = opts.neutral, sourcedScrolls = opts.sourcedScrolls, noQuests = opts.noQuests,
-    noLimited = opts.noLimited, knownProducers = opts.knownProducers, vendorDiscount = opts.vendorDiscount,
-    foreignProducers = opts.foreignProducers,
-    -- (precios propios en vez de los del escaneo: los tuyos de BulkMoney)
-    prices = opts.prices, pricesTime = opts.pricesTime }
+    noLimited = opts.noLimited, knownProducers = opts.knownProducers }
   Annotate(data) -- (antes del contexto: knownProducers pregunta por r.id)
   local ctx = NewContext(data, o)
   local list = {}

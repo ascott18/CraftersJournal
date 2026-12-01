@@ -332,10 +332,14 @@ function Ledger:ReadTrainer()
       -- La ruta fijada, rehecha con lo que enseña de verdad el instructor, ya no sale
       -- (una receta suya a un nivel o rango que no toca): se suelta y se calcula otra
       -- desde tu nivel, en vez de quedarse vacía (el asistente se quedaba sin pasos)
+      -- (o se queda antes de donde llegaba: una receta suya pide ahora un rango que no
+      -- tienes a ese nivel, ver Planner SeenRankGate; la ruta decía «El plan se queda en 120»)
       local lock = ES.RouteLock and ES:RouteLock(key)
       if lock and not lock.completed and ES.LockedPlan then
         local okPlan, plan = pcall(ES.LockedPlan, ES, key)
-        if okPlan and plan and #plan.steps == 0 then
+        local reach = 0
+        for s in pairs(lock.choice or {}) do reach = math.max(reach, s + 1) end
+        if okPlan and plan and (#plan.steps == 0 or (plan.stoppedAt and plan.stoppedAt < reach)) then
           ES:StopRoute(key)
           ES:Print(string.format(L["Tu ruta de %s ya no se puede seguir con lo que enseña este instructor: se calcula otra desde tu nivel."],
             ES:ProfLabel(key)))
@@ -1176,7 +1180,6 @@ function Ledger:CancelAsked(p)
   Ledger.pendingPost = nil
   ES:Print(string.format(L["Anuncio cancelado: %s"], p.name))
   if ES.AuctionSell then ES.AuctionSell:Refresh() end
-  if p.onResult then pcall(p.onResult, false, p) end
 end
 
 -- ¿Es `message` un error de la AH? Los textos del juego ERR_AUCTION_* (en el idioma
@@ -1208,6 +1211,4 @@ function Ledger:ConfirmPost(ok, message)
     ES:Print(string.format(L["La Casa de Subastas no aceptó %s: %s"], p.name, tostring(message or "?")))
   end
   if ES.AuctionSell then ES.AuctionSell:Refresh() end
-  -- (quien anunció quiere saber cómo acabó: el botón de anunciar de BulkMoney)
-  if p.onResult then pcall(p.onResult, ok, p) end
 end

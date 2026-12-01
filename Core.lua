@@ -752,7 +752,6 @@ function ES:RefreshAllViews()
   if self.RefreshProfessionPages then self:RefreshProfessionPages() end -- planes de cada profesión
   if self.Earn then self.Earn:Clear() end                       -- Ganar dinero
   if self.RenderEarn then self:RenderEarn() end
-  if self.RenderBulkMoney then self:RenderBulkMoney() end      -- BulkMoney (solo desarrollo; solo si se ve)
   if self.RenderInventory then self:RenderInventory() end      -- Inventario
   if self.RefreshPatternPages then self:RefreshPatternPages() end -- Colección de recetas
   if self.RenderCalculator then self:RenderCalculator() end    -- Calculadora (sus precios salen del escaneo)

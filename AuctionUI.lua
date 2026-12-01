@@ -24,6 +24,39 @@ local function CanQuery()
   return (CanSendAuctionQuery())
 end
 
+-- Jugando con mando (la interfaz de mando del juego activada). Con mando, el addon no
+-- maneja las ventanas de la AH de Blizzard: abrir la compra de un material, volver a la
+-- lista o lanzar la búsqueda enseñan y esconden sus paneles desde el código del addon,
+-- y la interfaz de mando, que lleva la cuenta de los paneles a la vista, queda
+-- contaminada (taint) a nombre de Crafter's Journal hasta el /reload: le prohíbe
+-- SetPreferredGamepadInteractTarget y ya no se puede interactuar con nada (Discord:
+-- comprando en la AH con mando). Con mando solo se escribe el nombre en la búsqueda
+function ES.GamepadActive()
+  if C_GamePad and C_GamePad.IsEnabled then
+    local ok, on = pcall(C_GamePad.IsEnabled)
+    if ok and on == true then return true end
+  end
+  if GetCVarBool then
+    local ok, on = pcall(GetCVarBool, "GamePadEnable")
+    if ok and on == true then return true end
+  end
+  return false
+end
+
+-- Con mando: el nombre en la caja de búsqueda de la AH y nada más (ver ES.GamepadActive).
+-- Buscar lo pulsas tú. Lo dice en el chat una vez por sesión
+local function FillSearchBox(name)
+  local box = AuctionHouseFrame and AuctionHouseFrame.SearchBar and AuctionHouseFrame.SearchBar.SearchBox
+  if not box and AuctionFrame then box = BrowseName end
+  if not (box and box.SetText) then return false end
+  box:SetText(name)
+  if not state.gamepadWarned then
+    state.gamepadWarned = true
+    ES:Print(L["Con mando, el addon solo escribe el nombre en la búsqueda de la Casa de Subastas: pulsa Buscar y elige el objeto tú (así el mando sigue funcionando)."])
+  end
+  return true
+end
+
 -- Rellena la búsqueda de la AH con el nombre del objeto y la lanza
 function ES:SearchAuction(itemID, tries)
   local name = ItemName(itemID)
@@ -33,6 +66,10 @@ function ES:SearchAuction(itemID, tries)
     return
   end
   state.searching = itemID
+  if ES.GamepadActive() then
+    FillSearchBox(name)
+    return
+  end
   -- Clásica: pestaña Explorar, caja de nombre y botón Buscar de Blizzard
   if AuctionFrame and BrowseName then
     if AuctionFrameTab1 and AuctionFrameTab_OnClick and AuctionFrame.selectedTab ~= 1 then
@@ -168,6 +205,12 @@ function ES:OpenAuctionBuy(itemID, qty, okUnit)
   ES.buyTried = ES.buyTried or { ah = {}, sells = {} }
   if itemID then ES.buyTried.ah[itemID] = true end
   local A, f = C_AuctionHouse, AuctionHouseFrame
+  -- Con mando, nada de abrir la compra ni poner la cantidad: solo el nombre en la
+  -- búsqueda (ver ES.GamepadActive)
+  if ES.GamepadActive() then
+    state.buying = nil
+    return self:SearchAuction(itemID)
+  end
   if not (A and A.MakeItemKey and f and f.SelectBrowseResult and f.CommoditiesBuyFrame) then
     return self:SearchAuction(itemID)
   end

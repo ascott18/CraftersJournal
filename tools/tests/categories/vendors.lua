@@ -15,7 +15,8 @@ end
 local function TailoringRoute()
   ES.db.prof.Tailoring = ES.db.prof.Tailoring or {}
   ES.db.prof.Tailoring.byPhase = false
-  return StartRoute("Tailoring", 1, 125)
+  local page = StartRoute("Tailoring", 1, 125)
+  return page, LearnRouteRecipes("Tailoring") -- (sin esperar a una receta de vendedor)
 end
 
 test("vendedor abierto sin ruta: ventana sin errores", function()
@@ -54,6 +55,7 @@ test("vendedor que también vende un pergamino que la ruta compra en la AH: no l
   ES.db.prof.Tailoring = ES.db.prof.Tailoring or {}
   ES.db.prof.Tailoring.byPhase = false
   StartRoute("Tailoring", 100, 175)
+  LearnRouteRecipes("Tailoring") -- (la Bolsa de componentes de lana, de vendedor, pararía la compra en 100)
   local scroll
   for _, s in ipairs(ES.Shopping.Status().lists) do
     for _, e in ipairs(s.items) do if e.it.itemID == RED_BAG_SCROLL then scroll = e end end

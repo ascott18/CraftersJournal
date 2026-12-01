@@ -10,8 +10,7 @@ local _, ES = ...
 -- la más nueva.
 --
 -- Por personaje: ES.charData.shopping[i] =
---   { t, kind ("route" | "money" | "calc"), key, title, items = { { itemID, need, unit, source, max } } }
---   (max: precio máximo de compra por unidad, solo las de BulkMoney)
+--   { t, kind ("route" | "money" | "calc"), key, title, items = { { itemID, need, unit, source } } }
 
 local Shopping = {}
 ES.Shopping = Shopping
@@ -45,8 +44,6 @@ function Shopping.Add(kind, title, items, opts)
       end
       m.quantity = m.quantity + it.quantity
       m.cost = m.cost + (it.unit or 0) * it.quantity
-      -- (max: precio máximo de compra, BulkMoney; repetido, el más bajo)
-      if it.max then m.max = math.min(m.max or it.max, it.max) end
     end
   end
   local list = { t = time(), kind = kind, key = opts.key, title = title, items = {} }
@@ -54,7 +51,7 @@ function Shopping.Add(kind, title, items, opts)
     -- (lo que llevas no se resta aquí: se cuenta al enseñarla, ver Status)
     local need = math.ceil(m.quantity - 0.001)
     if need > 0 then
-      list.items[#list.items + 1] = { itemID = m.itemID, need = need, unit = m.cost / m.quantity, source = m.source, max = m.max }
+      list.items[#list.items + 1] = { itemID = m.itemID, need = need, unit = m.cost / m.quantity, source = m.source }
     end
   end
   if #list.items == 0 then return nil end
@@ -132,7 +129,8 @@ function Shopping.PhaseList(profKey)
   -- (conv: lo ya convertido cuenta como su material, como en Materiales: ver Status)
   local list = { t = 0, kind = "phase", key = profKey, live = true, items = {}, conv = ES.Planner.Conversions(plan, level) }
   -- (la misma regla que Materiales y la ventana del vendedor: Planner.RouteNeed)
-  local wanted, phase = ES.Planner.RouteNeed(profKey, plan, level) -- [itemID] = { need, expected }
+  -- (upTo: con ruta entera, hasta dónde compra si la para una receta por conseguir)
+  local wanted, phase, upTo = ES.Planner.RouteNeed(profKey, plan, level) -- [itemID] = { need, expected }
   if Shopping.ByPhase(profKey) then
     if not phase then return nil end
     list.phase = phase
@@ -140,7 +138,7 @@ function Shopping.PhaseList(profKey)
       .. (phase.batchTo and L[" · por tandas (en verde)"] or "")
   else
     list.whole = true
-    list.title = string.format(L["%s: ruta %d-%d"], ES:ProfLabel(profKey), level, lock.to)
+    list.title = string.format(L["%s: ruta %d-%d"], ES:ProfLabel(profKey), level, upTo or lock.to)
   end
   for itemID, w in pairs(wanted) do
     local source, unit = SourceOf(plan, itemID)

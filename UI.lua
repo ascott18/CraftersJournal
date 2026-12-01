@@ -237,7 +237,6 @@ local function CreateMainFrame()
 
   ES:CreateHomePage(AddPage("home", L["Subir profesiones"]))
   ES:CreateEarnPage(AddPage("money", ""))
-  if ES.Tabs.Info("bulk") then ES:CreateBulkMoneyPage(AddPage("bulk", "")) end -- (solo en desarrollo)
   ES:CreateInventoryPage(AddPage("inventory", ""))
   ES:CreateInvestPage(AddPage("invest", ""))
   ES:CreateInvestItemPage(AddPage("investItem", ""))
@@ -293,9 +292,6 @@ local TABS = ES.Localize({
     desc = "Lo que pide tu ruta empezada (sale sola) y lo que añades desde Ganar dinero o la calculadora; con la AH abierta, se compra desde aquí." },
   { key = "money",    label = "Ganar dinero",         icon = "Interface\\Icons\\INV_Misc_Coin_02",
     desc = "Qué fabricar hoy con tus recetas porque da beneficio." },
-  -- (nombre provisional; solo en la copia de desarrollo: Tabs.Available)
-  { key = "bulk",     label = "BulkMoney",            icon = "Interface\\Icons\\INV_Misc_Coin_03", dev = true,
-    desc = "Fabricar en cantidad para vender al vendedor: qué recetas, de cualquier profesión, dejan más oro por hora de fabricar." },
   { key = "inventory", label = "Inventario",          icon = "Interface\\Icons\\INV_Misc_Bag_08",
     desc = "Qué vender de tus bolsas, dónde y cuánto sacas; y lo que ha subido de precio." },
   { key = "invest",   label = "Inversiones",          icon = ES.Invest.ICON,
@@ -322,26 +318,13 @@ ES.TABS = TABS -- (la categoría Pestañas de las opciones: TabsOptionsUI.lua)
 local Tabs = {}
 ES.Tabs = Tabs
 
--- Pestañas de desarrollo (dev = true: BulkMoney): solo en la copia de desarrollo, la
--- que carga DevTools.lua (no se publica: #@do-not-package@). Para los jugadores no
--- existen: ni pestaña, ni página, ni fila en las opciones
-function Tabs.IsDevCopy() return ES.DevCommand ~= nil end
-local function Available()
-  local out = {}
-  for _, t in ipairs(TABS) do
-    if not t.dev or Tabs.IsDevCopy() then out[#out + 1] = t end
-  end
-  return out
-end
-Tabs.Available = Available
-
 function Tabs.Info(key)
-  for _, t in ipairs(Available()) do if t.key == key then return t end end
+  for _, t in ipairs(TABS) do if t.key == key then return t end end
 end
 
 local function DefaultOrder()
   local out = {}
-  for i, t in ipairs(Available()) do out[i] = t.key end
+  for i, t in ipairs(TABS) do out[i] = t.key end
   return out
 end
 
@@ -362,7 +345,7 @@ function Tabs.Order()
       seen[key] = true
     end
   end
-  local tabs = Available()
+  local tabs = TABS
   for i, t in ipairs(tabs) do
     if not seen[t.key] then
       local prev = i > 1 and IndexOf(out, tabs[i - 1].key)
@@ -558,9 +541,8 @@ end
 
 function ES:CreateSideTabs(f)
   f.tabs = {}
-  -- (todas, también las ocultas: dónde va cada una lo decide ES:LayoutTabs; las de
-  -- desarrollo, solo en la copia de desarrollo)
-  for _, t in ipairs(Available()) do
+  -- (todas, también las ocultas: dónde va cada una lo decide ES:LayoutTabs)
+  for _, t in ipairs(TABS) do
     local tab = CreateTab(f, t.icon == "skills" and ES.SKILLS_ICON or t.icon)
     tab.key = t.key
     -- Vuelve a donde estabas en esa pestaña (la profesión que mirabas), no a su portada;

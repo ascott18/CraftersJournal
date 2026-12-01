@@ -11,6 +11,15 @@ local function ItemsOf(status, kind)
   return out
 end
 
+-- Da por aprendidas las recetas de pergamino de `profKey` (menos las de `except`): así
+-- las pruebas que no van de eso no se paran en una receta que hay que ir a buscar a un
+-- vendedor (Planner.RecipePending: sus materiales no se piden hasta tenerla)
+local function KnowScrollRecipes(profKey, except)
+  for id, r in pairs(ES.Data[profKey].recipes) do
+    if r.scroll and not (except and except[id]) then KNOWN_SPELLS[id] = true end
+  end
+end
+
 for _, state in ipairs({ "empty", "scan", "full" }) do
   test("la pestaña se abre: " .. state, function()
     OpenPage("shopping")
@@ -89,12 +98,15 @@ end, { state = "scan" })
 -- ruta, y empezarla lo respeta. CurseForge: elegías la ruta viendo 326 Silk Cloth y al
 -- empezarla la lista pasaba sola a "por tramos" (32): parecía que te la cambiaban
 
--- La vista Materiales de Sastrería 120-150 sin empezar la ruta
+-- La vista Materiales de Sastrería 120-175 sin empezar la ruta. (Con las recetas de
+-- pergamino aprendidas, para que no espere a una de vendedor; entonces 120-150 era un
+-- solo tramo y, con su margen, pedía más que la ruta entera)
 local function ShopView()
-  SKILLS[ES.Data.Tailoring.skillLine] = { 120, 150 }
+  KnowScrollRecipes("Tailoring")
+  SKILLS[ES.Data.Tailoring.skillLine] = { 120, 225 }
   OpenPage("Tailoring")
   local page = ProfessionPage("Tailoring")
-  page.toBox._text = "150"
+  page.toBox._text = "175"
   if page.toBox._scripts.OnEnterPressed then page.toBox._scripts.OnEnterPressed(page.toBox) end
   RunTimers()
   ES:SelectProfessionView(page, "shop")
@@ -161,7 +173,7 @@ end
 test("empezar la ruta respeta el modo elegido antes", function()
   -- Sin elegir nada: por tramos, sin aviso
   ShopView()
-  StartRoute("Tailoring", 120, 150)
+  StartRoute("Tailoring", 120, 175)
   expect_eq(ES.db.prof.Tailoring.byPhase, nil, "empezar la ruta no toca el modo")
   expect(ES.Shopping.ByPhase("Tailoring"), "sin elegir nada debería comprar por tramos")
   expect(not (Notice() and Notice()._shown), "por tramos no hay que avisar de nada")
@@ -171,7 +183,7 @@ test("empezar la ruta respeta el modo elegido antes", function()
   local page = ShopView()
   page.lines[1].onClick()
   RunTimers()
-  StartRoute("Tailoring", 120, 150)
+  StartRoute("Tailoring", 120, 175)
   expect_eq(ES.db.prof.Tailoring.byPhase, false, "empezar la ruta no toca el modo")
   local d = expect(Notice(), "con ruta entera no sale el aviso")
   expect(d._shown, "con ruta entera no sale el aviso")
@@ -311,16 +323,19 @@ end)
 local RED_BAG_SCROLL, AZURE_CLOAK_SCROLL, WOOL_POUCH_SCROLL = 5772, 7089, 253668
 local RED_BAG, AZURE_CLOAK = 6688, 8786
 
-local function ScrollsInAH()
+-- (y las demás recetas de pergamino, aprendidas, salvo con `noLearn`: la de la Bolsa de
+-- componentes de lana, de vendedor, pararía la compra en 100)
+local function ScrollsInAH(noLearn)
   for _, scroll in ipairs({ RED_BAG_SCROLL, AZURE_CLOAK_SCROLL }) do
     ES.db.scans[ES:RealmKey()].items[scroll] = { listings = 1, quantity = 1, minUnit = 1, avgUnit = 1, median = 1, ladder = { 1, 1 } }
   end
+  if not noLearn then KnowScrollRecipes("Tailoring", { [RED_BAG] = true, [AZURE_CLOAK] = true }) end
 end
 
 -- Empieza Sastrería desde `from` hasta 175 con los pergaminos en la AH. byPhase = false:
 -- ruta entera. Devuelve la ruta fijada
-local function ScrollRoute(from, byPhase)
-  ScrollsInAH()
+local function ScrollRoute(from, byPhase, noLearn)
+  ScrollsInAH(noLearn)
   if byPhase == false then
     ES.db.prof.Tailoring = ES.db.prof.Tailoring or {}
     ES.db.prof.Tailoring.byPhase = false
@@ -353,6 +368,76 @@ test("por tramos: la lista pide solo el pergamino del tramo", function()
   local items = RouteItems()
   expect_eq(items[RED_BAG_SCROLL] and items[RED_BAG_SCROLL].it.need, 1, "pergamino del tramo (Bolsa roja de lana)")
   expect_eq(items[AZURE_CLOAK_SCROLL], nil, "pide el pergamino de un tramo posterior (Capa de seda azur)")
+end)
+
+---------------------------------------------------------------------------
+-- Recetas que hay que ir a buscar (vendedor, misión, Favor...): sus materiales no se
+-- compran hasta tenerla. CurseForge: "antes de mandarte a por el plano te hace comprar
+-- los materiales; asegúrate de que te llega el oro para las dos cosas". Sastrería
+-- 100-175: la Woolen Reagent Bag (100-106) es de un pergamino de vendedor
+---------------------------------------------------------------------------
+local WOOLEN_REAGENT_BAG = 1257017
+
+local function StepOf(plan, id)
+  for _, st in ipairs(plan.steps) do if st.id == id then return st end end
+end
+
+-- Lo que gastan los niveles de `from` a `to` (lo que puede pedir la compra hasta ahí)
+local function ItemsBefore(plan, from, to)
+  local set = {}
+  for s = from, to - 1 do
+    for itemID in pairs(plan.pointNeed and plan.pointNeed[s] or {}) do set[itemID] = true end
+  end
+  return set
+end
+
+test("por tramos: sin la receta de vendedor del paso, la lista no pide sus materiales", function()
+  local plan = ScrollRoute(100, nil, true)
+  local st = expect(StepOf(plan, WOOLEN_REAGENT_BAG), "la ruta ya no usa la Woolen Reagent Bag")
+  expect_eq(st.from, 100, "dónde empieza la Woolen Reagent Bag")
+  expect(ES.Planner.RecipePending and ES.Planner.RecipePending(plan, st), "la receta de vendedor no cuenta como por conseguir")
+  local items = RouteItems()
+  for itemID in pairs(items) do expect(false, "sin la receta, la lista pide %d", itemID) end
+  -- Con el pergamino en las bolsas, ya sí
+  BAGS[WOOL_POUCH_SCROLL] = 1
+  ES.Earn:Clear()
+  expect(next(RouteItems()) ~= nil, "con el pergamino en las bolsas la lista no pide nada")
+  -- Y aprendida, también
+  BAGS[WOOL_POUCH_SCROLL] = 0
+  KNOWN_SPELLS[WOOLEN_REAGENT_BAG] = true
+  ES.CheckLearned()
+  ES.Earn:Clear()
+  expect(next(RouteItems()) ~= nil, "con la receta aprendida la lista no pide nada")
+end)
+
+test("ruta entera: compra solo hasta la siguiente receta que hay que ir a buscar", function()
+  -- (sin los pergaminos en la AH: la Bolsa roja de lana y la Capa de seda azur, al vendedor)
+  ES.db.prof.Tailoring = ES.db.prof.Tailoring or {}
+  ES.db.prof.Tailoring.byPhase = false
+  StartRoute("Tailoring", 100, 175)
+  KNOWN_SPELLS[WOOLEN_REAGENT_BAG] = true
+  ES.CheckLearned()
+  ES.Earn:Clear()
+  local plan = ES:LockedPlan("Tailoring")
+  local stop = expect(ES.Planner.RecipeStop and ES.Planner.RecipeStop(plan, 100, 175), "ninguna receta de la ruta hay que ir a buscarla")
+  expect(stop.from > 100, "la primera receta por conseguir está en %d", stop.from)
+  local before = ItemsBefore(plan, 100, stop.from)
+  local items = RouteItems()
+  expect(next(items) ~= nil, "la lista no pide nada")
+  for itemID in pairs(items) do
+    expect(before[itemID], "pide %d, que solo gastan los pasos desde %d (%s, sin la receta)", itemID, stop.from, stop.recipe.name)
+  end
+  local list = ES.Shopping.PhaseLists()[1]
+  expect(list.whole, "la lista no es de la ruta entera")
+  expect(list.title:find("100%-" .. stop.from), "el título no dice hasta dónde compra: %s", list.title)
+  note("compra hasta %d (%s)", stop.from, stop.recipe.name)
+end)
+
+test("una receta de pergamino de la AH no corta la compra", function()
+  local plan = ScrollRoute(110)
+  local st = expect(StepOf(plan, RED_BAG), "la ruta ya no usa la Bolsa roja de lana")
+  expect(not ES.Planner.RecipePending(plan, st), "el pergamino de la AH cuenta como receta por ir a buscar")
+  expect(next(RouteItems()) ~= nil, "la lista no pide nada")
 end)
 
 test("ruta acabada: su lista guardada se quita sola", function()
@@ -478,6 +563,7 @@ test("pergamino: sin él a la venta en la AH, la lista no lo pide", function()
   -- (solo el de la Bolsa roja en la AH: el de la Capa de seda azur, al vendedor)
   ES.db.scans[ES:RealmKey()].items[RED_BAG_SCROLL] = { listings = 1, quantity = 1, minUnit = 1, avgUnit = 1, median = 1, ladder = { 1, 1 } }
   ES.db.scans[ES:RealmKey()].items[AZURE_CLOAK_SCROLL] = nil
+  KnowScrollRecipes("Tailoring", { [RED_BAG] = true, [AZURE_CLOAK] = true })
   ES.db.prof.Tailoring = ES.db.prof.Tailoring or {}
   ES.db.prof.Tailoring.byPhase = false
   StartRoute("Tailoring", 100, 175)
@@ -624,7 +710,8 @@ test("ruta entera en la AH: «compra también» nombra los pergaminos por su obj
   -- de lana, en la AH: con la ruta entera, pide también el de la Capa de seda azur)
   for id, r in pairs(ES.Data.Tailoring.recipes) do if r.fee then KNOWN_SPELLS[id] = true end end
   BAGS[2997] = 500 -- (Bolt of Woolen Cloth: sin fabricarlo antes)
-  ScrollRoute(110, false)
+  -- (sin aprender las demás de pergamino: aprendida, la Colorful Kilt pasa a 110-112)
+  ScrollRoute(110, false, true)
   AuctionFrame:Show()
   FireEvent("AUCTION_HOUSE_SHOW")
   RunTimers()
@@ -710,6 +797,9 @@ end)
 local MAGEWEAVE = 4338
 
 local function FirstAidAt210(cap)
+  -- (Mageweave Bandage se aprende con un manual de vendedor: aprendida, la compra no
+  -- espera a conseguirla; ver Planner.RecipePending)
+  KNOWN_SPELLS[10840] = true
   local _, plan = StartRoute("FirstAid", 210, 300)
   SKILLS[ES.Data.FirstAid.skillLine] = { 210, cap } -- (el tope real del personaje)
   local need, phase = ES.Planner.RouteNeed("FirstAid", plan, 210)

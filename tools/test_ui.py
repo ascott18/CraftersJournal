@@ -1421,23 +1421,28 @@ step("idioma inglés", function()
   assert(ES.Num(2.5) == "2,5" and ES.L["Ruta"] == "Ruta", "español")
 end)
 step("recetas de reputación", function()
-  -- Heavy Timbermaw Belt pide Amistoso con Fauces de Madera (576)
+  -- Heavy Timbermaw Belt pide Honorable con Fauces de Madera (576)
   local r, n = nil, 0
   for id, rc in pairs(ES.Data.Leatherworking.recipes) do
     if rc.rep then n = n + 1 end
     if rc.scroll == 19202 then r = rc; rc.id = id end
   end
-  assert(r and r.rep and r.rep[1] == 576 and r.rep[2] == 5, "falta rep en Heavy Timbermaw Belt")
+  assert(r and r.rep and r.rep[1] == 576 and r.rep[2] == 6, "falta rep en Heavy Timbermaw Belt")
   local o = { sourcedScrolls = true }
   assert(ES.Planner.LearnSkill(r, o) == nil, "sin reputación no debería estar disponible")
   local _, src = ES.Planner.LearnCost({ opts = o, prices = {} }, r)
   assert(src == "rep", "LearnCost debería decir rep, dice " .. tostring(src))
   local old = GetFactionInfoByID
+  -- Con Amistoso aún no (antes se leía el nivel de ItemSparse sin sumarle 1 y bastaba)
   GetFactionInfoByID = function(id) if id == 576 then return "Timbermaw Hold", "", 5 end return "x", "", 4 end
   ES.repStamp = ES:RepStamp()
+  local _, src1 = ES.Planner.LearnCost({ opts = o, prices = {} }, r)
+  assert(src1 == "rep", "con Amistoso no debería poder aprenderse, dice " .. tostring(src1))
+  GetFactionInfoByID = function(id) if id == 576 then return "Timbermaw Hold", "", 6 end return "x", "", 4 end
+  ES.repStamp = ES:RepStamp()
   local _, src2 = ES.Planner.LearnCost({ opts = o, prices = {} }, r)
-  assert(src2 ~= "rep", "con Amistoso debería poder aprenderse")
-  log[#log+1] = string.format("     %d recetas de peletería con reputación; con Amistoso: %s", n, tostring(src2))
+  assert(src2 ~= "rep", "con Honorable debería poder aprenderse")
+  log[#log+1] = string.format("     %d recetas de peletería con reputación; con Honorable: %s", n, tostring(src2))
   GetFactionInfoByID = old
   ES.repStamp = ES:RepStamp()
 end)
@@ -1540,7 +1545,7 @@ step("portada: tarjetas de profesiones", function()
   assert(tostring(lw.level._text):find("%d+|r / %d+"), "nivel no mostrado: " .. tostring(lw.level._text))
   -- Pestañas laterales: cada una abre su página y queda marcada
   local mf = ES:GetMainFrame()
-  assert(#mf.tabs == 9, "pestañas: " .. #mf.tabs)
+  assert(#mf.tabs == 8, "pestañas: " .. #mf.tabs)
   for _, tab in ipairs(mf.tabs) do
     tab._scripts.OnClick(tab)
     assert(ES.db.lastPage == tab.key, "la pestaña " .. tab.key .. " no abre su página")
@@ -4605,9 +4610,6 @@ step("novedades: una vez por versión, y en vista de desarrollo cuando quieras",
     "Data\\Mailboxes.lua debe publicarse con el asistente")
   assert(TOC_TEXT:find("#@do%-not%-package@%s+Data\\Bankers%.lua%s+#@end%-do%-not%-package@"),
     "Data\\Bankers.lua (banco apagado) sigue sin publicarse")
-  -- BulkMoney y su botón de anunciar (en desarrollo): tampoco se publican
-  assert(TOC_TEXT:find("#@do%-not%-package@%s+BulkMoneyUI%.lua%s+BulkPostUI%.lua%s+#@end%-do%-not%-package@"),
-    "BulkMoneyUI.lua y BulkPostUI.lua deben ir dentro de #@do-not-package@ en el .toc")
   GetAddOnMetadata = savedGet
   ES.db.whatsNewSeen, ES.db.scans, ES.db.lastPage, ES.db.devTools = savedSeen, savedScans, savedPage, savedDev
   log[#log+1] = "     novedades: una vez por versión, nada en instalaciones nuevas, /cj whatsnew solo en la copia de desarrollo"
@@ -4712,11 +4714,7 @@ end)
 step("sin modo desarrollo: ni Subastas, ni Flipping, ni Pesca, ni buscador", function()
   assert(ES.DEV == nil and ES.DEV_BUILD == nil, "queda el modo desarrollo")
   local f = ES:GetMainFrame()
-  -- portada, lista de compra, ganar dinero, inventario, inversiones, Merchant's Favor,
-  -- calculadora y colección; y, solo en esta copia de desarrollo, BulkMoney (dev)
-  local published = 0
-  for _, tab in ipairs(f.tabs) do if not ES.Tabs.Info(tab.key).dev then published = published + 1 end end
-  assert(published == 8, "pestañas publicadas: " .. published)
+  assert(#f.tabs == 8, "pestañas: " .. #f.tabs) -- portada, lista de compra, ganar dinero, inventario, inversiones, Merchant's Favor, calculadora y colección
   assert(not f.globalSearch, "queda el buscador de la cabecera")
   assert(not ES.optionsPanel, "queda el panel de Opciones (con el interruptor de vista de jugador)")
   -- Lo guardado de versiones anteriores (la última página) vuelve a la portada

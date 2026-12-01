@@ -287,7 +287,8 @@ Enum = { BagIndex = { ReagentBag = 5 } }
 GetItemCount = function(id) return (BAGS[id] or 0) + (REAGENT_BAG[id] or 0) end
 IsPlayerSpell = function(id) return KNOWN_SPELLS[id] or false end
 -- Objetos: como un cliente con todo en caché (nombre en inglés de los datos y precio
--- de venta al vendedor). ITEM_INFO[id] = { name =, sell = } cambia uno;
+-- de venta al vendedor). ITEM_INFO[id] = { name =, sell = } cambia uno
+-- (equipLoc =, classID = para GetItemInfoInstant: "INVTYPE_AMMO", 6 la munición);
 -- UNCACHED[id] = true hace que el juego aún no lo tenga (devuelve nil)
 ITEM_INFO, UNCACHED = {}, {}
 GetItemInfo = function(id)
@@ -302,6 +303,10 @@ GetItemInfo = function(id)
 end
 GetItemInfoInstant = function(id)
   if type(id) ~= "number" then return nil end
+  local i = ITEM_INFO[id]
+  if i and (i.equipLoc or i.classID) then
+    return id, "Trade Goods", "Trade Goods", i.equipLoc or "", 134400, i.classID or 7, 0
+  end
   return id, "Trade Goods", "Trade Goods", "", 134400, 7, 0
 end
 ITEM_QUALITY_COLORS = {}

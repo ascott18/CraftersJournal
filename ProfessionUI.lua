@@ -4118,8 +4118,9 @@ local function RouteLines(plan, page, opts)
       -- Al pulsar: el instructor que enseña hasta ese nivel, o quien vende la receta
       local pick, label
       -- Visto en un instructor concreto: a ese (Forever enseña algunas solo en ciertos
-      -- sitios); si no, el más cercano del rango
-      local seenAt = ES.db.trainerFees and ES.db.trainerFees[st.id] and ES.db.trainerFees[st.id].npc
+      -- sitios), si es de un rango que te la enseña (ver Planner.SeenTrainer: no a
+      -- Georgio Bolero, de Experto, a por una de 120); si no, el más cercano del rango
+      local seenAt = ES.Planner.SeenTrainer(r)
       -- El instructor de su rango no la tiene (ver Ledger:ReadTrainer): en Forever la
       -- enseña el del rango siguiente
       -- Su instructor solo la enseña tras una misión que no has hecho (Discolored; spec

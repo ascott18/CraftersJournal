@@ -2558,7 +2558,7 @@ test("anunciar con cobres: el panel de vender anuncia a 8s 99c, no a 8s", functi
     expect_eq(call[1], "PostCommodity", "llamada")
     expect_eq(call[5], 899, "precio anunciado")
     ES.Ledger.pendingPost = nil
-    ES.Ledger:PostOnAH(POST_ITEM, 1, 12345, 2) -- (y el de BulkMoney, igual)
+    ES.Ledger:PostOnAH(POST_ITEM, 1, 12345, 2) -- (anunciar directamente, igual)
     call = expect(ah.calls[2], "no llama a la AH la segunda vez")
     expect_eq(call[5], 12345, "precio con cobres")
   end)
@@ -2714,4 +2714,65 @@ test("estancado: las baratas que se van al día (gone)", function()
   BuildIndexNow()
   expect_near(ES.Market:Stuck(ITEM).gone, 5 / 6 * 24, 1e-6, "todas idas: las que había")
   expect_eq(ES.Market:Stuck(999999).gone, nil, "sin datos: nil")
+end, { state = "scan" })
+
+-- Con mando (la interfaz de mando del juego), abrir la compra de un material o buscarlo
+-- enseñaba y escondía los paneles de la AH de Blizzard desde el código del addon: la
+-- interfaz de mando quedaba contaminada (taint) y prohibía SetPreferredGamepadInteractTarget
+-- hasta el /reload (no se podía interactuar con nada). Con mando solo se escribe el nombre
+-- en la búsqueda; sin mando, como siempre
+test("con mando, comprar o buscar en la AH solo escribe el nombre en la búsqueda (sin tocar los paneles de Blizzard)", function()
+  local L = ES.L
+  local ITEM = 2318
+  local name = ES:GetItemData(ITEM)
+  expect(name, "el objeto de la prueba no tiene nombre")
+  OpenAH()
+  local calls, boxText = {}, nil
+  local function Count(what) return function() calls[what] = (calls[what] or 0) + 1 end end
+  AuctionHouseFrameDisplayMode = { Buy = "browse" }
+  AuctionHouseFrame = {
+    SelectBrowseResult = Count("SelectBrowseResult"),
+    SetDisplayMode = Count("SetDisplayMode"),
+    CommoditiesBuyFrame = { IsShown = function() return true end,
+      BuyDisplay = { SetQuantitySelected = Count("SetQuantitySelected") } },
+    SearchBar = { SetSearchText = Count("SetSearchText"), StartSearch = Count("StartSearch"),
+      SearchBox = { SetText = function(_, t) boxText = t end } },
+  }
+  C_AuctionHouse = { MakeItemKey = function(id) return { itemID = id } end,
+    GetNumCommoditySearchResults = function() return 0 end }
+  local pad = true
+  C_GamePad = { IsEnabled = function() return pad end }
+
+  local printed = #PRINTS
+  ES:OpenAuctionBuy(ITEM, 7)
+  RunTimers()
+  ES:SearchAuction(ITEM)
+  ES:ItemShiftClick(ITEM)
+  RunTimers()
+  for what, n in pairs(calls) do expect(false, "con mando se llamó a %s (%d veces)", what, n) end
+  expect_eq(boxText, name, "texto en la búsqueda de la AH")
+  local said = 0
+  local msg = L["Con mando, el addon solo escribe el nombre en la búsqueda de la Casa de Subastas: pulsa Buscar y elige el objeto tú (así el mando sigue funcionando)."]
+  for i = printed + 1, #PRINTS do if PRINTS[i]:find(msg, 1, true) then said = said + 1 end end
+  expect_eq(said, 1, "veces que se avisa en el chat")
+
+  -- AH clásica con mando: tampoco cambia de pestaña ni lanza la búsqueda
+  local savedAHF = AuctionHouseFrame
+  AuctionHouseFrame = nil
+  local classicText
+  BrowseName = { SetText = function(_, t) classicText = t end }
+  AuctionFrameTab1 = {}
+  AuctionFrameTab_OnClick = Count("AuctionFrameTab_OnClick")
+  AuctionFrameBrowse_Search = Count("AuctionFrameBrowse_Search")
+  ES:SearchAuction(ITEM)
+  expect_eq(classicText, name, "texto en la búsqueda de la AH clásica")
+  expect(not calls.AuctionFrameTab_OnClick and not calls.AuctionFrameBrowse_Search, "con mando la AH clásica cambió de pestaña o buscó")
+  BrowseName, AuctionFrameTab1, AuctionFrameTab_OnClick, AuctionFrameBrowse_Search = nil, nil, nil, nil
+  AuctionHouseFrame = savedAHF
+
+  -- Sin mando: abre la compra del material como siempre
+  pad = false
+  ES.AuctionState.buying = nil
+  ES:OpenAuctionBuy(ITEM, 7)
+  expect_eq(calls.SelectBrowseResult, 1, "sin mando, veces que se abrió la compra")
 end, { state = "scan" })
