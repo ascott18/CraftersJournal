@@ -3519,7 +3519,14 @@ step("lista de la compra: cuenta lo que hicieron pasos anteriores", function()
       for _, a in ipairs(st.ahead) do made = made + a.quantity end
     end
   end
-  assert(need[item] <= made + 1, string.format("la lista pide %d hechos antes y solo se hicieron %d", need[item], made))
+  -- (la lista va en fabricaciones enteras de la receta que lo gasta: de ~91 Light
+  -- Leather pide 96, 12 Embossed Leather Vest de 8; ver Need en Planner.lua)
+  local per = 1
+  for s = level, plan.reached - 1 do
+    local r = ES.Data.Leatherworking.recipes[plan.choice[s]]
+    for _, rq in ipairs(r and r.r or {}) do if rq[1] == item then per = math.max(per, rq[2]) end end
+  end
+  assert(need[item] < made + per, string.format("la lista pide %d hechos antes y solo se hicieron %.1f (fabricaciones de %d)", need[item], made, per))
 end)
 step("Working Overtime: se lee del árbol de legado (las rutas aún no lo cuentan)", function()
   -- Árbol de legado simulado como lo da C_Traits (sistema 45): un nodo con el talento

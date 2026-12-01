@@ -1605,7 +1605,11 @@ test("lo que fabricó un paso anterior y falta: se compran sus materiales y se f
   BAGS[CURED], BAGS[2319], BAGS[2321] = 21, 400, 100
   ES.Earn:Clear()
   local need = ES.Planner.RouteNeed("Leatherworking", plan, user.from)
-  local made = math.ceil(maker.expected - 0.001) -- (los que hace de media el paso de curarlas)
+  -- (los que hace de media el paso de curarlas, con los que hace de más para pasos
+  -- siguientes mientras aún dan puntos: ver AheadRoom en Planner.lua)
+  local ahead = 0
+  for _, a in ipairs(maker.ahead or {}) do ahead = ahead + a.quantity end
+  local made = math.ceil(maker.expected + ahead - 0.001)
   local short = made - 21
   expect(short > 0, "con 21 no falta ninguno: la prueba no prueba nada")
   local buy = ES.RouteBuy(plan, "Leatherworking", user.from, { phase = true })
@@ -1654,6 +1658,35 @@ test("lo que fabricó un paso anterior y falta: se compran sus materiales y se f
     local k = l.item == CURED and l.stepRecipe == 3817 and not l.done and tonumber(Plain(l.title):match("(%d+)×"))
     if k then expect(k <= extra, "con todos los Cured la fila dice «%s» (la ruta fabricaba %d de más)", Plain(l.title), extra) end
   end
+end, { state = "scan" })
+
+-- CurseForge: "140-146 Mageweave Bolts, 146-175 Azure Silk Cloaks, 175: Craft 94 more
+-- Bolts of Mageweave" (y lo mismo con Silk y Runecloth). Los bolts que la ruta pide
+-- después se fabricaban al llegar, ya en gris, en vez de al final de su paso, donde aún
+-- daban puntos gratis (Bolt of Mageweave gris a 150). Sin bolts en la AH, que es cuando
+-- la ruta los fabrica: ningún paso de una receta acaba antes de que se ponga gris si
+-- luego la ruta fabrica más de lo mismo como preparación
+test("Sastrería: los bolts que se fabrican luego dan antes sus puntos en su paso", function()
+  for _, scan in pairs(ES.db.scans) do
+    for _, id in ipairs({ 4305, 4339, 14048 }) do scan.items[id] = nil end -- Bolt of Silk, Mageweave, Runecloth
+  end
+  local plan = PlanRoute("Tailoring", 1, 300)
+  local R = ES.Data.Tailoring.recipes
+  local checked = 0
+  for _, c in ipairs(plan.crafted or {}) do
+    for _, st in ipairs(plan.steps) do
+      local r = R[st.id]
+      if r == c.recipe and st.to < (c.from or 0) then
+        checked = checked + 1
+        note("%s: paso %d-%d (gris a %d), %d más a %d", r.nameEN or r.name, st.from, st.to, r.t[4],
+          ES.Planner.CraftedTotal(c), c.from)
+        expect(st.to >= r.t[4] or st.to >= plan.reached,
+          "%s acaba su paso a %d (gris a %d) y a %d se fabrican %d más ya en gris",
+          r.nameEN or r.name, st.to, r.t[4], c.from, ES.Planner.CraftedTotal(c))
+      end
+    end
+  end
+  expect(checked >= 2, "la ruta no fabrica luego los bolts de un paso anterior (%d): la prueba no prueba nada", checked)
 end, { state = "scan" })
 
 -- Spec recipe-trainers: la ruta no aprende Major Discolored Healing Potion antes de 270

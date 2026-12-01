@@ -1,22 +1,22 @@
 {
- "millones de instrucciones 1-300 Alchemy": 175.1,
- "millones de instrucciones 1-300 Blacksmithing": 526.5,
- "millones de instrucciones 1-300 Blacksmithing de un minero": 620.2,
- "millones de instrucciones 1-300 Cooking": 77,
- "millones de instrucciones 1-300 Enchanting": 143.6,
- "millones de instrucciones 1-300 Engineering": 781.9,
- "millones de instrucciones 1-300 FirstAid": 25.2,
- "millones de instrucciones 1-300 Leatherworking": 519.9,
- "millones de instrucciones 1-300 Tailoring": 655.1,
- "pasadas 1-300 Alchemy": 379,
- "pasadas 1-300 Blacksmithing": 1166,
- "pasadas 1-300 Blacksmithing de un minero": 1123,
+ "millones de instrucciones 1-300 Alchemy": 156,
+ "millones de instrucciones 1-300 Blacksmithing": 513.1,
+ "millones de instrucciones 1-300 Blacksmithing de un minero": 599,
+ "millones de instrucciones 1-300 Cooking": 77.2,
+ "millones de instrucciones 1-300 Enchanting": 144.4,
+ "millones de instrucciones 1-300 Engineering": 733.7,
+ "millones de instrucciones 1-300 FirstAid": 25.3,
+ "millones de instrucciones 1-300 Leatherworking": 537.7,
+ "millones de instrucciones 1-300 Tailoring": 701.7,
+ "pasadas 1-300 Alchemy": 352,
+ "pasadas 1-300 Blacksmithing": 1162,
+ "pasadas 1-300 Blacksmithing de un minero": 1108,
  "pasadas 1-300 Cooking": 154,
  "pasadas 1-300 Enchanting": 315,
  "pasadas 1-300 Engineering": 1803,
  "pasadas 1-300 FirstAid": 93,
- "pasadas 1-300 Leatherworking": 1011,
- "pasadas 1-300 Tailoring": 1371,
+ "pasadas 1-300 Leatherworking": 1102,
+ "pasadas 1-300 Tailoring": 1420,
  "ruta 1-300 Alchemy": {
   "fees": 90200,
   "net": 154571,
@@ -98,23 +98,20 @@
   "steps": 6
  },
  "ruta 1-300 Engineering": {
-  "fees": 98019,
-  "net": 500605,
+  "fees": 97579,
+  "net": 492421,
   "reached": 300,
-  "reagents": 730075,
+  "reagents": 733236,
   "recipes": [
    "1-55 Rough Dynamite ×81",
-   "55-75 Copper Tube ×20",
+   "55-75 Rough Copper Bomb ×26",
    "75-90 Coarse Dynamite ×15",
    "90-105 Silver Contact ×15",
-   "105-130 Large Copper Bomb ×35",
-   "130-135 Heavy Blasting Powder ×8",
-   "135-142 Deadly Blunderbuss ×11",
-   "142-145 Large Copper Bomb ×13",
+   "105-145 Large Copper Bomb ×79",
    "145-165 Big Bronze Bomb ×29",
    "165-175 Bronze Framework ×20",
-   "175-190 Solid Blasting Powder ×27",
-   "190-205 Flash Bomb ×22",
+   "175-194 Solid Blasting Powder ×52",
+   "194-205 Flash Bomb ×18",
    "205-214 Unstable Trigger ×12",
    "214-222 Hi-Impact Mithril Slugs ×10",
    "222-235 Mithril Casing ×20",
@@ -122,11 +119,11 @@
    "245-250 Mithril Gyro-Shot ×6",
    "250-256 Dense Blasting Powder ×9",
    "256-260 Mithril Gyro-Shot ×6",
-   "260-290 Thorium Widget ×34",
-   "290-300 Thorium Tube ×11"
+   "260-289 Thorium Widget ×32",
+   "289-300 Thorium Tube ×12"
   ],
-  "resale": 327825,
-  "steps": 21
+  "resale": 338730,
+  "steps": 18
  },
  "ruta 1-300 FirstAid": {
   "fees": 19050,
@@ -146,13 +143,13 @@
  },
  "ruta 1-300 Leatherworking": {
   "fees": 136000,
-  "net": 1592546,
+  "net": 1592484,
   "reached": 300,
-  "reagents": 2768467,
+  "reagents": 2768267,
   "recipes": [
-   "1-31 Light Armor Kit ×30",
-   "31-55 Cured Light Hide ×25",
-   "55-70 Embossed Leather Gloves ×15",
+   "1-35 Light Armor Kit ×35",
+   "35-58 Cured Light Hide ×25",
+   "58-70 Embossed Leather Gloves ×12",
    "70-95 Light Leather Pants ×25",
    "95-132 Nimble Leather Gloves ×41",
    "132-139 Cured Heavy Hide ×8",
@@ -168,18 +165,17 @@
    "265-270 Runic Leather Headband ×5",
    "270-300 Heavy Scorpid Helm ×34"
   ],
-  "resale": 1311921,
+  "resale": 1311783,
   "steps": 17
  },
  "ruta 1-300 Tailoring": {
-  "fees": 300400,
-  "net": 8046060,
+  "fees": 300350,
+  "net": 8045785,
   "reached": 300,
-  "reagents": 8912092,
+  "reagents": 8914886,
   "recipes": [
-   "1-39 Bolt of Linen Cloth ×44",
-   "39-51 Linen Belt ×12",
-   "51-85 Blue Linen Robe ×39",
+   "1-50 Bolt of Linen Cloth ×120",
+   "50-85 Blue Linen Robe ×40",
    "85-110 Woolen Reagent Bag ×134",
    "110-132 Red Woolen Bag ×28",
    "132-140 Gloves of Meditation ×13",
@@ -197,7 +193,7 @@
    "285-295 Venomspew Gloves ×17",
    "295-300 Mooncloth Reagent Bag ×69"
   ],
-  "resale": 1166432,
-  "steps": 19
+  "resale": 1169451,
+  "steps": 18
  }
 }

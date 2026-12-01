@@ -1,5 +1,10 @@
 # Crafter's Journal
 
+## 0.73.2
+
+- **Bolts give their free skill-ups first.** When a route crafted bolts for later recipes, it only crafted extra ones in the bolt step if they would still give points when the later step started. Otherwise it crafted them there, already grey, even though crafting them earlier, in the bolt step, would have given free skill-ups. For example, Tailoring went Bolt of Mageweave 140-146, Azure Silk Cloak, then "craft 94 more Bolts of Mageweave" at 175, when those bolts would have taken you to 150 for free. The same happened with Bolt of Silk Cloth and Bolt of Runecloth. Now the bolt step crafts the extra bolts that still give points, and only moves on when the bolt goes grey (Mageweave to 150, Runecloth to 215). The bolts beyond that are still crafted when the step that uses them starts, so you don't carry hundreds of them for 50 levels. The same applies to any material a route crafts for later steps (Light Leather, Cured Medium Hide, Engineering parts), and several routes are now a bit cheaper with fewer steps. (CurseForge)
+- **The shopping list asks for those extra crafts' materials in the right stage.** The materials for extra crafts made in an earlier step (the Medium Hide for Cured Medium Hide crafted ahead for Hillman's Shoulders) were listed in the stage of the step that uses them. If you already had all the Cured Medium Hide, that stage still asked you to buy Medium Hide. Now they're listed in the stage of the step that crafts them.
+
 ## 0.73.1
 
 - **Smoother frames while the addon frees memory after a scan.** For a few seconds after a scan, the addon helps the game free the memory the scan used, taking at most 2 ms of each frame. Its last bit of work in a frame often went over, up to about 3 ms. Now it only starts that work if it fits in what's left of the frame. A few rare steps that can't be split can still go a bit over.

@@ -1475,6 +1475,27 @@ end
 -- "price" (sin precio) o "supply" (no hay bastantes).
 -- Claves "o<itemID>" de lo tuyo en `extra`: la misma cadena, creada una vez por objeto
 local OWN_KEYS = setmetatable({}, { __index = function(t, itemID) local k = "o" .. itemID t[itemID] = k return k end })
+-- Unidades de lo que fabrica `rid` que, hechas de más al acabar su último paso
+-- (ctx.madeTo: el nivel al acabarlo), aún darían puntos hasta que la receta se pone
+-- gris, menos las que ya se le han pedido de más (ctx.aheadDone). Ver Acquire
+local function AheadRoom(ctx, r, rid)
+  local from = ctx.madeTo and ctx.madeTo[rid]
+  if not from or not r.out then return 0 end
+  ctx.aheadCap = ctx.aheadCap or {}
+  local cap = ctx.aheadCap[rid]
+  if not cap or cap.from ~= from then
+    local crafts = 0
+    for l = from, r.t[4] - 1 do
+      local c = Planner.Chance(r.t, l)
+      if c <= 0 then break end
+      crafts = crafts + 1 / c
+    end
+    cap = { from = from, units = crafts * r.out[2] }
+    ctx.aheadCap[rid] = cap
+  end
+  return cap.units - (ctx.aheadDone and ctx.aheadDone[rid] or 0)
+end
+
 local function Acquire(ctx, itemID, qty, depth, extra, actions, why, skip)
   -- 1. Lo que ya llevas en bolsas/banco: gratis
   local have = skip == nil and ctx.owned[itemID]
@@ -1596,9 +1617,12 @@ local function Acquire(ctx, itemID, qty, depth, extra, actions, why, skip)
       -- Solo si al empezar el paso que lo usa aún daría puntos (ctx.stepStart): si no, a
       -- mitad de ese paso pediría fabricar algo que sube puntos (los tornillos de las
       -- bombas). Si ya está en gris al empezarlo, se fabrica ahí como preparación, no
-      -- todo de golpe en un paso de hace 100 niveles (el Light Leather de las botas)
+      -- todo de golpe en un paso de hace 100 niveles (el Light Leather de las botas).
+      -- Pero lo que al acabar su paso aún daría puntos sí se fabrica de más en él
+      -- (AheadRoom): son puntos gratis. CurseForge: "Bolt of Mageweave 140-146, Azure
+      -- Silk Cloak y a 175 fabrica 94 Bolts más": hechos antes, llegaban a 150 sin capas
       elseif not foreign and ctx.skill and ctx.made and ctx.made[rid]
-        and Planner.Chance(r.t, ctx.stepStart or ctx.skill) > 0 then
+        and (Planner.Chance(r.t, ctx.stepStart or ctx.skill) > 0 or AheadRoom(ctx, r, rid) > EPS) then
         ahead = rid
       elseif not foreign and ctx.skill and not r.intermediate and not r.conversion and Planner.Chance(r.t, ctx.skill) > 0 then
         total = nil
@@ -1637,7 +1661,12 @@ local function Acquire(ctx, itemID, qty, depth, extra, actions, why, skip)
 
   if kind == "craft" then
     for k, v in pairs(craft.extra) do extra[k] = v end
-    for _, a in ipairs(craft.actions) do actions[#actions + 1] = a end
+    for _, a in ipairs(craft.actions) do
+      -- (lo fabricado de más se hace en el paso de su receta, antes: sus materiales se
+      -- piden en ese paso, no en el que lo gasta; ver aheadNeed en Plan)
+      if craft.ahead then a.aheadOf = a.aheadOf or craft.recipe end
+      actions[#actions + 1] = a
+    end
     actions[#actions + 1] = { kind = "craft", item = itemID, qty = qty, cost = best, recipe = craft.recipe, ahead = craft.ahead or nil,
       prof = craft.prof }
   else
@@ -1905,6 +1934,7 @@ local GPS_BAGS_ALTS = 4        -- recetas con lo tuyo que se prueban en su tramo
 local GPS_TUNE_MOVES = 40      -- ajustes finos de fronteras que se aceptan como mucho
 local GPS_TUNE_WALKS = 500     -- recorridos del ajuste fino como mucho
 local GPS_SEGMENT_ROUNDS = 3   -- vueltas repensando cada tramo con el GPS
+local GPS_SEGMENT_NEAR = 5     -- niveles alrededor de lo que cambió que se repiensan en la vuelta siguiente
 local GPS_SUB_ROUNDS = 8       -- cambios de receta de un paso que se aceptan como mucho
 local GPS_SUB_CANDIDATES = 5   -- recetas que se prueban en lugar de cada paso
 local GPS_TOP = 4              -- mejores rutas vistas que se repasan al final
@@ -2521,8 +2551,22 @@ function Planner.PlanGPS(data, opts)
     -- Repensar cada tramo (un paso, o dos seguidos) con el GPS dejando el resto de la
     -- ruta como está, con los precios que paga la mejor ruta: mete una receta en
     -- medio de un paso largo (Deadly Blunderbuss dentro de Flying Tiger Goggles)
+    -- (en la segunda vuelta y siguientes, solo los tramos cerca de lo que cambió en la
+    -- anterior: los demás ya se repensaron y no mejoraban. Repasarlos todos otra vez
+    -- hacía Sastrería 1-300 un 30% más lenta sin mejorar nada)
+    local segFrom -- best.choice al empezar la vuelta anterior
     for _ = 1, GPS_SEGMENT_ROUNDS do
       local improved = false
+      local near
+      if segFrom then
+        near = {}
+        for s = opts.from, opts.to - 1 do
+          if segFrom[s] ~= best.choice[s] then
+            for t = math.max(opts.from, s - GPS_SEGMENT_NEAR), math.min(opts.to - 1, s + GPS_SEGMENT_NEAR) do near[t] = true end
+          end
+        end
+      end
+      segFrom = best.choice
       local m = Copy(opts)
       m.owned, m.via = nil, Copy(best.ctx.via)
       local ctxs = { NewContext(data, m) }
@@ -2545,6 +2589,9 @@ function Planner.PlanGPS(data, opts)
         end
       end
       for _, w in ipairs(windows) do
+        local touched = not near
+        for s = w[1], w[2] - 1 do if near and near[s] then touched = true break end end
+        if touched then
         local fixed, paid = {}, {}
         for s = opts.from, opts.to - 1 do
           if (s < w[1] or s >= w[2]) and best.choice[s] then
@@ -2555,6 +2602,7 @@ function Planner.PlanGPS(data, opts)
         for _, ctx in ipairs(ctxs) do
           local choice = ShortestRoute(data, opts, ctx, CW, {}, fixed, paid)
           if choice and TryDP(choice, ctx, best.ctx.via) then improved = true end
+        end
         end
       end
       if not improved then break end
@@ -3043,6 +3091,7 @@ function Planner:Plan(data, opts)
   local bought = {} -- [itemID] = { ahQty, ahCost, vendorQty, vendorCost }
   local craftedQty = {}
   local aheadQty = {} -- [receta] = { [recetaQueLoUsa] = unidades } fabricadas de más en el paso de esa receta
+  local aheadNeed = {} -- [nivel] = { [itemID] = unidades }: materiales de lo fabricado de más en ese nivel
   local keptQty = {}  -- [itemID] = unidades fabricadas en el plan que se usan después
   local keptFor = {}  -- [itemID] = { [recetaQueLoUsa] = unidades }
   local ownedQty = {} -- [itemID] = unidades que se usan de tus bolsas/banco
@@ -3198,6 +3247,8 @@ function Planner:Plan(data, opts)
         -- Se fabrica de más en el paso de su receta (antes): ver Acquire
         aheadQty[a.recipe] = aheadQty[a.recipe] or {}
         aheadQty[a.recipe][best.id] = (aheadQty[a.recipe][best.id] or 0) + a.qty
+        ctx.aheadDone = ctx.aheadDone or {}
+        ctx.aheadDone[a.recipe] = (ctx.aheadDone[a.recipe] or 0) + a.qty
       elseif a.kind == "craft" then
         -- (from: el nivel en que se empieza a fabricar; antes, si daba puntos, no se podía)
         craftedQty[a.item] = craftedQty[a.item] or { qty = 0, recipe = a.recipe, from = s, prof = a.prof }
@@ -3227,7 +3278,14 @@ function Planner:Plan(data, opts)
     best.need = {}
     best.use = {} -- [itemID] = { [kind] = unidades }: de dónde sale cada material (auditoría)
     for _, a in ipairs(best.actions) do
-      if a.kind == "ah" or a.kind == "vendor" or a.kind == "owned" then
+      local at = a.aheadOf and ctx.madeTo and ctx.madeTo[a.aheadOf]
+      if (a.kind == "ah" or a.kind == "vendor" or a.kind == "owned") and at then
+        -- Material de lo fabricado de más en un paso anterior: se pide en el último
+        -- nivel de ese paso (CurseForge: con todos los Cured Medium Hide hechos, la
+        -- compra de las Hillman's Shoulders aún pedía la Medium Hide de los de más)
+        aheadNeed[at - 1] = aheadNeed[at - 1] or {}
+        aheadNeed[at - 1][a.item] = (aheadNeed[at - 1][a.item] or 0) + a.qty
+      elseif a.kind == "ah" or a.kind == "vendor" or a.kind == "owned" then
         best.need[a.item] = (best.need[a.item] or 0) + a.qty
       end
       local u = best.use[a.item] or {}
@@ -3240,6 +3298,8 @@ function Planner:Plan(data, opts)
     -- fabrica se hace de más en él (ver Acquire)
     ctx.made = ctx.made or {}
     ctx.made[best.id] = true
+    ctx.madeTo = ctx.madeTo or {}
+    ctx.madeTo[best.id] = s + 1 -- (el nivel al acabar su paso, de momento: ver AheadRoom)
     -- Lo fabricado entra al inventario del plan, valorado como se ha contado su venta
     local sale = info[best.id].sale
     if sale then
@@ -3304,6 +3364,11 @@ function Planner:Plan(data, opts)
       plan.ranks[#plan.ranks + 1] = { cap = rank[1], fee = rank[2], skill = math.max(opts.from, rank[3]), level = rank[4] }
       plan.fees = plan.fees + rank[2]
     end
+  end
+  for s, items in pairs(aheadNeed) do
+    local need = plan.pointNeed[s] or {}
+    plan.pointNeed[s] = need
+    for itemID, q in pairs(items) do need[itemID] = (need[itemID] or 0) + q end
   end
 
   -- Agrupar puntos consecutivos con la misma receta
