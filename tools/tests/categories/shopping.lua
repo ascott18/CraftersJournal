@@ -433,6 +433,45 @@ test("ruta entera: compra solo hasta la siguiente receta que hay que ir a buscar
   note("compra hasta %d (%s)", stop.from, stop.recipe.name)
 end)
 
+-- Discord (0.74.0): Alquimia 212-275 con la ruta entera, sin empezarla. El primer paso
+-- (Nature Protection Potion) es de una receta de vendedor: la compra no pide nada hasta
+-- tenerla y Materiales ponía «Ya no hace falta» en todos los materiales sin haber
+-- comprado ninguno. Tiene que decir que se compran al tener la receta, y cuál es
+test("Materiales: con la receta del primer paso por conseguir, no dice «Ya no hace falta»", function()
+  ES.db.prof.Alchemy = ES.db.prof.Alchemy or {}
+  ES.db.prof.Alchemy.byPhase = false
+  SKILLS[ES.Data.Alchemy.skillLine] = { 212, 300 }
+  OpenPage("Alchemy")
+  local page = ProfessionPage("Alchemy")
+  page.toBox._text = "275"
+  page.toBox._scripts.OnEnterPressed(page.toBox)
+  RunTimers()
+  ES:SelectProfessionView(page, "shop")
+  RunTimers()
+  expect(not ES:RouteLock("Alchemy"), "la ruta ya estaba empezada")
+  local plan = page.plan
+  local stop = expect(ES.Planner.RecipeStop(plan, 212, plan.reached or 275), "la ruta de Alquimia 212-275 ya no tiene una receta por conseguir")
+  expect_eq(stop.from, 212, "dónde está la primera receta por conseguir")
+  local L = ES.L
+  local after = string.format(L["Después de conseguir la receta: %s"], stop.recipe.name)
+  local section, rows, waitLine = nil, 0, nil
+  for _, l in ipairs(page.lines) do
+    if l.section then section = l.section end
+    if l.waitLine then waitLine = l end
+    if l.item and (section == L["Comprar en la Casa de Subastas"] or section == L["Comprar al vendedor"]) then
+      rows = rows + 1
+      local sub = tostring(l.sub)
+      expect(not sub:find(L["Ya no hace falta"], 1, true), "%d: «Ya no hace falta» sin haber comprado nada: %s", l.item, sub)
+      expect(sub:find(after, 1, true), "%d: no dice que se compra al tener la receta: %s", l.item, sub)
+    end
+  end
+  expect(rows > 0, "Materiales no tiene filas de compra")
+  expect(waitLine and tostring(waitLine.title):find(stop.recipe.name, 1, true), "Materiales no dice qué receta conseguir primero")
+  expect(page.lines[1].phaseLine and page.lines[2] == waitLine, "la fila de la receta no va debajo de la del modo")
+  waitLine.tooltip(CreateFrame("Frame"))
+  note("%d materiales esperan a %s", rows, stop.recipe.name)
+end, { state = "full" })
+
 test("una receta de pergamino de la AH no corta la compra", function()
   local plan = ScrollRoute(110)
   local st = expect(StepOf(plan, RED_BAG), "la ruta ya no usa la Bolsa roja de lana")
@@ -834,3 +873,98 @@ test("rango que pide más nivel de personaje: la tanda se para; con el nivel, no
   SKILLS[ES.Data.Leatherworking.skillLine] = { 60, 75 }
   expect_eq(ES.Planner.RankStop(PlanRoute("Leatherworking", 60, 100), 60, 100), nil, "Oficial a nivel 60")
 end)
+
+-- Precio de antes que ya no está (Shopping.StalePrice). Discord: la ruta de Cocina
+-- pedía 133 Strider Meat a 21c (había una subasta así al empezarla); se vendieron, en
+-- la AH quedaban a 3s21c y la Lista de compra y el asistente seguían diciendo 21c
+local STRIDER_MEAT, STRIDER_STEW = 5469, 6416
+local MEAT_NOW = { 321, 115, 322, 27, 323, 126, 324, 82, 325, 88, 725, 9, 1000, 283 }
+
+local function SetMeat(ladder, scanTime)
+  local key = ES:RealmKey()
+  if scanTime then
+    -- (un escaneo nuevo: el mismo con otra hora; la ruta empezada guarda los precios del suyo)
+    local old, items = ES.db.scans[key], {}
+    for id, e in pairs(old.items) do items[id] = e end
+    ES.db.scans[key] = { time = scanTime, total = old.total, unique = old.unique, items = items }
+  end
+  local qty = 0
+  for i = 2, #ladder, 2 do qty = qty + ladder[i] end
+  ES.db.scans[key].items[STRIDER_MEAT] = { listings = 10, quantity = qty, minUnit = ladder[1], avgUnit = ladder[1],
+    median = ES.Planner.MedianPrice(ladder), ladder = ladder }
+end
+
+-- Ruta de Cocina 50-125 empezada con 200 Strider Meat a 21c a la venta
+local function StartMeatRoute()
+  local cheap = { 21, 200 }
+  for _, v in ipairs(MEAT_NOW) do cheap[#cheap + 1] = v end
+  SetMeat(cheap)
+  KNOWN_SPELLS[STRIDER_STEW] = true -- (receta de pergamino: si no, la lista no pide su carne)
+  local page, plan = StartRoute("Cooking", 50, 125)
+  local meat = expect(ItemsOf(ES.Shopping.Status())[STRIDER_MEAT], "la lista de la ruta no pide Strider Meat")
+  expect_eq(math.floor(meat.it.unit + 0.5), 21, "precio de la carne en la ruta")
+  expect(not meat.stale, "sin escaneo nuevo ya dice que el precio es viejo")
+  return page, plan
+end
+
+test("ruta empezada: lo barato de entonces ya no está y la lista dice el precio de ahora", function()
+  StartMeatRoute()
+  local lock = ES:RouteLock("Cooking")
+  SetMeat(MEAT_NOW, lock.scanTime + 3600)
+  BAGS[STRIDER_MEAT] = 10
+  local meat = expect(ItemsOf(ES.Shopping.Status())[STRIDER_MEAT], "la lista ya no pide Strider Meat")
+  expect(meat.left > 0, "no falta carne")
+  local stale = expect(meat.stale, "con todo a 3s21c, la lista no avisa (sigue a %s/u)", tostring(meat.it.unit))
+  expect(stale >= 321 and stale < 330, "precio de ahora: %s", tostring(stale))
+  expect_eq(math.floor(meat.it.unit + 0.5), 21, "el precio de la ruta no cambia solo")
+  -- La fila de la pestaña lo dice
+  OpenPage("shopping")
+  -- (la «~» se pinta con un icono al enseñarla)
+  local prefix = ES.L["ahora ~%s/u"]:match("^(.-)~")
+  local price = ES.Money(math.floor(stale + 0.5)) .. "/u"
+  local found
+  for l in AllText():gmatch("[^\n]+") do
+    local at = l:find(prefix, 1, true)
+    if at and l:find(price, at, true) then found = l end
+  end
+  expect(found, "la pestaña no dice «%s%s»", prefix, price)
+  -- Actualizar precios: la ruta ya va con los de ahora y no se avisa
+  ES:RefreshRoutePrices("Cooking")
+  local after = ItemsOf(ES.Shopping.Status())[STRIDER_MEAT]
+  expect(not (after and after.stale), "con los precios actualizados sigue avisando")
+end, { state = "scan" })
+
+test("ruta empezada: el asistente avisa en la compra de lo que ya no está barato", function()
+  StartMeatRoute()
+  SetMeat(MEAT_NOW, ES:RouteLock("Cooking").scanTime + 3600)
+  local lines = ES:RouteLines("Cooking", { buy = true, lean = true })
+  local row
+  for _, l in ipairs(lines) do
+    if l.buyRow == "ah" and l.buyItems and l.buyItems[1].itemID == STRIDER_MEAT then row = l end
+  end
+  row = expect(row, "el asistente no tiene la fila de comprar Strider Meat")
+  expect(row.stale and row.stale >= 321, "la fila no avisa del precio de ahora (%s)", tostring(row.stale))
+  local want = string.format(ES.L["ahora ~%s/u"], ES.Money(math.floor(row.stale + 0.5)))
+  expect(tostring(row.bannerSub):find(want, 1, true), "el banner no lo dice: %s", tostring(row.bannerSub))
+  ResetTooltip()
+  row.tooltip({})
+  local tip = table.concat(TOOLTIP, "\n")
+  expect(tip:find(ES.L["Pulsa Actualizar precios en la ruta para rehacerla con los precios de ahora."], 1, true),
+    "el tooltip no dice que se pulse Actualizar precios")
+end, { state = "scan" })
+
+test("precio viejo: un poco más caro o sin escaneo nuevo no avisa; en una lista guardada, sí", function()
+  local S = ES.Shopping
+  SetMeat({ 21, 50, 25, 500 }, NOW + 60)
+  expect(not S.StalePrice(STRIDER_MEAT, 40, 21, NOW), "de 21c a 21c-25c no es precio viejo")
+  expect(not S.StalePrice(STRIDER_MEAT, 40, 21, NOW + 60), "el mismo escaneo no es más nuevo")
+  SetMeat(MEAT_NOW, NOW + 120)
+  expect(not S.StalePrice(STRIDER_MEAT, 2, 21, NOW), "por 2 unidades (6s de diferencia) no se avisa")
+  expect(S.StalePrice(STRIDER_MEAT, 40, 21, NOW), "40 a 21c con todo a 3s21c no avisa")
+  -- (una lista guardada: sus precios son de cuando se añadió, list.t)
+  SetMeat({ 21, 200 }, NOW - 60)
+  ES.Shopping.Add("calc", "carne", { { itemID = STRIDER_MEAT, quantity = 40, unit = 21, source = "ah" } })
+  expect(not ItemsOf(ES.Shopping.Status(), "calc")[STRIDER_MEAT].stale, "lista recién añadida")
+  SetMeat(MEAT_NOW, NOW + 60)
+  expect(ItemsOf(ES.Shopping.Status(), "calc")[STRIDER_MEAT].stale, "lista guardada con lo barato vendido")
+end, { state = "scan" })

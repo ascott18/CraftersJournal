@@ -74,6 +74,45 @@ function Shopping.Remove(list)
   return false
 end
 
+---------------------------------------------------------------------------
+-- Precio de antes que ya no está: la lista y la ruta empezada guardan el precio de
+-- cuando se hicieron, y lo barato pudo venderse después. Discord: la ruta de Cocina
+-- pedía 133 Strider Meat a 21c (una subasta mal puesta que ya no estaba) y la lista y
+-- el asistente seguían diciendo 21c con todo a 3s21c en la AH. Con un escaneo más
+-- nuevo, se compara lo que falta con lo que costaría ahora y se avisa en la fila
+---------------------------------------------------------------------------
+Shopping.STALE_RATIO = 1.5  -- ahora cuesta al menos un 50 % más por unidad
+Shopping.STALE_MIN = 1000   -- y al menos 10s más por lo que falta
+
+-- Precio por unidad de comprar `qty` en la AH con el último escaneo: subiendo por la
+-- escalera y, si no hay bastantes, el resto a la mediana (como la ruta). nil si no hay
+-- escaneo o no está a la venta
+function Shopping.PriceNow(itemID, qty)
+  local scan = ES.db and ES.db.scans and ES.db.scans[ES:RealmKey()]
+  local P = ES.Planner
+  local ladder = scan and scan.items and P.Ladder(scan.items[itemID])
+  if not ladder or not qty or qty <= 0 then return nil end
+  local supply = P.LadderSupply(ladder)
+  local fromAH = math.min(qty, supply)
+  local median = scan.items[itemID].median or P.MedianPrice(ladder)
+  local cost = (fromAH > 0 and (P.LadderCost(ladder, 0, fromAH) or fromAH * median) or 0) + (qty - fromAH) * median
+  return cost / qty
+end
+
+-- ¿El precio `unit` (de cuando se hizo la lista o se empezó la ruta: `since`, la hora
+-- del escaneo o de la lista) se ha quedado viejo para comprar `qty`? Devuelve el
+-- precio por unidad de ahora si un escaneo más nuevo lo da bastante más caro
+-- (STALE_RATIO y STALE_MIN); si no, nil
+function Shopping.StalePrice(itemID, qty, unit, since)
+  if not (unit and unit > 0 and qty and qty > 0 and since) then return nil end
+  local scan = ES.db and ES.db.scans and ES.db.scans[ES:RealmKey()]
+  if not (scan and scan.time and scan.time > since) then return nil end
+  local now = Shopping.PriceNow(itemID, qty)
+  if not now then return nil end
+  if now >= unit * Shopping.STALE_RATIO and (now - unit) * qty >= Shopping.STALE_MIN then return now end
+  return nil
+end
+
 -- Quita un material de una lista (si se queda vacía, se quita la lista)
 function Shopping.RemoveItem(list, itemID)
   for i = #list.items, 1, -1 do
@@ -127,7 +166,9 @@ function Shopping.PhaseList(profKey)
   if not (plan and data) then return nil end
   local level = math.max(plan.from, ES:GetProfessionSkill(data.skillLine) or plan.from)
   -- (conv: lo ya convertido cuenta como su material, como en Materiales: ver Status)
-  local list = { t = 0, kind = "phase", key = profKey, live = true, items = {}, conv = ES.Planner.Conversions(plan, level) }
+  -- (pricesTime: el escaneo de los precios de la ruta, para StalePrice)
+  local list = { t = 0, kind = "phase", key = profKey, live = true, items = {}, conv = ES.Planner.Conversions(plan, level),
+    pricesTime = lock.scanTime }
   -- (la misma regla que Materiales y la ventana del vendedor: Planner.RouteNeed)
   -- (upTo: con ruta entera, hasta dónde compra si la para una receta por conseguir)
   local wanted, phase, upTo = ES.Planner.RouteNeed(profKey, plan, level) -- [itemID] = { need, expected }
@@ -165,7 +206,8 @@ end
 -- Estado de toda la lista:
 --   { lists = { { list, items = { { it, bought (lo que llevas para ella), left,
 --       converted (de bought, lo que viene de lo ya convertido; solo en las de ruta),
---       mail (de bought, lo comprado en la AH que sigue en el correo) } }, done, total, cost } },
+--       mail (de bought, lo comprado en la AH que sigue en el correo),
+--       stale (precio por unidad de ahora si ya no está el de la lista: StalePrice) } }, done, total, cost } },
 --     done, total (materiales), cost (lo que falta, a los precios de cuando se añadió),
 --     bySource = { ah = { done, total, cost }, vendor = { ... } } }
 function Shopping.Status()
@@ -232,7 +274,10 @@ function Shopping.Status()
       local missing = it.need - have[i]
       s.items[#s.items + 1] = { it = it, bought = have[i], left = missing,
         converted = (converted[i] or 0) > 0 and converted[i] or nil,
-        mail = fromMail[i] > 0 and fromMail[i] or nil }
+        mail = fromMail[i] > 0 and fromMail[i] or nil,
+        -- (lo de la AH con un escaneo más nuevo que lo da bastante más caro: StalePrice)
+        stale = it.source ~= "vendor" and missing > 0
+          and Shopping.StalePrice(it.itemID, missing, it.unit, list.pricesTime or list.t) or nil }
       s.total = s.total + 1
       if missing == 0 then s.done = s.done + 1 else s.cost = s.cost + missing * (it.unit or 0) end
       -- (y por dónde se compra: el panel de la AH solo cuenta lo de la AH)

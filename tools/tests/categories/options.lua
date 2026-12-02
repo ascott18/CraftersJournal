@@ -597,3 +597,22 @@ test("/cj cpu: cronometra el asistente al cambiar las bolsas", function()
   SlashCmdList.CRAFTERSJOURNAL("cpu")
   expect(not table.concat(PRINTS, "\n"):find("asistente: releer la ruta", 1, true), "tras reset sigue contando lo de antes")
 end, { state = "scan" })
+
+-- /cj sonda (DevTools.lua, temporal: add-farming-tab, tarea 1.1): apunta los hechizos
+-- del jugador y el chat de botín solo mientras está encendida
+test("/cj sonda: apunta solo encendida", function()
+  SlashCmdList.CRAFTERSJOURNAL("sonda borrar")
+  SlashCmdList.CRAFTERSJOURNAL("sonda")
+  FireEvent("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-3-0-0-0-2575-0000000000", 2575)
+  FireEvent("UNIT_SPELLCAST_SUCCEEDED", "target", "Cast-3-0-0-0-2575-0000000001", 2575)
+  FireEvent("CHAT_MSG_LOOT", "You receive loot: |cffffffff|Hitem:2770::::::::::|h[Copper Ore]|h|r.")
+  FireEvent("LOOT_READY", true)
+  SlashCmdList.CRAFTERSJOURNAL("sonda")
+  FireEvent("CHAT_MSG_LOOT", "You receive loot: otra cosa.")
+  local seen = {}
+  for _, ev in ipairs(ES.db.devProbe.events) do seen[#seen + 1] = ev.e end
+  expect_eq(table.concat(seen, ","), "PROBE_ON,UNIT_SPELLCAST_SUCCEEDED,CHAT_MSG_LOOT,LOOT_READY", "eventos apuntados")
+  expect_eq(ES.db.devProbe.events[2].spell, 2575, "id del hechizo")
+  SlashCmdList.CRAFTERSJOURNAL("sonda borrar")
+  expect_eq(#ES.db.devProbe.events, 0, "borrar")
+end)

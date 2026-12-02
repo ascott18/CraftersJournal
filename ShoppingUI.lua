@@ -172,17 +172,33 @@ local function BuildLines(st, ahOpen)
       else
         line.title = string.format("%d× %s", e.left, name or "")
         line.sub = where .. (e.bought > 0 and (ES.SEP .. progress) or "")
+        -- Lo barato de cuando se hizo la lista ya no está (Shopping.StalePrice)
+        if e.stale then
+          line.sub = line.sub .. ES.SEP .. ORANGE .. string.format(L["ahora ~%s/u"], ES.Money(math.floor(e.stale + 0.5))) .. "|r"
+        end
         -- Abierta su compra: cuántas hay baratas ahora
         local t = it.source == "ah" and it.itemID == selected and ES.CommodityTiers and ES:CommodityTiers(it.itemID, it.unit)
         if t and t.next and t.cheap < e.left then
           line.sub = line.sub .. ES.SEP .. ORANGE .. string.format(L["solo %d baratas; luego %s/u"], t.cheap, ES.Money(t.next)) .. "|r"
         end
+        line.stale = e.stale -- (pruebas)
         line.value = Signed(e.left * (it.unit or 0))
         if it.source == "ah" then
           line.onClick = function() Buy(it.itemID, e.left, it.unit) end
           line.tooltip = function(row)
             GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
             GameTooltip:SetHyperlink("item:" .. it.itemID)
+            if e.stale then
+              GameTooltip:AddLine(" ")
+              GameTooltip:AddLine(string.format(list.live
+                and L["Precio de la ruta: %s/u. Con tu último escaneo, los %d que faltan salen a ~%s/u (%s más): lo barato ya no está."]
+                or L["Precio de la lista: %s/u. Con tu último escaneo, los %d que faltan salen a ~%s/u (%s más): lo barato ya no está."],
+                ES.Money(math.floor((it.unit or 0) + 0.5)), e.left, ES.Money(math.floor(e.stale + 0.5)),
+                ES.Money(math.floor((e.stale - (it.unit or 0)) * e.left + 0.5))), 1, 0.6, 0.2, true)
+              if list.live then
+                GameTooltip:AddLine(L["Pulsa Actualizar precios en la ruta para rehacerla con los precios de ahora."], 1, 0.6, 0.2, true)
+              end
+            end
             GameTooltip:AddLine(" ")
             GameTooltip:AddLine(ahOpen and L["Clic: abrir su compra en la AH con la cantidad puesta."] or L["Abre la Casa de Subastas para comprar."], 0.5, 0.8, 1, true)
             GameTooltip:Show()

@@ -2969,7 +2969,9 @@ end
 -- it = { itemID, quantity (lo que falta), need, source, unit, total, supply }
 -- opts.phase: siempre por tramos (las filas de compra), aunque la lista sea de la ruta entera
 local function RouteBuy(plan, profKey, level, opts)
-  local routeNeed, phase = ES.Planner.RouteNeed(profKey, plan, level, opts)
+  -- (stop: con la ruta entera, el paso cuya receta hay que ir a buscar antes de comprar
+  -- lo suyo, Planner.RecipeStop; por tramos es phase.waitRecipe)
+  local routeNeed, phase, _, stop = ES.Planner.RouteNeed(profKey, plan, level, opts)
   local function Bags(itemID) return ES.HaveForShopping and ES:HaveForShopping(itemID) or ES:ItemCount(itemID) end
   -- (lo ya convertido cuenta como su material: ConvertedHave)
   local Have = ConvertedHave(plan, Bags, math.max(plan.from or level or 1, level or plan.from or 1))
@@ -2977,7 +2979,8 @@ local function RouteBuy(plan, profKey, level, opts)
   local shopping = {}
   for _, it in ipairs(plan.shopping or {}) do shopping[it.itemID] = ES.Planner.ShoppingSource(plan, it.itemID) end
   -- expected: lo que hace falta de media (sin el margen de por tramos), para explicarlo
-  local res = { ah = {}, vendor = {}, have = {}, left = 0, need = {}, expected = {}, phase = phase, Have = Have, plan = plan }
+  local res = { ah = {}, vendor = {}, have = {}, left = 0, need = {}, expected = {}, phase = phase, Have = Have, plan = plan,
+    stop = phase and phase.waitRecipe or stop }
   local ids = {}
   for itemID, n in pairs(routeNeed) do
     res.need[itemID] = n.need
@@ -3100,6 +3103,17 @@ local function BuyLine(source, items, buy, level, visited, profKey)
   local where = bank and L["en el banco"] or source == "ah" and L["en la AH"] or L["en el vendedor"]
   local sub = (single and string.format("%d/%d" .. ES.SEP .. "%s", buy.Have(single.itemID), single.need, where) or list)
   if visited then sub = ORANGE .. L["No había suficiente"] .. "|r" .. ES.SEP .. sub end
+  -- Lo barato de cuando empezaste la ruta ya no está: con un escaneo más nuevo sale
+  -- bastante más caro (Shopping.StalePrice; Discord: 133 Strider Meat a 21c con todo a 3s21c)
+  local stale, staleText
+  if source == "ah" and single and ES.Shopping then
+    local lock = ES:RouteLock(profKey)
+    stale = lock and ES.Shopping.StalePrice(single.itemID, single.quantity, single.unit, lock.scanTime) or nil
+    if stale then
+      staleText = ORANGE .. string.format(L["ahora ~%s/u"], ES.Money(math.floor(stale + 0.5))) .. "|r"
+      sub = sub .. ES.SEP .. staleText
+    end
+  end
   -- Clic: con la AH abierta, la compra del primero que falta (cada clic, el siguiente);
   -- con el vendedor abierto, compra lo que vende de la lista; si no, el camino
   local onClick, go, action
@@ -3164,6 +3178,7 @@ local function BuyLine(source, items, buy, level, visited, profKey)
   -- vendedor) la vuelve a añadir, con el mismo aviso que al empezar la ruta, y marca el camino
   local readd = not bank and not onClick and ES.Shopping and ES.Shopping.RouteListHidden(profKey)
   local bannerSub = visited and (ORANGE .. L["No había suficiente"] .. "|r") or ""
+  if staleText then bannerSub = (bannerSub ~= "" and (bannerSub .. ES.SEP) or "") .. staleText end
   if readd then
     local pick = go
     onClick = function()
@@ -3178,7 +3193,7 @@ local function BuyLine(source, items, buy, level, visited, profKey)
     bannerSub = (bannerSub ~= "" and (bannerSub .. ES.SEP) or "") .. ORANGE .. L["No está en tu Lista de compra · clic para añadirla"] .. "|r"
   end
   return {
-    level = tostring(level), buyRow = source, buyItems = items, readd = readd or nil, -- (para pruebas)
+    level = tostring(level), buyRow = source, buyItems = items, readd = readd or nil, stale = stale, -- (para pruebas)
     icon = texture or (bank and BANK_ICON or source == "ah" and AH_ICON or VENDOR_ICON),
     title = title, sub = sub .. ((single or bank) and "" or (ES.SEP .. "~" .. ES.Money(cost))),
     -- En el asistente, sin subtítulo (el título lo dice; la lista, en el tooltip). Solo
@@ -3205,6 +3220,13 @@ local function BuyLine(source, items, buy, level, visited, profKey)
       end
       if bank then
         GameTooltip:AddLine(L["Según lo que había la última vez que abriste el banco."], 0.6, 0.6, 0.6, true)
+      end
+      if stale then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(string.format(L["Precio de la ruta: %s/u. Con tu último escaneo, los %d que faltan salen a ~%s/u (%s más): lo barato ya no está."],
+          ES.Money(math.floor(single.unit + 0.5)), single.quantity, ES.Money(math.floor(stale + 0.5)),
+          ES.Money(math.floor((stale - single.unit) * single.quantity + 0.5))), 1, 0.6, 0.2, true)
+        GameTooltip:AddLine(L["Pulsa Actualizar precios en la ruta para rehacerla con los precios de ahora."], 1, 0.6, 0.2, true)
       end
       if visited then
         GameTooltip:AddLine(" ")
@@ -4868,9 +4890,15 @@ local function ShopLines(plan, page)
       end
     end
   end
+  -- Una receta que hay que ir a buscar para la compra (buy.stop): lo que gastan sus pasos
+  -- y los de después se pide al tenerla. Sin esto, con la ruta entera y esa receta en el
+  -- primer paso, todas las filas decían "Ya no hace falta" (Discord: Alquimia 212-275,
+  -- Nature Protection Potion)
+  local wait = buy.stop
   local function Progress(itemID)
     local have = Have(itemID)
     local n = math.ceil((need[itemID] or 0) - 0.001)
+    if n <= 0 and wait then return ORANGE .. string.format(L["Después de conseguir la receta: %s"], wait.recipe.name) .. "|r" end
     if n <= 0 then return GREEN .. L["Ya no hace falta"] .. "|r" end
     if have >= n then return GREEN .. string.format(L["Tienes %d/%d"], have, n) .. "|r" end
     return string.format(L["Tienes %d/%d · faltan %s%d|r"], have, n, ORANGE, n - have)
@@ -4881,6 +4909,12 @@ local function ShopLines(plan, page)
       and string.format("AH" .. ES.SEP .. "%s/u%s", ES.Money(it.unit), it.supply and string.format(L[" · hay %d a la venta"], it.supply) or "")
       or string.format(L["Vendedor · %s/u"], ES.Money(it.unit))
     sub = Progress(it.itemID) .. ES.SEP .. sub
+    -- Ruta empezada: lo barato de entonces ya no está (Shopping.StalePrice, como la
+    -- Lista de compra y el asistente)
+    local lock = it.source == "ah" and ES:RouteLock(page.profKey)
+    local missingNow = lock and math.ceil((need[it.itemID] or it.quantity) - 0.001) - Have(it.itemID)
+    local stale = lock and missingNow > 0 and ES.Shopping and ES.Shopping.StalePrice(it.itemID, missingNow, it.unit, lock.scanTime)
+    if stale then sub = sub .. ES.SEP .. ORANGE .. string.format(L["ahora ~%s/u"], ES.Money(math.floor(stale + 0.5))) .. "|r" end
     -- Clic: con la AH abierta, la busca; con el vendedor abierto, compra lo que falta
     -- (si lo vende); si no, marca el subastador o el vendedor más cercano
     local action, onClick
@@ -4941,6 +4975,23 @@ local function ShopLines(plan, page)
     return string.format(prefix, phase.from, phase.batchTo or phase.to, table.concat(names, ", "))
       .. (phase.batchTo and L[" · por tandas (en verde)"] or "")
   end
+  -- Debajo de la fila del modo: qué receta hay que ir a buscar antes y desde qué nivel se
+  -- espera a tenerla (en la vista Ruta, su fila "Conseguir" dice dónde)
+  local function WaitLine()
+    if not wait then return nil end
+    local r = wait.recipe
+    local text = string.format(L["Desde %d, la Lista de compra pide los materiales cuando tengas la receta (aprendida, o el pergamino en las bolsas o en el correo): así, si no la consigues, no te quedas con ellos."], wait.from)
+    local _, texture = r.scroll and ItemLabel(r.scroll, r.name)
+    return { total = true, waitLine = true, icon = texture or "Interface\\Icons\\INV_Scroll_03",
+      title = string.format(L["Primero, la receta: %s"], r.name),
+      sub = string.format(L["la compra sigue al tenerla (desde %d)"], wait.from),
+      tooltip = r.scroll and SimpleTooltip(r.scroll, text) or function(row)
+        GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(r.name)
+        GameTooltip:AddLine(text, 0.6, 1, 0.6, true)
+        GameTooltip:Show()
+      end }
+  end
   if ES:RouteLock(page.profKey) then
     -- Por tramos (por defecto): solo lo del tramo en el que estás, con su margen
     -- (ya en `need`, de Planner.RouteNeed); la Lista de compra lo enseña sola
@@ -4988,6 +5039,8 @@ local function ShopLines(plan, page)
       title = L["Lista de compra · Ruta entera"]
       sub = ACT .. L["Pulsa para cambiar a solo este tramo"] .. "|r" .. ES.SEP .. L["ahora: todo lo que queda de ruta"]
     end
+    local waitLine = WaitLine()
+    if waitLine then table.insert(lines, 1, waitLine) end
     table.insert(lines, 1, { total = true, icon = "Interface\\Icons\\INV_Misc_Note_01", title = title, sub = sub,
       onClick = Switch, phaseLine = true, tooltip = ModeTooltip })
     return lines
@@ -5015,12 +5068,15 @@ local function ShopLines(plan, page)
         ES:RenderPlan(page)
       end }
   end
+  local waitLine = WaitLine()
   if phase then
     -- Por tramos: lo del primer tramo, como saldrá al empezar la ruta
     NeedSections()
+    if waitLine then table.insert(lines, 1, waitLine) end
     if modeLine then table.insert(lines, 1, modeLine) end
     return lines
   end
+  if waitLine then table.insert(lines, 1, waitLine) end
   if modeLine then table.insert(lines, 1, modeLine) end
   Section(L["Comprar en la Casa de Subastas"], ah, Buy)
   Section(L["Comprar al vendedor"], vendor, Buy)

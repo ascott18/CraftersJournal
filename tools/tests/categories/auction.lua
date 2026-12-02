@@ -2716,18 +2716,17 @@ test("estancado: las baratas que se van al día (gone)", function()
   expect_eq(ES.Market:Stuck(999999).gone, nil, "sin datos: nil")
 end, { state = "scan" })
 
--- Con mando (la interfaz de mando del juego), abrir la compra de un material o buscarlo
--- enseñaba y escondía los paneles de la AH de Blizzard desde el código del addon: la
--- interfaz de mando quedaba contaminada (taint) y prohibía SetPreferredGamepadInteractTarget
--- hasta el /reload (no se podía interactuar con nada). Con mando solo se escribe el nombre
--- en la búsqueda; sin mando, como siempre
-test("con mando, comprar o buscar en la AH solo escribe el nombre en la búsqueda (sin tocar los paneles de Blizzard)", function()
-  local L = ES.L
+-- El addon no mira si hay mando. En 0.74.0, con la interfaz de mando del juego activada
+-- (GamePadEnable), la AH solo escribía el nombre en la búsqueda y lo avisaba en el chat;
+-- pero el juego da el mando por activado sin tener uno (un Razer Tartarus, o nada), y la
+-- Lista de compra dejó de abrir la compra de los materiales (Discord). Con GamePadEnable
+-- encendido, comprar y buscar en la AH van como siempre, sin aviso
+test("con la interfaz de mando del juego activada, comprar y buscar en la AH van como siempre", function()
   local ITEM = 2318
   local name = ES:GetItemData(ITEM)
   expect(name, "el objeto de la prueba no tiene nombre")
   OpenAH()
-  local calls, boxText = {}, nil
+  local calls, searched = {}, nil
   local function Count(what) return function() calls[what] = (calls[what] or 0) + 1 end end
   AuctionHouseFrameDisplayMode = { Buy = "browse" }
   AuctionHouseFrame = {
@@ -2735,44 +2734,26 @@ test("con mando, comprar o buscar en la AH solo escribe el nombre en la búsqued
     SetDisplayMode = Count("SetDisplayMode"),
     CommoditiesBuyFrame = { IsShown = function() return true end,
       BuyDisplay = { SetQuantitySelected = Count("SetQuantitySelected") } },
-    SearchBar = { SetSearchText = Count("SetSearchText"), StartSearch = Count("StartSearch"),
-      SearchBox = { SetText = function(_, t) boxText = t end } },
+    SearchBar = { SetSearchText = function(_, t) searched = t end, StartSearch = Count("StartSearch"),
+      SearchBox = { SetText = Count("SearchBox.SetText") } },
   }
   C_AuctionHouse = { MakeItemKey = function(id) return { itemID = id } end,
     GetNumCommoditySearchResults = function() return 0 end }
-  local pad = true
-  C_GamePad = { IsEnabled = function() return pad end }
+  local savedPad, savedCVar = C_GamePad, GetCVarBool
+  C_GamePad = { IsEnabled = function() return true end }
+  GetCVarBool = function(cvar) if cvar == "GamePadEnable" then return true end return savedCVar and savedCVar(cvar) end
 
   local printed = #PRINTS
-  ES:OpenAuctionBuy(ITEM, 7)
-  RunTimers()
-  ES:SearchAuction(ITEM)
-  ES:ItemShiftClick(ITEM)
-  RunTimers()
-  for what, n in pairs(calls) do expect(false, "con mando se llamó a %s (%d veces)", what, n) end
-  expect_eq(boxText, name, "texto en la búsqueda de la AH")
-  local said = 0
-  local msg = L["Con mando, el addon solo escribe el nombre en la búsqueda de la Casa de Subastas: pulsa Buscar y elige el objeto tú (así el mando sigue funcionando)."]
-  for i = printed + 1, #PRINTS do if PRINTS[i]:find(msg, 1, true) then said = said + 1 end end
-  expect_eq(said, 1, "veces que se avisa en el chat")
-
-  -- AH clásica con mando: tampoco cambia de pestaña ni lanza la búsqueda
-  local savedAHF = AuctionHouseFrame
-  AuctionHouseFrame = nil
-  local classicText
-  BrowseName = { SetText = function(_, t) classicText = t end }
-  AuctionFrameTab1 = {}
-  AuctionFrameTab_OnClick = Count("AuctionFrameTab_OnClick")
-  AuctionFrameBrowse_Search = Count("AuctionFrameBrowse_Search")
-  ES:SearchAuction(ITEM)
-  expect_eq(classicText, name, "texto en la búsqueda de la AH clásica")
-  expect(not calls.AuctionFrameTab_OnClick and not calls.AuctionFrameBrowse_Search, "con mando la AH clásica cambió de pestaña o buscó")
-  BrowseName, AuctionFrameTab1, AuctionFrameTab_OnClick, AuctionFrameBrowse_Search = nil, nil, nil, nil
-  AuctionHouseFrame = savedAHF
-
-  -- Sin mando: abre la compra del material como siempre
-  pad = false
   ES.AuctionState.buying = nil
   ES:OpenAuctionBuy(ITEM, 7)
-  expect_eq(calls.SelectBrowseResult, 1, "sin mando, veces que se abrió la compra")
+  expect_eq(calls.SelectBrowseResult, 1, "veces que se abrió la compra del material")
+  ES:SearchAuction(ITEM)
+  expect_eq(searched, name, "búsqueda lanzada en la AH")
+  expect_eq(calls.StartSearch, 1, "veces que se lanzó la búsqueda")
+  expect(not calls["SearchBox.SetText"], "escribió en la caja de búsqueda en vez de buscar")
+  RunTimers()
+  for i = printed + 1, #PRINTS do
+    expect(not PRINTS[i]:lower():find("gamepad", 1, true), "aviso de mando en el chat: %s", PRINTS[i])
+  end
+  C_GamePad, GetCVarBool = savedPad, savedCVar
 end, { state = "scan" })

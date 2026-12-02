@@ -13,6 +13,8 @@ local _, ES = ...
 --   /cj cpu                 empieza a cronometrar lo que corre aunque no abras la ventana
 --                           (el asistente, las bolsas, el chat...); otra vez: el resultado
 --   /cj cpu reset           vuelve a empezar
+--   /cj sonda               enciende / apaga la sonda del botín (change add-farming-tab,
+--                           tarea 1.1); /cj sonda borrar vacía lo apuntado
 ---------------------------------------------------------------------------
 
 -- Bytes aproximados de un valor y lo que cuelga de él (Lua 5.1 de 64 bits: tabla 56,
@@ -227,8 +229,140 @@ local function CPUCommand(arg)
 end
 ES.CPUCommand = CPUCommand -- (pruebas)
 
+---------------------------------------------------------------------------
+-- /cj sonda: apunta en CraftersJournalDB.devProbe lo que da el juego al recolectar y
+-- despojar (hechizos del jugador, cada hueco del botín con su origen, el chat de
+-- botín y de dinero, el mapa), para comprobar en Forever la tabla D1 del diseño de
+-- add-farming-tab. Temporal: se quita al cerrar la tarea 1.1. Tras farmear, /reload
+-- para que el juego guarde el archivo.
+---------------------------------------------------------------------------
+local PROBE_MAX = 3000 -- eventos como mucho
+local probe = { on = false }
+
+local function ProbeData()
+  if not ES.db then return nil end
+  ES.db.devProbe = ES.db.devProbe or { events = {} }
+  return ES.db.devProbe
+end
+
+-- El mapa de ahora: el más concreto y el de la zona que lo contiene
+local function ProbeMap()
+  local m = { zone = GetRealZoneText and GetRealZoneText(), sub = GetSubZoneText and GetSubZoneText() }
+  if IsInInstance then m.instance, m.instanceType = IsInInstance() end
+  local best = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+  m.best = best
+  local id, guard = best, 0
+  while id and C_Map.GetMapInfo and guard < 10 do
+    local info = C_Map.GetMapInfo(id)
+    if not info then break end
+    m.chain = m.chain or {}
+    m.chain[#m.chain + 1] = { id = info.mapID, type = info.mapType, name = info.name }
+    id, guard = info.parentMapID, guard + 1
+    if id == 0 then break end
+  end
+  return m
+end
+
+local function ProbeAdd(rec)
+  local d = ProbeData()
+  if not d then return end
+  if #d.events >= PROBE_MAX then
+    if probe.on then
+      probe.on = false
+      probe.frame:UnregisterAllEvents()
+      ES:Print("Sonda: lleno (" .. PROBE_MAX .. " eventos). Apagada; haz /reload para guardar.")
+    end
+    return
+  end
+  rec.t = GetTime and math.floor(GetTime() * 1000) / 1000
+  rec.server = GetServerTime and GetServerTime()
+  rec.group = IsInGroup and IsInGroup() or false
+  d.events[#d.events + 1] = rec
+end
+
+-- Cada hueco del botín: tipo, objeto, cantidad y sus orígenes (GUID y cantidad)
+local function ProbeLoot(event, autoLoot)
+  local slots = {}
+  local n = GetNumLootItems and GetNumLootItems() or 0
+  for i = 1, n do
+    local s = { slot = i }
+    if GetLootSlotType then s.type = GetLootSlotType(i) end
+    if GetLootSlotInfo then
+      local ok, _, name, qty = pcall(GetLootSlotInfo, i)
+      if ok then s.name, s.qty = name, qty end
+    end
+    local link = GetLootSlotLink and GetLootSlotLink(i)
+    s.item = link and tonumber(link:match("item:(%d+)"))
+    if GetLootSourceInfo then
+      local r = { pcall(GetLootSourceInfo, i) }
+      if r[1] then
+        s.sources = {}
+        for k = 2, #r, 2 do s.sources[#s.sources + 1] = { guid = r[k], qty = r[k + 1] } end
+      else
+        s.sourceError = tostring(r[2])
+      end
+    end
+    slots[#slots + 1] = s
+  end
+  local fishing = IsFishingLoot and IsFishingLoot() or false
+  ProbeAdd({ e = event, auto = autoLoot, fishing = fishing, slots = slots, map = ProbeMap() })
+  local first = slots[1] and slots[1].sources and slots[1].sources[1]
+  ES:Print(string.format("Sonda: %s, %d huecos, origen %s%s", event, n,
+    first and tostring(first.guid):match("^(%a+)") or "?", fishing and ", pesca" or ""))
+end
+
+local function ProbeOnEvent(_, event, ...)
+  if event == "UNIT_SPELLCAST_SUCCEEDED" then
+    local unit, castGUID, spellID = ...
+    if unit ~= "player" then return end
+    local name = GetSpellInfo and GetSpellInfo(spellID)
+    ProbeAdd({ e = event, spell = spellID, name = name, cast = castGUID })
+  elseif event == "LOOT_READY" or event == "LOOT_OPENED" then
+    ProbeLoot(event, ...)
+  elseif event == "CHAT_MSG_LOOT" or event == "CHAT_MSG_MONEY" then
+    ProbeAdd({ e = event, msg = (...) })
+  elseif event == "LOOT_SLOT_CLEARED" then
+    ProbeAdd({ e = event, slot = (...) })
+  elseif event == "ZONE_CHANGED_NEW_AREA" then
+    ProbeAdd({ e = event, map = ProbeMap() })
+  else
+    ProbeAdd({ e = event })
+  end
+end
+
+local PROBE_EVENTS = { "LOOT_READY", "LOOT_OPENED", "LOOT_SLOT_CLEARED", "LOOT_CLOSED", "CHAT_MSG_LOOT",
+  "CHAT_MSG_MONEY", "ZONE_CHANGED_NEW_AREA", "GROUP_ROSTER_UPDATE" }
+
+local function ProbeCommand(arg)
+  local d = ProbeData()
+  if not d then return end
+  if arg == "borrar" or arg == "clear" then
+    d.events = {}
+    ES:Print("Sonda: vaciada.")
+    return
+  end
+  probe.frame = probe.frame or CreateFrame("Frame")
+  if probe.on then
+    probe.on = false
+    probe.frame:UnregisterAllEvents()
+    ES:Print(string.format("Sonda: apagada, %d eventos apuntados. Haz /reload para que se guarden.", #d.events))
+    return
+  end
+  probe.on = true
+  probe.frame:SetScript("OnEvent", ProbeOnEvent)
+  for _, e in ipairs(PROBE_EVENTS) do pcall(probe.frame.RegisterEvent, probe.frame, e) end
+  if not (probe.frame.RegisterUnitEvent and pcall(probe.frame.RegisterUnitEvent, probe.frame, "UNIT_SPELLCAST_SUCCEEDED", "player")) then
+    pcall(probe.frame.RegisterEvent, probe.frame, "UNIT_SPELLCAST_SUCCEEDED")
+  end
+  ProbeAdd({ e = "PROBE_ON", map = ProbeMap(), locale = GetLocale and GetLocale(), build = GetBuildInfo and select(4, GetBuildInfo()) })
+  ES:Print("Sonda: encendida. Despoja, desuella, mina, herboriza, pesca, abre un cofre y desencanta; luego /cj sonda y /reload.")
+end
+ES.ProbeCommand = ProbeCommand -- (pruebas)
+
 -- Lo llama el comando /cj (Core.lua) antes que los suyos. Devuelve true si era de aquí
 function ES.DevCommand(msg)
+  local probeArg = msg:match("^sonda%s*(%S*)%s*$") or msg:match("^probe%s*(%S*)%s*$")
+  if probeArg then ProbeCommand(probeArg) return true end
   if msg:match("^mem%s*$") then MemoryReport() return true end
   if msg:match("^mem%s+clear%s*$") then ClearReport() return true end
   local cpuArg = msg:match("^cpu%s*(%S*)%s*$")

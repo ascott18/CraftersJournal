@@ -833,8 +833,9 @@ function Planner.RouteNeed(profKey, plan, level, opts)
   if route and any and all and not hold then
     Planner.SetStocked(profKey, plan, level, upTo)
   end
-  -- (y hasta dónde compra, si una receta por conseguir lo para: el título de la lista)
-  return out, nil, stop and upTo or nil
+  -- (y hasta dónde compra, si una receta por conseguir lo para: el título de la lista; y
+  -- el paso de esa receta, para que Materiales diga por qué no pide lo de después)
+  return out, nil, stop and upTo or nil, stop or nil
 end
 
 -- Cuántos de un intermedio (Bolt of Runecloth) gasta la ruta desde `level` hasta el
