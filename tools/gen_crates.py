@@ -24,8 +24,8 @@ BUILD = "1.60.1.70862"
 CURRENCY = 3402  # Merchant's Favor (CurrencyTypes)
 
 TIERS = {"Apprentice": 1, "Journeyman": 2, "Expert": 3, "Artisan": 4}
-# Merchant's Favor por caja: [rango] = { materias primas, fabricados } (wow-professions.com,
-# theforeverera.com, 2026-11). Artesano: sin dato en las guías -> serie (+5 / +10)
+# Merchant's Favor por caja: [rango] = { materias primas, fabricados } (2026-11).
+# Artesano: sin dato -> serie (+5 / +10)
 FAVOR = {1: (5, 10), 2: (10, 20), 3: (15, 30), 4: (20, 40)}
 FAVOR_GUESS = {4}
 CRAFTED = {"Fabrics", "Ingots", "Parts"}

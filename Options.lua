@@ -299,6 +299,12 @@ local OPTIONS = {
     desc = "Al abrir la AH: una ventana con lo de tus bolsas que se vende mejor en la AH. Clic en una fila para anunciarlo." },
   { key = "noPostConfirm", cat = "auction", label = "Confirmar antes de anunciar en la AH",
     desc = "Al anunciar más de una unidad de golpe (ventana de vender, Inventario, ruta), pregunta antes cuántas y a qué precio. Así un clic sin querer no anuncia un montón." },
+  -- Modo seguro para mando (ES:GamepadSafe, AuctionUI.lua): por defecto apagado. Se
+  -- guarda en ES.db.gamepadSafe (marcada = true)
+  { key = "gamepadSafe", cat = "auction", label = "Modo seguro para mando",
+    desc = "Solo si juegas con mando y, tras comprar en la AH desde la Lista de compra, el mando deja de funcionar hasta el /reload. Marcada, el addon solo escribe el nombre del material en la búsqueda de la AH: pulsas Buscar, eliges el objeto y pones la cantidad tú. Desmarcada (lo normal), abre la compra con la cantidad puesta.",
+    get = function() return ES.db.gamepadSafe == true end,
+    set = function(on) ES.db.gamepadSafe = on or nil ES:ApplyOptions("gamepadSafe", on) end },
   -- Duración de las subastas (ES:AuctionHours): automática o fija; con ella se calculan
   -- también el depósito y si compensa la AH (InventoryUI.lua)
   { key = "auctionHours", cat = "auction", kind = "segmented", label = "Duración de las subastas",

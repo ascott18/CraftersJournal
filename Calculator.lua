@@ -79,8 +79,8 @@ function Calc.Channel(c)
   return (c.channel == "trade" or c.channel == "vendor") and c.channel or "ah"
 end
 
--- Depósito mínimo por subasta en Forever: 1s, aunque el porcentaje dé menos (Wowhead,
--- noviembre de 2026; por montón en lo que se apila). Blizzard ha dicho que volverá a la
+-- Depósito mínimo por subasta en Forever: 1s, aunque el porcentaje dé menos
+-- (noviembre de 2026; por montón en lo que se apila). Blizzard ha dicho que volverá a la
 -- fórmula de Classic: entonces bastará con cambiar este valor
 Calc.MIN_DEPOSIT = 100
 

@@ -149,7 +149,7 @@ CAMP_RECIPES = {
 SCROLL_SKILL_HOTFIXES = {
     273096: 125,  # Plans: Tanning Rack, 125 (era 140), 6 nov
     # Pergaminos que faltan en el ItemSparse de wago (sin ellos, train salía de amarilla - 10):
-    # nivel del tooltip de Wowhead Forever (17 nov), el mismo que da Mastercraft
+    # nivel del tooltip del pergamino en Forever (17 nov)
     234271: 300,  # Formula: Scroll: Wrath of the Swarm (salía 310)
     274049: 125,  # Schematic: 9-60 Battery Pack (salía 115)
 }
@@ -168,7 +168,7 @@ FOREVER_SELL = HERE / "forever" / "sell_prices.csv"
 # Recetas que el instructor solo enseña tras una misión (Discolored Healing Potion: Odd
 # Child y Apothecary Renferrel), con la misión y quién la da por bando
 QUEST_UNLOCKS = HERE / "forever" / "quest_unlocks.csv"
-# Recetas que se compran con Merchant's Favor (tools/forever/fetch_merchants_favor.py)
+# Recetas que se compran con Merchant's Favor
 MERCHANTS_FAVOR = HERE / "forever" / "merchants_favor.csv"
 
 
@@ -838,7 +838,7 @@ def main():
                 # instructores, pero las siguen enseñando los de Classic. Discord: la flecha
                 # de Soft-soled Linen Boots (de 80 a 55) llevaba a Lawrence Schneider
                 # (Journeyman Tailor) y la enseña Sellandus (Expert Tailor). Los datos de
-                # Forever (Wowhead) ponían a Lawrence de más; CMaNGOS no, pero tampoco sabe lo
+                # Forever ponían a Lawrence de más; CMaNGOS no, pero tampoco sabe lo
                 # que Forever quitó (Heavy Mithril Breastplate: solo Brikk Keencraft). Un
                 # instructor de Classic la enseña si lo dicen los dos; si no tienen ninguno en
                 # común, vale lo que haya. Si ninguno es del tramo por nivel, tr = los del

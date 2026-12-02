@@ -5731,19 +5731,11 @@ step("asistente: banner, nivel y flechas", function()
     -- (sin precios; el "~" sale con su icono, ES.APPROX)
     assert(f.banner.sub._text == "4 fabricaciones · " .. ES.APPROX .. "4 min", "el asistente no debería enseñar precios: " .. tostring(f.banner.sub._text))
     assert(#st.steps == 3 and st.index == 2, "pasos del asistente (sin el total)")
-    -- Etiqueta BETA abajo a la izquierda (arriba se montaba con la flecha GPS), junto a la
-    -- pestaña de Saltar; su tooltip manda al canal de bugs del Discord
-    assert(f.beta, "falta la etiqueta BETA")
-    local bp = f.beta._points and f.beta._points[1]
-    if bp then assert(bp[2] == f.skipTab, "la etiqueta BETA va junto a la pestaña de Saltar, abajo") end
-    local tipLines = {}
-    local savedAdd = GameTooltip.AddLine
-    GameTooltip.AddLine = function(_, t) tipLines[#tipLines + 1] = tostring(t) end
-    f.beta._scripts.OnEnter(f.beta)
-    GameTooltip.AddLine = savedAdd
-    local tip = table.concat(tipLines, " ")
-    assert(tip:find("bugs") and tip:find("Informar de un error") and tip:find("/cj opciones"),
-      "el tooltip de BETA: canal de bugs (enlace en Informar de un error) y cómo desactivarlo: " .. tip)
+    -- El asistente ya no lleva la etiqueta BETA (salió de pruebas)
+    assert(not f.beta, "sigue la etiqueta BETA")
+    for _, lang in ipairs({ "en", "de", "fr", "ru" }) do
+      assert(ES.Locales[lang]["BETA"] == nil, "texto BETA sin usar en " .. lang)
+    end
     -- Franja de color por tipo de paso
     assert(A.StepKind({ stepRecipe = 1 }) == "craft" and A.StepKind({ buyRow = "ah" }) == "buy"
       and A.StepKind({ go = function() end, rankCap = 150 }) == "npc" and A.StepKind({ done = true }) == "done"

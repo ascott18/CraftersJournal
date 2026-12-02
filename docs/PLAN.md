@@ -129,7 +129,7 @@ La 1.0 son **Subir profesiones** y **Colección de recetas** (8 profesiones). Lo
 
 **Importantes: calidad de la 1.0**
 - [ ] **Ruta 1-225 de las 8 profesiones** revisada al menos una vez en el juego (instructor de cada rango, recetas de vendedor, intermedios). Empezar por la que estés subiendo.
-- [ ] **Instructores** de Herrería, Peletería, Encantamiento, Cocina y Primeros auxilios: comparar con guías de Forever (wow-professions.com tiene las 8) y corregir con `trainer_overrides.csv`.
+- [ ] **Instructores** de Herrería, Peletería, Encantamiento, Cocina y Primeros auxilios: comprobar en el juego y corregir con `trainer_overrides.csv`.
 - [ ] **Barra de progreso de la colección** con los atlas exactos de la de Forever (`/es pestaña` sobre la barra de nivel del libro de profesiones).
 - [x] **Merchant's Favor en la ruta (0.35.0):** fuera de la ruta (Planner.LearnSkill); antes salían gratis (SAF-T Dynamite, Gizmo Girdle, Dented Goggles, Mystic Mushroom).
 - [ ] **Estaciones:** recetas que piden yunque, forja, fuego, horno o estación de campamento. Al menos avisarlo en la ruta y en la ficha.
@@ -167,7 +167,7 @@ La 1.0 son **Subir profesiones** y **Colección de recetas** (8 profesiones). Lo
 
 ### F1. Datos de recetas: lo que falta (revisado el 2026-10-14)
 
-Comparado con las webs de Forever (ForeverDB, Forever Codex, SeeMeta, Metaforge): todas salen del mismo cliente que nosotros (wago) y **ninguna sabe más que nosotros de dónde sale cada pergamino nuevo** (ForeverDB pone "not in the client yet"; Metaforge deja la fuente vacía).
+Las bases de datos de Forever salen del mismo cliente que nosotros (wago) y **ninguna sabe más que nosotros de dónde sale cada pergamino nuevo**.
 
 Cobertura (0.34.0; pergaminos sin fuente conocida en QuestieDB / total de recetas; entre paréntesis, los de nivel ≤ 225; los de Merchant's Favor cuentan aquí aunque sí se sabe dónde se compran):
 
@@ -186,19 +186,19 @@ Pendiente:
 - [ ] **Estaciones:** qué recetas piden yunque, forja, fuego de cocina, horno o una **estación de campamento** (Codex: 65 de Herrería, 19 de Cocina…). Sale del cliente (foco de hechizo requerido).
 - [ ] **Campamentos y planos (Blueprints):** las mejoras de campamento de nivel 2 y 3 se aprenden con planos. Sacar qué da cada uno y qué profesión lo pone.
 - [ ] **Fuentes de los pergaminos nuevos: de dataminers de internet** (decidido el 2026-10-14). Se descarta apuntarlas jugando (abrir a mano vendedores e instructores).
-  - Se revisan cada cierto tiempo las webs y bases de datos de Forever (ForeverDB, Forever Codex, SeeMeta, Metaforge, QuestieDB y, si aparece, Wowhead) por si publican vendedores, botín o instructores de lo nuevo.
+  - Se revisa cada cierto tiempo QuestieDB por si añade vendedores, botín o instructores de lo nuevo, y lo que se comprueba en el juego.
   - Lo que se encuentre va a `tools/forever/` (un CSV por tipo, con la web y la fecha de cada dato, como `trainer_overrides.csv`) y entra al regenerar con `tools/build_data.py`.
 - [x] **Recuento (0.32.2):** fuera 100 recetas que piden materiales que no existen en el cliente de Forever: copias de Season of Discovery con el mismo nombre que las de Classic (Icebane, Glacial, Obsidian, Qiraji Silk, Flask of Madness…). Quedan Herrería 455, Peletería 518, Sastrería 412, Encantamiento 241, Ingeniería 260, Alquimia 186, Cocina 130, Primeros auxilios 29. `gen_profession.py` lista las que quita.
 - [x] **Repetidas (0.32.8):** fuera 60 recetas con el mismo nombre que otra (copias de SoD con otro número, p. ej. Sulfuron Hammer 460460). Se queda la de más datos: instructor > pergamino con fuente o de Merchant's Favor > pergamino sin fuente; a igualdad, la que no es de los rangos de SoD. No se tocan las de bandos distintos (estandarte) ni Basic Campfire (el hechizo y el kit son cosas distintas).
 - [ ] Comparar de nuevo con Codex (Herrería 441; ahora 438) por si quedan más diferencias.
-- [x] **Pesca (0.33.0):** `tools/gen_fishing.py` → `Data/Fishing.lua`. Página propia (`FishingUI.lua`) con la guía por tramos: rango que aprender (instructor, libro de Experto de Old Man Heming, misión de Nat Pagle) y zonas donde pescar; marca tu tramo. Colección: las mejoras de campamento que se fabrican (Fish Bowl, Fishing Rack, Fishing Hut). Zonas de wow-professions.com; instructores, libro y misión de QuestieDB.
+- [x] **Pesca (0.33.0):** `tools/gen_fishing.py` → `Data/Fishing.lua`. Página propia (`FishingUI.lua`) con la guía por tramos: rango que aprender (instructor, libro de Experto de Old Man Heming, misión de Nat Pagle) y zonas donde pescar; marca tu tramo. Colección: las mejoras de campamento que se fabrican (Fish Bowl, Fishing Rack, Fishing Hut). Instructores, libro y misión de QuestieDB.
 - [x] **Profesiones que no tienes** (0.33.0): plegadas tras "Otras profesiones (N)" en la portada y en la colección; se recuerda si las abres.
 - [x] **Vista "Recetas" dentro de las profesiones:** quitada (está en la pestaña Colección). El buscador de la cabecera abre la ficha en la Colección.
 - [x] **Idioma (0.33.0):** nombres en español de recetas y objetos desde el cliente esES (`tools/fetch_names_es.py` + `gen_names.py` → `Data/Names_esES.lua`). Con el addon en un idioma distinto al del cliente se usan los de los datos. El cambio de idioma se aplica al momento sin recargar (0.33.1: Forever no deja que un addon recargue la interfaz).
 - [x] **Sin barras de desplazamiento** en todas las ventanas (rueda del ratón).
 - [x] **Versión 1.0 frente a desarrollo (0.34.0):** `ES.DEV_BUILD` (Core.lua) entre `--@debug@`; el empaquetador de CurseForge lo apaga. `ES.DEV` = qué se ve: en la copia de desarrollo hay una casilla "Vista jugador" en Opciones > AddOns > Crafter's Journal (Options.lua; desde 0.34.2 ya no está en la cabecera, para que no salga en las capturas) para ver el addon como los jugadores. Solo en modo DEV: pestañas Ganar dinero y Subastas, la Pesca y el buscador de la cabecera. `.pkgmeta` deja fuera tools y docs.
 - [x] Sin check verde en las tarjetas de profesión (tus profesiones ya van primero).
-- [x] **Merchant's Favor (0.32.5):** 309 recetas que se compran con esa moneda en los campamentos (Durotar Supply and Logistics / Azeroth Commerce Authority), con su coste y la reputación que piden. Fuente: wow-professions.com, descargada con `tools/forever/fetch_merchants_favor.py` a `tools/forever/merchants_favor.csv`. En la colección salen con su icono, en azul: "Merchant's Favor: 45 · Amistoso".
+- [x] **Merchant's Favor (0.32.5):** 309 recetas que se compran con esa moneda en los campamentos (Durotar Supply and Logistics / Azeroth Commerce Authority), con su coste y la reputación que piden. En `tools/forever/merchants_favor.csv`. En la colección salen con su icono, en azul: "Merchant's Favor: 45 · Amistoso".
 - [ ] Merchant's Favor en la ruta de Subir profesiones: hoy el plan no sabe que esas recetas cuestan fichas y reputación (no oro).
 - [ ] **QuestieDB:** volver a regenerar los datos cuando se actualice, porque es lo que más fuentes nuevas trae.
 

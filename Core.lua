@@ -404,10 +404,10 @@ end
 -- probabilidad de subir punto por rango (5 rangos: +20%). El árbol de legado es un
 -- árbol de talentos moderno (C_Traits, sistema 45), y se lee como lo lee Questie su
 -- talento Diplomat: el nodo cuyo hechizo es Working Overtime, y su rango comprado.
--- Se reconoce por su hechizo (1225451, Warcraft Wiki / Wowhead) o, si cambiara, por
+-- Se reconoce por su hechizo (1225451) o, si cambiara, por
 -- el nombre; el ID encontrado se guarda (ES.db.overtimeSpell).
 -- LAS RUTAS NO LO CUENTAN POR AHORA: ninguna fuente dice si suma o multiplica
--- (Wowhead: "Aura #657", valores 4/8/12/16/20), y en verde la diferencia es enorme.
+-- ("Aura #657", valores 4/8/12/16/20), y en verde la diferencia es enorme.
 -- Sumado, la ruta prometía menos de la mitad de las fabricaciones (CurseForge: "casi
 -- el triple"). Sin contarlo, quien lo tiene necesita algunas menos de las que dice
 -- la ruta: con la compra por tramos solo le sobra parte de un tramo. Se lee el rango
@@ -958,10 +958,20 @@ do
   local f = CreateFrame("Frame")
   ES.SafeRegister(f, "ADDON_ACTION_BLOCKED")
   ES.SafeRegister(f, "ADDON_ACTION_FORBIDDEN")
+  -- Si lo bloqueado es del mando (SetPreferredGamepadInteractTarget...), el jugador
+  -- juega con mando y la compra en la AH le ha contaminado su interfaz: una vez por
+  -- sesión, en el chat, la opción que lo evita (ES:GamepadSafe, AuctionUI.lua). Así
+  -- quien no usa mando no pierde nada y quien sí sabe qué hacer
+  local padHinted
   f:SetScript("OnEvent", function(_, event, addon, func)
     if addon == ADDON_NAME then
       ES:RecordError(event == "ADDON_ACTION_FORBIDDEN" and "prohibida" or "bloqueada", tostring(func),
         debugstack and debugstack(2) or nil)
+      if not padHinted and tostring(func):lower():find("gamepad", 1, true)
+        and not (ES.GamepadSafe and ES:GamepadSafe()) then
+        padHinted = true
+        ES:Print(L["El juego ha bloqueado el mando por culpa de Crafter's Journal (al comprar en la Casa de Subastas). Si juegas con mando, activa «Modo seguro para mando» en /cj opciones, Casa de Subastas, y haz /reload."])
+      end
     end
   end)
 end

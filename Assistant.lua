@@ -46,7 +46,6 @@ local SLIDE_IN, SLIDE_OUT, SLIDE_WAIT = 0.15, 0.2, 0.5
 local MEDIA = "Interface\\AddOns\\CraftersJournal\\Media\\Assistant\\"
 local PEEK_SECONDS = 8  -- ojeando otro paso: vuelve solo al actual
 local GREY, GREEN = "|cff999999", "|cff40ff40"
-local SHOW_BETA = true -- etiqueta "BETA" en el borde de abajo (arriba se montaba con la flecha GPS)
 
 local frame, banner, arrows, useButton
 local state = { steps = {}, index = nil, peek = nil }
@@ -1035,35 +1034,7 @@ local function CreateUI()
   banner:SetScript("OnDragStart", StartMove)
   banner:SetScript("OnDragStop", StopMove)
 
-  -- Etiqueta "BETA", discreta, sobre el borde de abajo a la izquierda (se quita cuando
-  -- el asistente salga de pruebas: SHOW_BETA). Arriba se montaba con la flecha GPS; abajo
-  -- va a la derecha de la pestaña de Saltar (se coloca al crearla). Al pasar el ratón,
-  -- qué hacer si algo va mal: un post en el canal de bugs del Discord
-  if SHOW_BETA then
-    local beta = CreateFrame("Frame", nil, frame)
-    frame.beta = beta
-    beta:SetFrameLevel(banner:GetFrameLevel() + 10)
-    beta.text = beta:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    beta.text:SetText(L["BETA"])
-    beta.text:SetTextColor(0.85, 0.7, 0.35, 0.85)
-    beta.text:SetPoint("CENTER")
-    beta:SetSize((Num(beta.text:GetStringWidth()) or 30) + 10, 14)
-    local bg = beta:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0.06, 0.05, 0.04, 0.95)
-    beta:EnableMouse(true)
-    beta:SetScript("OnEnter", function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_TOP")
-      GameTooltip:AddLine(L["Asistente de ruta (beta)"])
-      -- (sin la dirección: no se puede copiar de un tooltip. El botón de informar de un
-      -- error de la ventana la enseña lista para copiar)
-      GameTooltip:AddLine(L["Está en pruebas. Si ves algo raro, abre un post en el canal de bugs de nuestro Discord: el enlace está en el botón Informar de un error, arriba a la izquierda de la ventana del addon."], 0.8, 0.8, 0.8, true)
-      GameTooltip:AddLine(" ")
-      GameTooltip:AddLine(L["Si no quieres usarlo, desactívalo en /cj opciones, Asistente de ruta."], 0.6, 0.6, 0.6, true)
-      GameTooltip:Show()
-    end)
-    beta:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  end
+  -- (sin la etiqueta "BETA" que llevaba en pruebas, junto a la pestaña de Saltar)
   -- ◀ ▶ juntas en una pestaña que cuelga de abajo a la derecha, con el mismo marco que
   -- el asistente (su borde de arriba queda bajo el del marco: parece que cuelga). Con
   -- el aspecto y el tamaño de la X (Media/Assistant, tools/gen_assistant_buttons.py)
@@ -1278,11 +1249,6 @@ local function CreateUI()
   skip:SetPoint("BOTTOMLEFT", skipTab, "BOTTOMLEFT", TAB_INSET, TAB_INSET)
   skipTab:SetSize(TAB_INSET * 2 + skip:GetWidth(), TAB_H)
   skipTab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", TAB_RIGHT, TAB_TUCK)
-  -- La etiqueta BETA: sobre el borde de abajo, a la derecha de esta pestaña (su parte de
-  -- arriba queda TAB_TUCK por encima del borde: el centro de la etiqueta, en el borde)
-  if frame.beta then
-    frame.beta:SetPoint("BOTTOMLEFT", skipTab, "TOPRIGHT", 6, -TAB_TUCK - 7)
-  end
   skip:SetScript("OnClick", function()
     local line = state.peek and state.steps[state.peek] or state.line
     if not line then return end
@@ -1313,7 +1279,7 @@ local function CreateUI()
   skip:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
   -- Flecha GPS: un panel que cuelga por encima, a la izquierda (a la derecha va la
-  -- pestaña del modo de compra, ? y la X), pasada la etiqueta BETA, con el mismo marco
+  -- pestaña del modo de compra, ? y la X), con el mismo marco
   -- (su borde de abajo queda bajo el del asistente). Solo con un PNJ al que ir (NavTick)
   -- (botón: al pulsarlo se selecciona al PNJ y se le pone la estrella, ver más abajo)
   nav = CreateFrame("Button", nil, frame, "BackdropTemplate")

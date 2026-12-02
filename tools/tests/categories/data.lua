@@ -60,7 +60,7 @@ test("recetas: la reputación que piden, con los niveles del juego", function()
     end
   end)
   Report(bad, "recetas con un nivel de reputación por debajo de amistoso o fuera de rango")
-  -- Timbermaw Hold (576), según Wowhead
+  -- Timbermaw Hold (576)
   local cases = {
     { "Tailoring", 23663, "Mantle of the Timbermaw", 7 },  -- venerado
     { "Tailoring", 23662, "Wisdom of the Timbermaw", 6 },  -- honorable
@@ -200,7 +200,7 @@ end, { boot = false })
 -- Lawrence Schneider (Journeyman Tailor) y quien la enseñaba era Sellandus (Expert
 -- Tailor). Forever bajó la receta de 80 a 55 (tramo de Aprendiz), pero la sigue
 -- enseñando el instructor de Classic, el del tramo de Oficial. Los datos de Forever
--- (Wowhead) decían que Lawrence también, y la receta se quedaba sin `tr`
+-- decían que Lawrence también, y la receta se quedaba sin `tr`
 test("Soft-soled Linen Boots la enseña Sellandus, no Lawrence Schneider", function()
   local r = expect(ES.Data.Tailoring.recipes[3845], "Soft-soled Linen Boots (3845) no está en los datos")
   local tr = expect(r.tr, "Soft-soled Linen Boots sin `tr`: la fila «Entrenar» lleva a cualquier instructor de Aprendiz")
@@ -404,7 +404,7 @@ end, { boot = false })
 
 -- GitHub #14: Pattern: Raptor Hide Harness es de la Horda (Tunkk, Hammerfall) y Pattern:
 -- Raptor Hide Belt de la Alianza (Androd Fadran, Refuge Pointe), como dicen los datos de
--- Forever, QuestieDB y Wowhead. tools/gen_sources.py los cambiaba de vendedor
+-- Forever y QuestieDB. tools/gen_sources.py los cambiaba de vendedor
 -- (VENDOR_FIXES) y la ruta de la Alianza mandaba a comprar la Harness
 test("Raptor Hide Harness la vende Tunkk (Horda) y Raptor Hide Belt Androd Fadran (Alianza)", function()
   local function Only(item, name, npc, side)

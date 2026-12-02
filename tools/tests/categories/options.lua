@@ -488,6 +488,24 @@ test("Esconder el botón Escanear: solo en el modo Auctionator, y dice dónde ac
   expect(cb._enabled == false, "con Auctionator y modo Crafter's Journal se puede tocar")
 end)
 
+-- Modo seguro para mando (Casa de Subastas): desmarcado por defecto; marcarlo lo guarda
+-- y la AH pasa a solo escribir el nombre (ES:GamepadSafe, ver la categoría auction)
+test("Modo seguro para mando: en la Casa de Subastas, desmarcado por defecto", function()
+  ES:OpenOptions("auction")
+  RunTimers()
+  local cb = expect(CheckOf("gamepadSafe"), "no está la opción")
+  expect_eq(cb.label:GetText(), ES.L["Modo seguro para mando"], "nombre de la opción")
+  expect(not cb:GetChecked(), "sin tocarla sale marcada")
+  expect_eq(ES:GamepadSafe(), false, "sin tocarla, modo seguro puesto")
+  cb:SetChecked(true)
+  cb:GetScript("OnClick")(cb)
+  expect_eq(ES.db.gamepadSafe, true, "marcada no se guarda")
+  expect_eq(ES:GamepadSafe(), true, "marcada, sin modo seguro")
+  cb:SetChecked(false)
+  cb:GetScript("OnClick")(cb)
+  expect_eq(ES.db.gamepadSafe, nil, "desmarcada sigue guardada")
+end)
+
 -- Modo de escaneo (General): sus dos casillas, Auctionator y Crafter's Journal
 local function ScanMode()
   ES:OpenOptions("general")

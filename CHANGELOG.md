@@ -1,5 +1,10 @@
 # Crafter's Journal
 
+## 0.75.1
+
+- **New option for gamepad players: Gamepad safe mode.** Buying from the Shopping list opens the material's purchase on the Auction House with the quantity set, for everyone, whether or not the game thinks a controller is on. If you play with a gamepad and it stops responding until a /reload after buying on the AH, tick "Gamepad safe mode" in /cj options, Auction House: the addon then only types the material's name into the AH search, and you press Search, pick the item and set the quantity yourself. It's off by default, so nothing changes unless you turn it on. If the game blocks the gamepad because of Crafter's Journal, the chat tells you once where to find the option. (Discord)
+- **The route assistant is out of beta.** The BETA label on its bottom edge is gone.
+
 ## 0.74.1
 
 - **Clicking a material on the Shopping list opens its purchase again.** Since 0.74.0, when the game said its controller interface was on, the addon only typed the item's name into the Auction House search and said "With a gamepad..." in the chat. But the game can say so without a controller: some keypads like the Razer Tartarus are detected as one, and some players had it on with nothing plugged in. The Shopping list stopped taking them to the item's page on the AH, and the only way around it was `/console GamePadEnable 0`. The addon no longer checks for a controller: clicking a material opens its purchase with the quantity set, as before 0.74.0. (Discord)

@@ -24,6 +24,35 @@ local function CanQuery()
   return (CanSendAuctionQuery())
 end
 
+-- «Modo seguro para mando» (ES.db.gamepadSafe, /cj opciones, Casa de Subastas). Por
+-- defecto apagado: el addon abre la compra del material con la cantidad puesta, como
+-- siempre. Abrir la compra, volver a la lista o lanzar la búsqueda enseñan y esconden
+-- paneles de la AH de Blizzard desde el código del addon, y la interfaz de mando, que
+-- lleva la cuenta de los paneles a la vista, puede quedar contaminada (taint) a nombre
+-- de Crafter's Journal hasta el /reload (Discord: le prohibía
+-- SetPreferredGamepadInteractTarget y no se podía interactuar con nada). Encendido,
+-- solo se escribe el nombre en la búsqueda. No se mira si hay mando: el juego lo da por
+-- activado sin tener uno (Razer Tartarus, o nada) y en 0.74.0 eso dejó a todos sin
+-- comprar con la cantidad (Discord, CurseForge). Si el juego bloquea algo del mando a
+-- este addon, Core.lua lo dice en el chat y apunta a esta opción
+function ES:GamepadSafe()
+  return self.db and self.db.gamepadSafe == true or false
+end
+
+-- Modo seguro: el nombre en la caja de búsqueda de la AH y nada más (ver ES:GamepadSafe).
+-- Buscar lo pulsas tú. Lo dice en el chat una vez por sesión
+local function FillSearchBox(name)
+  local box = AuctionHouseFrame and AuctionHouseFrame.SearchBar and AuctionHouseFrame.SearchBar.SearchBox
+  if not box and AuctionFrame then box = BrowseName end
+  if not (box and box.SetText) then return false end
+  box:SetText(name)
+  if not state.gamepadWarned then
+    state.gamepadWarned = true
+    ES:Print(L["Modo seguro para mando: el addon solo escribe el nombre en la búsqueda de la Casa de Subastas. Pulsa Buscar y elige el objeto tú. Se quita en /cj opciones."])
+  end
+  return true
+end
+
 -- Rellena la búsqueda de la AH con el nombre del objeto y la lanza
 function ES:SearchAuction(itemID, tries)
   local name = ItemName(itemID)
@@ -33,6 +62,7 @@ function ES:SearchAuction(itemID, tries)
     return
   end
   state.searching = itemID
+  if ES:GamepadSafe() and FillSearchBox(name) then return end
   -- Clásica: pestaña Explorar, caja de nombre y botón Buscar de Blizzard
   if AuctionFrame and BrowseName then
     if AuctionFrameTab1 and AuctionFrameTab_OnClick and AuctionFrame.selectedTab ~= 1 then
@@ -168,6 +198,12 @@ function ES:OpenAuctionBuy(itemID, qty, okUnit)
   ES.buyTried = ES.buyTried or { ah = {}, sells = {} }
   if itemID then ES.buyTried.ah[itemID] = true end
   local A, f = C_AuctionHouse, AuctionHouseFrame
+  -- Modo seguro para mando: nada de abrir la compra ni poner la cantidad, solo el
+  -- nombre en la búsqueda (ver ES:GamepadSafe)
+  if ES:GamepadSafe() then
+    state.buying = nil
+    return self:SearchAuction(itemID)
+  end
   if not (A and A.MakeItemKey and f and f.SelectBrowseResult and f.CommoditiesBuyFrame) then
     return self:SearchAuction(itemID)
   end

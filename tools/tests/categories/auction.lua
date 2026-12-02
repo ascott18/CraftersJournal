@@ -2757,3 +2757,86 @@ test("con la interfaz de mando del juego activada, comprar y buscar en la AH van
   end
   C_GamePad, GetCVarBool = savedPad, savedCVar
 end, { state = "scan" })
+
+-- «Modo seguro para mando» (ES.db.gamepadSafe, /cj opciones): apagado por defecto, para
+-- quien de verdad juega con mando y ve el mando roto tras comprar en la AH (Discord).
+-- Encendido, la AH solo recibe el nombre en su búsqueda: ni abrir la compra, ni volver a
+-- la lista, ni lanzar la búsqueda (los paneles de Blizzard que contaminaban el mando)
+local function FakeModernAH()
+  local calls, searched = {}, nil
+  local function Count(what) return function() calls[what] = (calls[what] or 0) + 1 end end
+  AuctionHouseFrameDisplayMode = { Buy = "browse" }
+  AuctionHouseFrame = {
+    SelectBrowseResult = Count("SelectBrowseResult"),
+    SetDisplayMode = Count("SetDisplayMode"),
+    CommoditiesBuyFrame = { IsShown = function() return true end,
+      BuyDisplay = { SetQuantitySelected = Count("SetQuantitySelected") } },
+    SearchBar = { SetSearchText = function(_, t) searched = t end, StartSearch = Count("StartSearch"),
+      SearchBox = { SetText = function(_, t) calls["SearchBox.SetText"] = t end } },
+  }
+  C_AuctionHouse = { MakeItemKey = function(id) return { itemID = id } end,
+    GetNumCommoditySearchResults = function() return 0 end }
+  return calls, function() return searched end
+end
+
+test("modo seguro para mando: apagado por defecto, la AH abre la compra con la cantidad", function()
+  local ITEM = 2318
+  OpenAH()
+  local calls = FakeModernAH()
+  expect_eq(ES:GamepadSafe(), false, "modo seguro sin tocar nada")
+  ES.AuctionState.buying = nil
+  ES:OpenAuctionBuy(ITEM, 7)
+  expect_eq(calls.SelectBrowseResult, 1, "veces que se abrió la compra del material")
+  expect(not calls["SearchBox.SetText"], "solo escribió el nombre sin el modo seguro")
+end, { state = "scan" })
+
+test("modo seguro para mando: encendido, solo el nombre en la búsqueda y un aviso", function()
+  local ITEM = 2318
+  local name = ES:GetItemData(ITEM)
+  expect(name, "el objeto de la prueba no tiene nombre")
+  OpenAH()
+  local calls, Searched = FakeModernAH()
+  ES.db.gamepadSafe = true
+  local printed = #PRINTS
+  ES.AuctionState.buying = nil
+  ES:OpenAuctionBuy(ITEM, 7)
+  ES:SearchAuction(ITEM)
+  RunTimers()
+  expect_eq(calls["SearchBox.SetText"], name, "nombre en la caja de búsqueda")
+  expect(not calls.SelectBrowseResult, "abrió la compra del material con el modo seguro")
+  expect(not calls.SetDisplayMode, "cambió el panel de la AH con el modo seguro")
+  expect(not calls.SetQuantitySelected, "puso la cantidad con el modo seguro")
+  expect(not calls.StartSearch and not Searched(), "lanzó la búsqueda con el modo seguro")
+  expect_eq(#PRINTS - printed, 1, "avisos en el chat (uno por sesión)")
+end, { state = "scan" })
+
+-- Si el juego le prohíbe al addon algo del mando, el chat dice qué opción lo evita (una
+-- vez por sesión); con el modo seguro ya puesto, o si lo bloqueado no es del mando, no
+test("acción del mando bloqueada: el chat apunta al modo seguro, una vez", function()
+  local function Hints(from)
+    local n = 0
+    for i = from + 1, #PRINTS do
+      if PRINTS[i]:find("/cj", 1, true) and PRINTS[i]:find("reload", 1, true) then n = n + 1 end
+    end
+    return n
+  end
+  local printed = #PRINTS
+  FireEvent("ADDON_ACTION_FORBIDDEN", "CraftersJournal", "UseContainerItem()")
+  FireEvent("ADDON_ACTION_FORBIDDEN", "OtroAddon", "SetPreferredGamepadInteractTarget()")
+  expect_eq(Hints(printed), 0, "aviso sin ser del mando o de otro addon")
+  FireEvent("ADDON_ACTION_FORBIDDEN", "CraftersJournal", "SetPreferredGamepadInteractTarget()")
+  FireEvent("ADDON_ACTION_BLOCKED", "CraftersJournal", "SetPreferredGamepadInteractTarget()")
+  expect_eq(Hints(printed), 1, "avisos del modo seguro")
+  -- (lo prohibido se apunta en el registro: aquí es lo esperado, no un fallo)
+  for i = #RECORDED_ERRORS, 1, -1 do table.remove(RECORDED_ERRORS, i) end
+end, { state = "scan" })
+
+test("acción del mando bloqueada con el modo seguro puesto: sin aviso", function()
+  ES.db.gamepadSafe = true
+  local printed = #PRINTS
+  FireEvent("ADDON_ACTION_FORBIDDEN", "CraftersJournal", "SetPreferredGamepadInteractTarget()")
+  for i = printed + 1, #PRINTS do
+    expect(not PRINTS[i]:find("reload", 1, true), "aviso con el modo seguro ya puesto: %s", PRINTS[i])
+  end
+  for i = #RECORDED_ERRORS, 1, -1 do table.remove(RECORDED_ERRORS, i) end
+end, { state = "scan" })

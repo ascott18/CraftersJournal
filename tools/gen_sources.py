@@ -114,9 +114,8 @@ def main():
             parts.append(p)
         return r"\s*".join(parts) + r"\b"
 
-    # Cuántos se piden cuando el texto no lo dice (o dice otra cosa). Sacado de Wowhead
-    # Forever, la página de cada misión (comprobado 2026-11-26: las demás cantidades que
-    # salen del texto coinciden con Wowhead)
+    # Cuántos se piden cuando el texto no lo dice (o dice otra cosa): lo que pide cada
+    # misión en Forever (comprobado 2026-11-26)
     THORIUM_BAR = 12359
     QUEST_COUNTS = {
         484: {3397: 6},  # Young Crocolisk Skins: el texto dice 4, Forever pide 6
@@ -300,8 +299,8 @@ def main():
             entry += [0, 0, 0, zone]  # mazmorra: sin mapa, solo la zona (para el nombre)
         npcs[npc_id] = entry
 
-    # PNJ nuevos de Forever que QuestieDB aún no ha situado (sin posición): la sacada
-    # de guías y bases de datos, con su fuente, en tools/forever/npc_locations.csv
+    # PNJ nuevos de Forever que QuestieDB aún no ha situado (sin posición): su posición,
+    # en tools/forever/npc_locations.csv
     fixed = 0
     with open(HERE / "forever" / "npc_locations.csv", encoding="utf-8") as f:
         for loc in csv.DictReader(f):
